@@ -87,6 +87,7 @@ function Login() {
         return
       }
 
+      queryClient.clear()
       queryClient.setQueryData(currentUserQueryOptions.queryKey, res)
       toast.add({ type: 'success', description: t('login.success') })
 
@@ -107,6 +108,7 @@ function Login() {
             </p>
           )}
           <form
+            noValidate
             id="login-form"
             onSubmit={(e) => {
               e.preventDefault()

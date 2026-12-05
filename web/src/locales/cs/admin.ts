@@ -13,6 +13,8 @@ export default {
     search: 'Hledat uživatele…',
     back: 'Zpět na uživatele',
     notFound: 'Tento uživatel neexistuje, nebo k němu nemáte přístup.',
+    userLoadFailed:
+      'Uživatele se nepodařilo načíst. Zkontrolujte připojení a načtěte stránku znovu.',
   },
   newUser: {
     title: 'Nový uživatel',

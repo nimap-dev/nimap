@@ -35,6 +35,8 @@ export default {
     invalidIp: 'Zadejte jednu adresu IPv4 nebo IPv6',
     invalidHostname: 'Zadejte DNS jméno, třeba sw1.example.cz',
     ipInUse: 'Stejnou management IP má i {{devices}}',
+    serialInUse: 'Stejné sériové číslo má i {{devices}}',
+    inventoryInUse: 'Stejné inventární číslo má i {{devices}}',
     notesPlaceholder: 'Odkud je, čím je zvláštní…',
   },
   list: {

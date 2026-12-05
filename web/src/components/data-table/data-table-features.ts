@@ -22,6 +22,11 @@ export interface DataTableColumnMeta {
   minWidth?: string
   /** Extra classes for this column's <th> and <td>. */
   className?: string
+  /**
+   * Lets the column be left out when the table is too narrow for all of them;
+   * the lowest number goes first. Columns without one always show.
+   */
+  dropOrder?: number
 }
 
 export const DEFAULT_MIN_COLUMN_WIDTH = '10rem'

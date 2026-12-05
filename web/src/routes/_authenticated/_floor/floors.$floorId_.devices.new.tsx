@@ -19,6 +19,7 @@ import {
   useNavigate,
 } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { useFloorPlaceholder } from '#/components/floor/floor-placeholder'
 import * as zod from 'zod'
 
 export const Route = createFileRoute(
@@ -45,6 +46,7 @@ export const Route = createFileRoute(
 function NewDeviceOnFloor() {
   const { t } = useTranslation(['devices', 'common'])
   const { floorId } = Route.useParams()
+  const floorPlaceholder = useFloorPlaceholder(floorId)
   const { lon, lat, roomId } = Route.useSearch()
   const createDevice = useCreateDevice()
   const { place } = usePlaceDevice()
@@ -109,6 +111,8 @@ function NewDeviceOnFloor() {
       })
     }
   }
+
+  if (floorPlaceholder) return floorPlaceholder
 
   return (
     <Panel

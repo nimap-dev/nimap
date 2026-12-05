@@ -29,6 +29,7 @@ import {
 import { FileUp } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useFloorPlaceholder } from '#/components/floor/floor-placeholder'
 
 const ACCEPT =
   'application/pdf,image/svg+xml,image/png,image/jpeg,image/webp,.pdf,.svg,.png,.jpg,.jpeg,.webp'
@@ -47,6 +48,7 @@ export const Route = createFileRoute(
 function NewFloorPlan() {
   const { t } = useTranslation(['floorPlans', 'common'])
   const { floorId } = Route.useParams()
+  const floorPlaceholder = useFloorPlaceholder(floorId)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const picker = useRef<HTMLInputElement>(null)
@@ -135,6 +137,8 @@ function NewFloorPlan() {
     }
   }
 
+  if (floorPlaceholder) return floorPlaceholder
+
   const backToFloor = (
     <Link to="/floors/$floorId" params={{ floorId }} search={{ tab: 'plan' }} />
   )
@@ -146,6 +150,7 @@ function NewFloorPlan() {
       backLabel={t('backToFloor')}
     >
       <form
+        noValidate
         id="new-floor-plan-form"
         onSubmit={handleSubmit}
         className="mx-auto flex min-h-full w-full max-w-4xl flex-col gap-6"

@@ -34,6 +34,7 @@ export default {
   },
   detail: {
     back: 'Zpět na budovu',
+    backToBuildings: 'Zpět na budovy',
     backToFloor: 'Zpět na podlaží',
     notFound: 'Toto podlaží neexistuje, nebo k němu nemáte přístup.',
     edit: 'Upravit podlaží',

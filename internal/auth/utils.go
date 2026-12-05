@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 
 	"golang.org/x/crypto/argon2"
 )
@@ -52,6 +53,19 @@ func HashPassword(password string) (string, error) {
 		base64.RawStdEncoding.EncodeToString(salt),
 		base64.RawStdEncoding.EncodeToString(key),
 	), nil
+}
+
+// dummyHash is checked against when there is no real hash to compare with.
+var dummyHash = sync.OnceValue(func() string {
+	hash, _ := HashPassword("nimap-dummy-password")
+	return hash
+})
+
+// VerifyNoPassword spends the time a password check takes, for a login whose
+// user is missing or has no password, so the answer comes back no faster than
+// for a wrong password and does not tell which usernames exist.
+func VerifyNoPassword(password string) {
+	_, _, _ = VerifyPassword(password, dummyHash())
 }
 
 // VerifyPassword compares password against a PHC hash in constant time.

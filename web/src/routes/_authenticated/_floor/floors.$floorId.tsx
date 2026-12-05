@@ -118,7 +118,7 @@ function ViewFloor() {
     return (
       <PanelPending
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
+        backLabel={t('detail.backToBuildings')}
       />
     )
   }
@@ -128,7 +128,7 @@ function ViewFloor() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
+        backLabel={t('detail.backToBuildings')}
       />
     )
   }

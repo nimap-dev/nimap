@@ -1,6 +1,6 @@
 import type { MultiPolygon } from '#/api/model'
 import { Button } from '#/components/ui/button'
-import { Field, FieldLabel } from '#/components/ui/field'
+import { Field, FieldError, FieldLabel } from '#/components/ui/field'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -11,18 +11,21 @@ import { useTranslation } from 'react-i18next'
 export function FootprintField({
   polygon,
   mode,
+  missing = false,
   onClear,
 }: {
   polygon: MultiPolygon | undefined
   /** `reshape` says the drawn shape can be dragged, which only editing can. */
   mode: 'draw' | 'reshape'
+  /** Set once a save was tried without one, to say it is needed. */
+  missing?: boolean
   onClear: () => void
 }) {
   const { t } = useTranslation(['form', 'common'])
   const parts = polygon?.coordinates.length ?? 0
 
   return (
-    <Field>
+    <Field data-invalid={missing && parts === 0}>
       <FieldLabel>{t('footprint.label')}</FieldLabel>
       <div className="flex items-center justify-between gap-2 rounded-lg border p-2 text-sm">
         {parts > 0 ? (
@@ -46,6 +49,9 @@ export function FootprintField({
           {t('common:actions.clear')}
         </Button>
       </div>
+      {missing && parts === 0 && (
+        <FieldError>{t('footprint.required')}</FieldError>
+      )}
     </Field>
   )
 }

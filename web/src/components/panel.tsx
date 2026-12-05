@@ -96,10 +96,13 @@ export function PanelPending({
  * sentence.
  */
 export function PanelNotFound({
+  title,
   description,
   back,
   backLabel,
 }: {
+  /** In place of "Not found", for a record that failed to load instead. */
+  title?: string
   description?: string
   back: ReactElement
   backLabel: string
@@ -107,7 +110,11 @@ export function PanelNotFound({
   const { t } = useTranslation()
 
   return (
-    <Panel title={t('notFound.title')} back={back} backLabel={backLabel}>
+    <Panel
+      title={title ?? t('notFound.title')}
+      back={back}
+      backLabel={backLabel}
+    >
       <p className="text-sm text-muted-foreground">
         {description ?? t('notFound.description')}
       </p>

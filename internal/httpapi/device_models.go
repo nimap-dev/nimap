@@ -88,7 +88,7 @@ type CreateDeviceModelRequest struct {
 }
 
 func (r *CreateDeviceModelRequest) Resolve(huma.Context) []error {
-	return trimText(r)
+	return append(trimText(r), checkWebsite(r.Website)...)
 }
 
 type CreateDeviceModelInput struct {
@@ -121,7 +121,7 @@ type UpdateDeviceModelRequest struct {
 }
 
 func (r *UpdateDeviceModelRequest) Resolve(huma.Context) []error {
-	return trimText(r)
+	return append(trimText(r), checkWebsite(r.Website)...)
 }
 
 type UpdateDeviceModelInput struct {

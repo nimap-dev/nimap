@@ -1,3 +1,4 @@
+import { emailSchema } from '#/lib/website'
 import { DetailColumn, DetailGrid, DetailMeta } from '#/components/detail-list'
 import { FormSection } from '#/components/form-section'
 import { Skeleton } from '#/components/ui/skeleton'
@@ -26,7 +27,7 @@ import { IdentityList } from '#/components/identity-list'
 import { Panel } from '#/components/panel'
 import { RoleBadge } from '#/components/role-badge'
 import { asRole } from '#/lib/roles'
-import { optional } from '#/lib/utils'
+import { optional, trimmedText } from '#/lib/utils'
 import { ChoiceField } from '#/components/form/choice-field'
 import { SelectField } from '#/components/form/select-field'
 import { TextField } from '#/components/form/text-field'
@@ -182,6 +183,7 @@ function AccountForm({ user }: { user: User }) {
       }
     >
       <form
+        noValidate
         id="account-form"
         onSubmit={(e) => {
           e.preventDefault()
@@ -201,6 +203,7 @@ function AccountForm({ user }: { user: User }) {
           />
           <form.Field
             name="email"
+            validators={{ onChange: trimmedText(emailSchema) }}
             children={(field) => (
               <TextField
                 field={field}
@@ -337,6 +340,7 @@ function PreferencesForm({
       }
     >
       <form
+        noValidate
         id="preferences-form"
         onSubmit={(e) => {
           e.preventDefault()
@@ -491,6 +495,7 @@ function PasswordForm({ user }: { user: User }) {
       }
     >
       <form
+        noValidate
         id="password-form"
         onSubmit={(e) => {
           e.preventDefault()

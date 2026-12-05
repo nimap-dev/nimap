@@ -1,3 +1,5 @@
+import { trimmedText } from '#/lib/utils'
+import { emailSchema } from '#/lib/website'
 import {
   getGetUserQueryKey,
   getListUsersQueryKey,
@@ -48,7 +50,7 @@ export const Route = createFileRoute(
 function ManageUser() {
   const { userId } = Route.useParams()
   const { data, isPending } = useGetUser(userId)
-  const { t } = useTranslation('admin')
+  const { t } = useTranslation(['admin', 'common'])
 
   if (isPending) {
     return (
@@ -62,9 +64,13 @@ function ManageUser() {
   const user = data?.status === 200 ? data.data : undefined
 
   if (!user) {
+    // Only a missing user or a malformed id says "doesn't exist"; a server or
+    // network failure says so instead.
+    const missing = data?.status === 404 || data?.status === 422
     return (
       <PanelNotFound
-        description={t('users.notFound')}
+        title={missing ? undefined : t('common:crash.title')}
+        description={missing ? t('users.notFound') : t('users.userLoadFailed')}
         back={<Link to="/admin/users" />}
         backLabel={t('users.back')}
       />
@@ -329,6 +335,7 @@ function UserAccountForm({ user }: { user: User }) {
       }
     >
       <form
+        noValidate
         id="user-account-form"
         onSubmit={(e) => {
           e.preventDefault()
@@ -348,6 +355,7 @@ function UserAccountForm({ user }: { user: User }) {
           />
           <form.Field
             name="email"
+            validators={{ onChange: trimmedText(emailSchema) }}
             children={(field) => (
               <TextField
                 field={field}
@@ -496,6 +504,7 @@ function UserPasswordForm({ user }: { user: User }) {
       }
     >
       <form
+        noValidate
         id="user-password-form"
         onSubmit={(e) => {
           e.preventDefault()

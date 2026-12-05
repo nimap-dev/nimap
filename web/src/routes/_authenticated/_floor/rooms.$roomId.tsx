@@ -93,7 +93,7 @@ function ViewRoom() {
     return (
       <PanelPending
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
+        backLabel={t('detail.backToBuildings')}
       />
     )
   }
@@ -103,7 +103,7 @@ function ViewRoom() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
+        backLabel={t('detail.backToBuildings')}
       />
     )
   }

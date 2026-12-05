@@ -51,24 +51,8 @@ export function FloorPlanSource() {
 
   return (
     <>
-      {showActive && activeCorners && (
-        <Source
-          id="floor-plan-active"
-          type="image"
-          url={planImageUrl(active.raster.assetId, editor !== undefined)}
-          coordinates={activeCorners}
-        >
-          <Layer
-            id="floor-plan-active"
-            type="raster"
-            beforeId={editor ? EDITED_LAYER : FLOOR_OVERLAY_LAYER}
-            paint={{
-              'raster-opacity': editor ? 0.35 : 1,
-              'raster-fade-duration': 0,
-            }}
-          />
-        </Source>
-      )}
+      {/* The edited plan goes first: the active one is put under it, which
+          needs it on the map already. */}
       {editor && editedCorners && (
         <Source
           id={EDITED_LAYER}
@@ -82,6 +66,24 @@ export function FloorPlanSource() {
             beforeId={FLOOR_OVERLAY_LAYER}
             paint={{
               'raster-opacity': editor.opacity,
+              'raster-fade-duration': 0,
+            }}
+          />
+        </Source>
+      )}
+      {showActive && activeCorners && (
+        <Source
+          id="floor-plan-active"
+          type="image"
+          url={planImageUrl(active.raster.assetId, editor !== undefined)}
+          coordinates={activeCorners}
+        >
+          <Layer
+            id="floor-plan-active"
+            type="raster"
+            beforeId={editedCorners ? EDITED_LAYER : FLOOR_OVERLAY_LAYER}
+            paint={{
+              'raster-opacity': editor ? 0.35 : 1,
               'raster-fade-duration': 0,
             }}
           />

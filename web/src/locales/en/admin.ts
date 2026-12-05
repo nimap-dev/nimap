@@ -14,6 +14,8 @@ export default {
     search: 'Search users…',
     back: 'Back to users',
     notFound: "This user doesn't exist, or you don't have access to it.",
+    userLoadFailed:
+      'The user could not be loaded. Check your connection and reload the page.',
   },
   newUser: {
     title: 'New user',

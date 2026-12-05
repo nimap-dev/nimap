@@ -18,7 +18,7 @@ import type { AddressValue } from '#/lib/address'
 import { useWorldMap } from '#/lib/map'
 import { optional, trimmedText } from '#/lib/utils'
 import { useForm } from '@tanstack/react-form'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -103,6 +103,7 @@ export function BuildingForm({
 }) {
   const { t } = useTranslation('buildings')
   const { drawPolygon, polygon } = useWorldMap()
+  const [triedWithoutFootprint, setTriedWithoutFootprint] = useState(false)
 
   const form = useForm({
     defaultValues,
@@ -118,9 +119,15 @@ export function BuildingForm({
   return (
     <>
       <form
+        noValidate
         id={formId}
         onSubmit={(e) => {
           e.preventDefault()
+          // A building without a footprint can't be saved at all.
+          if (!polygon) {
+            setTriedWithoutFootprint(true)
+            return
+          }
           form.handleSubmit()
         }}
       >
@@ -153,6 +160,7 @@ export function BuildingForm({
             <FootprintField
               polygon={polygon}
               mode={mode === 'edit' ? 'reshape' : 'draw'}
+              missing={triedWithoutFootprint}
               onClear={() => drawPolygon()}
             />
           </FormSection>
@@ -201,15 +209,17 @@ export function BuildingForm({
       </form>
 
       <form.Subscribe
-        selector={(state) => [state.canSubmit, state.isSubmitting] as const}
-        children={([canSubmit, isSubmitting]) => (
+        selector={(state) =>
+          [state.canSubmit, state.isSubmitting, !state.isDefaultValue] as const
+        }
+        children={([canSubmit, isSubmitting, dirty]) => (
           <FormActions
             formId={formId}
             submit={submit}
             submitting={submitting}
             isSubmitting={isSubmitting}
-            // A building without a footprint can't be saved at all.
-            disabled={!canSubmit || !polygon}
+            disabled={!canSubmit}
+            dirty={dirty}
             cancel={cancel}
           />
         )}

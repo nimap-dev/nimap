@@ -93,6 +93,7 @@ export function DeviceModelForm({
   return (
     <>
       <form
+        noValidate
         id={formId}
         onSubmit={(e) => {
           e.preventDefault()
@@ -422,14 +423,17 @@ export function DeviceModelForm({
       </form>
 
       <form.Subscribe
-        selector={(state) => [state.canSubmit, state.isSubmitting] as const}
-        children={([canSubmit, isSubmitting]) => (
+        selector={(state) =>
+          [state.canSubmit, state.isSubmitting, !state.isDefaultValue] as const
+        }
+        children={([canSubmit, isSubmitting, dirty]) => (
           <FormActions
             formId={formId}
             submit={submit}
             submitting={submitting}
             isSubmitting={isSubmitting}
             disabled={!canSubmit}
+            dirty={dirty}
             cancel={cancel}
           />
         )}

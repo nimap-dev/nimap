@@ -34,6 +34,7 @@ export default {
   },
   detail: {
     back: 'Back to building',
+    backToBuildings: 'Back to buildings',
     backToFloor: 'Back to floor',
     notFound: "This floor doesn't exist, or you don't have access to it.",
     edit: 'Edit floor',

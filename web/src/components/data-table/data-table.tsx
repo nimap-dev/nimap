@@ -5,6 +5,7 @@ import type {
   ColumnDef,
   RowData,
   SortingState,
+  ColumnVisibilityState,
   ColumnFiltersState,
   PaginationState,
 } from '@tanstack/react-table'
@@ -31,7 +32,8 @@ import {
 
 import { DEFAULT_MIN_COLUMN_WIDTH, features } from './data-table-features'
 import type { DataTableFeatures } from './data-table-features'
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const PAGE_SIZES = [15, 30, 50, 100]
@@ -80,6 +82,13 @@ export function DataTable<TData extends RowData>({
     pageIndex: 0,
     pageSize: PAGE_SIZES[0],
   })
+  const containerRef = useRef<HTMLDivElement>(null)
+  const containerWidth = useElementWidth(containerRef)
+  const columnVisibility = useMemo(
+    () => droppedColumns(columns, containerWidth),
+    [columns, containerWidth],
+  )
+
   const table = useTable({
     features,
     data,
@@ -91,6 +100,7 @@ export function DataTable<TData extends RowData>({
       sorting,
       columnFilters,
       pagination,
+      columnVisibility,
     },
   })
 
@@ -116,7 +126,10 @@ export function DataTable<TData extends RowData>({
   const clearFilters = onClearFilters && (
     <button
       type="button"
-      onClick={onClearFilters}
+      onClick={() => {
+        onClearFilters()
+        search?.onChange('')
+      }}
       className="underline-offset-2 hover:text-foreground hover:underline"
     >
       {t('table.clearFilters')}
@@ -140,7 +153,10 @@ export function DataTable<TData extends RowData>({
           {actions}
         </div>
       )}
-      <div className="overflow-hidden rounded-lg border bg-card">
+      <div
+        ref={containerRef}
+        className="overflow-hidden rounded-lg border bg-card"
+      >
         <Table className="table-fixed" style={{ minWidth: minTableWidth }}>
           <TableHeader className="bg-muted/40 text-xs text-muted-foreground">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -279,4 +295,57 @@ export function DataTable<TData extends RowData>({
       </div>
     </div>
   )
+}
+
+/** The element's width in pixels, kept up to date as it resizes. */
+function useElementWidth(ref: RefObject<HTMLElement | null>) {
+  const [width, setWidth] = useState<number | undefined>(undefined)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(entry.contentRect.width),
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [ref])
+
+  return width
+}
+
+/**
+ * The columns to hide so the rest fit `width`: those with a `dropOrder`, the
+ * lowest first, until the remaining tracks add up to no more than it.
+ */
+function droppedColumns<TData extends RowData>(
+  columns: ColumnDef<DataTableFeatures, TData>[],
+  width: number | undefined,
+): ColumnVisibilityState {
+  if (width === undefined) return {}
+
+  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const trackPx = ({ meta }: ColumnDef<DataTableFeatures, TData>) => {
+    const track = meta?.width ?? meta?.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH
+    return track.endsWith('rem') ? parseFloat(track) * remPx : 0
+  }
+
+  let total = columns.reduce((sum, column) => sum + trackPx(column), 0)
+  const hidden: ColumnVisibilityState = {}
+  const droppable = columns
+    .filter((column) => column.meta?.dropOrder !== undefined)
+    .sort((a, b) => (a.meta?.dropOrder ?? 0) - (b.meta?.dropOrder ?? 0))
+
+  for (const column of droppable) {
+    if (total <= width) break
+    const id =
+      column.id ??
+      ('accessorKey' in column ? String(column.accessorKey) : undefined)
+    if (!id) continue
+    hidden[id] = false
+    total -= trackPx(column)
+  }
+
+  return hidden
 }

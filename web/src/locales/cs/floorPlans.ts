@@ -47,6 +47,8 @@ export default {
     distanceSecond: 'Klikněte na druhý konec.',
     distanceMetres: 'Skutečná vzdálenost v metrech',
     distanceHint: 'Nastaví měřítko, poloha a natočení zůstanou.',
+    distanceInvalid: 'Zadejte vzdálenost větší než nula, například 12,5',
+    distanceSamePoint: 'Oba konce jsou stejný bod, zvolte vzdálenost znovu',
     applyDistance: 'Nastavit měřítko',
     moveObjects: 'Posunout místnosti spolu s plánem',
     save: 'Uložit usazení',

@@ -186,6 +186,7 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 		user, err := q.GetUserByUsername(ctx, in.Body.Username)
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
+				auth.VerifyNoPassword(in.Body.Password)
 				return nil, huma.Error401Unauthorized("invalid credentials")
 			}
 			return nil, huma.Error500InternalServerError("login failed")
@@ -193,6 +194,7 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 
 		// Single sign-on users have no password
 		if user.PasswordHash == nil {
+			auth.VerifyNoPassword(in.Body.Password)
 			return nil, huma.Error401Unauthorized("invalid credentials")
 		}
 

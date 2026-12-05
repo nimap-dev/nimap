@@ -37,6 +37,12 @@ export default {
     page: 'Na této adrese žádná stránka není.',
     home: 'Přejít na mapu',
   },
+  unsaved: {
+    title: 'Odejít bez uložení?',
+    description: 'Změny v tomto formuláři se ztratí.',
+    stay: 'Zůstat',
+    leave: 'Zahodit změny',
+  },
   crash: {
     title: 'Něco se pokazilo',
     description:
@@ -77,6 +83,7 @@ export default {
     passwordsMismatch: 'Hesla se neshodují',
     currentPasswordRequired: 'Zadejte aktuální heslo',
     website: 'Zadejte celou adresu, například https://www.example.com',
+    email: 'Zadejte e-mailovou adresu, například jmeno@example.com',
     wholeAboveZero: 'Zadejte celé číslo větší než nula',
     wholeFrom: 'Zadejte celé číslo od {{min}}',
     notLarger: 'Zadejte číslo nejvýše {{max}}',

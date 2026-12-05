@@ -36,7 +36,7 @@ type ManufacturerRequest struct {
 }
 
 func (r *ManufacturerRequest) Resolve(huma.Context) []error {
-	return trimText(r)
+	return append(trimText(r), checkWebsite(r.Website)...)
 }
 
 type ListManufacturersInput struct {

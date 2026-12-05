@@ -74,7 +74,7 @@ function useColumns() {
             </DataTableColumnHeader>
           ),
           sortFn: 'text',
-          meta: { width: '10rem' },
+          meta: { width: '10rem', dropOrder: 2 },
           cell: ({ row, getValue }) => (
             <span
               className="text-muted-foreground"
@@ -101,7 +101,7 @@ function useColumns() {
           ),
           sortFn: 'datetime',
           sortDescFirst: true,
-          meta: { width: '9rem' },
+          meta: { width: '9rem', dropOrder: 1 },
           cell: ({ getValue }) => (
             <RelativeDate
               value={getValue()}

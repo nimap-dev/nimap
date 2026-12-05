@@ -9,5 +9,14 @@ import i18n from '#/lib/i18n'
 export const websiteSchema = zod.union([
   zod.literal(''),
   // A function, so the message follows a language switch after import.
-  zod.url({ error: () => i18n.t('common:validation.website') }),
+  zod.url({
+    protocol: /^https?$/,
+    error: () => i18n.t('common:validation.website'),
+  }),
+])
+
+/** An optional email field: empty, or an address the API will take. */
+export const emailSchema = zod.union([
+  zod.literal(''),
+  zod.email({ error: () => i18n.t('common:validation.email') }),
 ])

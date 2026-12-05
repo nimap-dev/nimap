@@ -3,7 +3,11 @@ import {
   useListDeviceTypes,
 } from '#/api/device-types/device-types'
 import { useListDeviceModels } from '#/api/device-models/device-models'
-import { useCreateDevice, useListDevices } from '#/api/devices/devices'
+import {
+  useCreateDevice,
+  useGetDevice,
+  useListDevices,
+} from '#/api/devices/devices'
 import type { DeviceResponse } from '#/api/model'
 import { useListRooms } from '#/api/rooms/rooms'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
@@ -114,7 +118,24 @@ export function FloorDevices() {
     { floorId: floorId ?? '', placement: 'placed' },
     { query: { enabled: floorId !== undefined } },
   )
-  const devices = floorId && data?.status === 200 ? data.data : []
+  const listed = floorId && data?.status === 200 ? data.data : []
+
+  // The list holds planned and active devices; one opened from elsewhere is
+  // drawn whatever its status, so "show on plan" has something to show.
+  const selectedId = mode.kind === 'idle' ? mode.selectedId : undefined
+  const unlistedId =
+    selectedId && !listed.some((device) => device.id === selectedId)
+      ? selectedId
+      : undefined
+  const { data: selectedData } = useGetDevice(unlistedId ?? '', {
+    query: { enabled: unlistedId !== undefined },
+  })
+  const devices =
+    selectedData?.status === 200 &&
+    selectedData.data.placement?.floor.id === floorId &&
+    !listed.some((device) => device.id === selectedData.data.id)
+      ? [...listed, selectedData.data]
+      : listed
 
   useEffect(() => {
     if (!map) return
@@ -623,6 +644,7 @@ function QuickCreate({
 
   return (
     <form
+      noValidate
       className="grid gap-2 p-2"
       onSubmit={(event) => {
         event.preventDefault()

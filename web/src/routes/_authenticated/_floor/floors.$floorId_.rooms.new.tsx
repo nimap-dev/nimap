@@ -19,6 +19,7 @@ import {
 } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useFloorPlaceholder } from '#/components/floor/floor-placeholder'
 
 export const Route = createFileRoute(
   '/_authenticated/_floor/floors/$floorId_/rooms/new',
@@ -34,6 +35,7 @@ export const Route = createFileRoute(
 function NewRoom() {
   const { t } = useTranslation(['rooms', 'common'])
   const { floorId } = Route.useParams()
+  const floorPlaceholder = useFloorPlaceholder(floorId)
   const { cancelDrawing } = useWorldMap()
   const createRoom = useCreateRoom()
   const queryClient = useQueryClient()
@@ -83,6 +85,8 @@ function NewRoom() {
       })
     }
   }
+
+  if (floorPlaceholder) return floorPlaceholder
 
   const backToFloor = <Link to="/floors/$floorId" params={{ floorId }} />
 

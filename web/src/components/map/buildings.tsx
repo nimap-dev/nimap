@@ -1,14 +1,14 @@
-import { useListBuildings } from '#/api/buildings/buildings'
+import { useGetBuilding, useListBuildings } from '#/api/buildings/buildings'
 import type { listBuildingsResponse } from '#/api/buildings/buildings'
 import { useMemo } from 'react'
 import { Layer, Source } from 'react-map-gl/maplibre'
 import { useMapColors } from './colors'
 import { useMatchRoute } from '@tanstack/react-router'
 
-function toFeatures(data: listBuildingsResponse) {
-  if (data.status !== 200) return
+type Building = Extract<listBuildingsResponse, { status: 200 }>['data'][number]
 
-  return data.data.flatMap((building) => ({
+function toFeature(building: Building) {
+  return {
     type: 'Feature' as const,
     properties: {
       name: building.name,
@@ -16,7 +16,13 @@ function toFeatures(data: listBuildingsResponse) {
       status: building.status,
     },
     geometry: building.footprint,
-  }))
+  }
+}
+
+function toFeatures(data: listBuildingsResponse) {
+  if (data.status !== 200) return
+
+  return data.data.map(toFeature)
 }
 
 export function BuildingsSource() {
@@ -32,12 +38,24 @@ export function BuildingsSource() {
 
   const selectedId = viewed ? viewed.buildingId : undefined
 
+  // The list leaves out decommissioned and archived buildings, but the one
+  // opened is drawn whatever its status.
+  const { data: selected } = useGetBuilding(selectedId ?? '', {
+    query: { enabled: selectedId !== undefined },
+  })
+  const selectedBuilding = selected?.status === 200 ? selected.data : undefined
+
   const hiddenId = edited ? edited.buildingId : undefined
 
   const data = useMemo(
     () => ({
       type: 'FeatureCollection' as const,
-      features: (features ?? [])
+      features: [
+        ...(features ?? []).filter(
+          (feature) => feature.properties.id !== selectedBuilding?.id,
+        ),
+        ...(selectedBuilding ? [toFeature(selectedBuilding)] : []),
+      ]
         .filter((feature) => feature.properties.id !== hiddenId)
         .map((feature) => ({
           ...feature,
@@ -47,7 +65,7 @@ export function BuildingsSource() {
           },
         })),
     }),
-    [features, hiddenId, selectedId],
+    [features, hiddenId, selectedId, selectedBuilding],
   )
 
   return (
@@ -63,8 +81,7 @@ export function BuildingsSource() {
             '#2563eb',
             'active',
             '#ff0000',
-            // Decommissioned and archived are filtered out by the API, so grey
-            // only shows if a caller ever asks for them by status.
+            // Decommissioned and archived ones are only drawn when opened.
             '#71717a',
           ],
           'fill-opacity': 0.4,

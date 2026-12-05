@@ -35,7 +35,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 // Titles are keys in the nav namespace.
@@ -84,12 +84,36 @@ const navMain = [
   },
 ] as const
 
+/**
+ * Whether the page at `pathname` belongs under the nav entry `to`. Floors and
+ * rooms belong to buildings, and an entry with a longer match elsewhere in
+ * `others` gives way to it, so models are not also the device list.
+ */
+function isUnder(pathname: string, to: string, others: readonly string[]) {
+  const sections: Record<string, string[]> = {
+    '/buildings': ['/floors', '/rooms'],
+  }
+  const matches = (prefix: string) =>
+    pathname === prefix || pathname.startsWith(`${prefix}/`)
+
+  if (to === '/') return pathname === '/'
+  if (
+    others.some(
+      (other) =>
+        other.length > to.length && other.startsWith(to) && matches(other),
+    )
+  )
+    return false
+  return matches(to) || (sections[to] ?? []).some(matches)
+}
+
 // A rail down the left on desktop, a bottom bar on mobile: same items, and the
 // logo drops out where the bar has no room for it.
 export function AppSidebarNav() {
   const { isMobile } = useSidebar()
   const { t } = useTranslation('nav')
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false)
+  const pathname = useLocation({ select: (location) => location.pathname })
 
   return (
     <Sidebar
@@ -135,7 +159,10 @@ export function AppSidebarNav() {
                         delay={50}
                         closeDelay={150}
                         render={
-                          <SidebarMenuButton className="size-14 justify-center p-0 max-md:[&_svg]:size-6 data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground md:h-8 md:w-full md:justify-start md:px-2" />
+                          <SidebarMenuButton
+                            isActive={isUnder(pathname, item.to, [])}
+                            className="size-14 justify-center p-0 max-md:[&_svg]:size-6 data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground md:h-8 md:w-full md:justify-start md:px-2"
+                          />
                         }
                       >
                         <item.icon />
@@ -156,6 +183,13 @@ export function AppSidebarNav() {
                             <DropdownMenuItem
                               key={child.to}
                               render={<Link to={child.to} />}
+                              className={cn(
+                                isUnder(
+                                  pathname,
+                                  child.to,
+                                  item.children.map((other) => other.to),
+                                ) && 'bg-accent font-medium',
+                              )}
                             >
                               <child.icon />
                               {t(child.title)}
@@ -166,6 +200,7 @@ export function AppSidebarNav() {
                     </DropdownMenu>
                   ) : (
                     <SidebarMenuButton
+                      isActive={isUnder(pathname, item.to, [])}
                       tooltip={{
                         children: t(item.title),
                         hidden: false,

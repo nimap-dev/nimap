@@ -110,6 +110,7 @@ function CreateApiKeyForm({
 
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault()
         form.handleSubmit()

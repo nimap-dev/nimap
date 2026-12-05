@@ -1,4 +1,4 @@
-import { useListLocations } from '#/api/locations/locations'
+import { useGetLocation, useListLocations } from '#/api/locations/locations'
 import type { listLocationsResponse } from '#/api/locations/locations'
 import { useMatchRoute } from '@tanstack/react-router'
 import type { ExpressionSpecification } from 'maplibre-gl'
@@ -17,22 +17,26 @@ type LocationFeature = {
   >
 }
 
+type Location = Extract<listLocationsResponse, { status: 200 }>['data'][number]
+
+function toFeature(location: Location): LocationFeature[] {
+  return location.area
+    ? [
+        {
+          type: 'Feature' as const,
+          properties: { id: location.id, name: location.name },
+          geometry: location.area,
+        },
+      ]
+    : []
+}
+
 function toFeatures(
   data: listLocationsResponse,
 ): LocationFeature[] | undefined {
   if (data.status !== 200) return
 
-  return data.data.flatMap((location) =>
-    location.area
-      ? [
-          {
-            type: 'Feature' as const,
-            properties: { id: location.id, name: location.name },
-            geometry: location.area,
-          },
-        ]
-      : [],
-  )
+  return data.data.flatMap(toFeature)
 }
 
 export function LocationsSource() {
@@ -42,6 +46,13 @@ export function LocationsSource() {
   const edited = matchRoute({ to: '/locations/$locationId/edit' })
 
   const selectedId = viewed ? viewed.locationId : undefined
+
+  // The list leaves out decommissioned and archived locations, but the one
+  // opened is drawn whatever its status.
+  const { data: selected } = useGetLocation(selectedId ?? '', {
+    query: { enabled: selectedId !== undefined },
+  })
+  const selectedLocation = selected?.status === 200 ? selected.data : undefined
 
   // The one being edited is the exception to "draw them all": Terra Draw
   // already renders it as ediable shape
@@ -54,7 +65,12 @@ export function LocationsSource() {
   const data = useMemo(
     () => ({
       type: 'FeatureCollection' as const,
-      features: (features ?? [])
+      features: [
+        ...(features ?? []).filter(
+          (feature) => feature.properties.id !== selectedLocation?.id,
+        ),
+        ...(selectedLocation ? toFeature(selectedLocation) : []),
+      ]
         .filter((feature) => feature.properties.id !== hiddenId)
         .map((feature) => ({
           ...feature,
@@ -64,7 +80,7 @@ export function LocationsSource() {
           },
         })),
     }),
-    [features, hiddenId, selectedId],
+    [features, hiddenId, selectedId, selectedLocation],
   )
 
   return (

@@ -47,7 +47,7 @@ function EditFloor() {
     return (
       <PanelPending
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
+        backLabel={t('detail.backToBuildings')}
       />
     )
   }
@@ -57,7 +57,7 @@ function EditFloor() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
+        backLabel={t('detail.backToBuildings')}
       />
     )
   }

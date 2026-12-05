@@ -42,9 +42,9 @@ const searchSchema = zod.object({
     .min(1)
     .optional()
     .catch(undefined),
-  deviceTypeId: zod.string().optional().catch(undefined),
-  deviceModelId: zod.string().optional().catch(undefined),
-  manufacturerId: zod.string().optional().catch(undefined),
+  deviceTypeId: zod.uuid().optional().catch(undefined),
+  deviceModelId: zod.uuid().optional().catch(undefined),
+  manufacturerId: zod.uuid().optional().catch(undefined),
   tagId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
 })
 
@@ -278,6 +278,29 @@ function AllDevices() {
         }))
       : []
 
+  const pickedModel =
+    models?.status === 200
+      ? models.data.find((model) => model.id === deviceModelId)
+      : undefined
+
+  function setTypeFilter(value: string | undefined) {
+    const keepsModel =
+      pickedModel && (!value || pickedModel.deviceType.id === value)
+    setFilter({
+      deviceTypeId: value,
+      deviceModelId: keepsModel ? deviceModelId : undefined,
+    })
+  }
+
+  function setManufacturerFilter(value: string | undefined) {
+    const keepsModel =
+      pickedModel && (!value || pickedModel.manufacturer.id === value)
+    setFilter({
+      manufacturerId: value,
+      deviceModelId: keepsModel ? deviceModelId : undefined,
+    })
+  }
+
   const modelOptions =
     models?.status === 200
       ? models.data
@@ -328,14 +351,14 @@ function AllDevices() {
               label={t('list.filterType')}
               anyLabel={t('list.anyType')}
               value={deviceTypeId}
-              onChange={(value) => setFilter({ deviceTypeId: value })}
+              onChange={setTypeFilter}
               options={typeOptions}
             />
             <FilterSelect
               label={t('list.filterManufacturer')}
               anyLabel={t('list.anyManufacturer')}
               value={manufacturerId}
-              onChange={(value) => setFilter({ manufacturerId: value })}
+              onChange={setManufacturerFilter}
               options={manufacturerOptions}
             />
             <FilterSelect

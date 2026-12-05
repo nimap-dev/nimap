@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"errors"
+	"net/url"
 	"reflect"
 	"strings"
 
@@ -122,4 +123,24 @@ func trimText(body any) []error {
 	}
 
 	return errs
+}
+
+// checkWebsite refuses a website that is not an http or https address with a
+// host, such as a javascript: URL, which would run when a client renders it as
+// a link.
+func checkWebsite(website *string) []error {
+	if website == nil {
+		return nil
+	}
+
+	parsed, err := url.Parse(*website)
+	if err == nil && (parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != "" {
+		return nil
+	}
+
+	return []error{&huma.ErrorDetail{
+		Location: "body.website",
+		Message:  "must be an http or https address",
+		Value:    *website,
+	}}
 }

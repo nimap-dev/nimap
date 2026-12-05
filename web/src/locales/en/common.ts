@@ -35,6 +35,12 @@ export default {
     page: 'There is no page at this address.',
     home: 'Go to the map',
   },
+  unsaved: {
+    title: 'Leave without saving?',
+    description: 'The changes in this form will be lost.',
+    stay: 'Keep editing',
+    leave: 'Discard changes',
+  },
   crash: {
     title: 'Something went wrong',
     description:
@@ -76,6 +82,7 @@ export default {
     passwordsMismatch: 'Passwords do not match',
     currentPasswordRequired: 'Enter your current password',
     website: 'Enter a full address, such as https://www.example.com',
+    email: 'Enter an email address, such as name@example.com',
     wholeAboveZero: 'Enter a whole number above zero',
     wholeFrom: 'Enter a whole number from {{min}}',
     notLarger: 'Enter a number no larger than {{max}}',

@@ -57,6 +57,7 @@ export default {
   },
   detail: {
     back: 'Zpět na podlaží',
+    backToBuildings: 'Zpět na budovy',
     backToRoom: 'Zpět na místnost',
     notFound: 'Tato místnost neexistuje, nebo k ní nemáte přístup.',
     edit: 'Upravit místnost',

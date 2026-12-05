@@ -34,6 +34,10 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+/** What the server takes as an attachment, so the picker offers only those. */
+const ACCEPT =
+  'image/jpeg,image/png,image/gif,image/webp,image/svg+xml,application/pdf,video/mp4,video/webm,.jpg,.jpeg,.png,.gif,.webp,.svg,.pdf,.mp4,.m4v,.webm'
+
 type AssetType = AssetAttachmentResponse['asset']['type']
 
 export function AssetList({
@@ -137,6 +141,7 @@ export function AssetList({
               <input
                 ref={picker}
                 type="file"
+                accept={ACCEPT}
                 multiple
                 hidden
                 onChange={(event) => {

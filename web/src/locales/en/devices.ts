@@ -36,6 +36,8 @@ export default {
     invalidIp: 'Enter one IPv4 or IPv6 address',
     invalidHostname: 'Enter a DNS name such as sw1.example.com',
     ipInUse: 'Also the management IP of {{devices}}',
+    serialInUse: 'Also the serial number of {{devices}}',
+    inventoryInUse: 'Also the inventory number of {{devices}}',
     notesPlaceholder: 'Where it came from, what is special about it…',
   },
   list: {

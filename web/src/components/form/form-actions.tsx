@@ -1,11 +1,24 @@
 import type { ReactElement } from 'react'
+import { useRef } from 'react'
+import { useBlocker } from '@tanstack/react-router'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '#/components/ui/alert-dialog'
 import { Button } from '#/components/ui/button'
 import { useTranslation } from 'react-i18next'
 
 /**
- * The submit-and-cancel pair every write form ends with. It takes the two flags
+ * The submit-and-cancel pair every write form ends with. It takes the flags
  * rather than the form itself, so the call site keeps its own `form.Subscribe`
- * and this stays usable from any of them.
+ * and this stays usable from any of them. While `dirty`, leaving the page by
+ * cancel, a link or the browser asks first.
  */
 export function FormActions({
   formId,
@@ -13,6 +26,7 @@ export function FormActions({
   submitting,
   isSubmitting,
   disabled = false,
+  dirty = false,
   cancel,
 }: {
   /** The `<form id>` this submits, since the buttons sit outside it. */
@@ -23,10 +37,22 @@ export function FormActions({
   isSubmitting: boolean
   /** Anything beyond being mid-submit that should block the save. */
   disabled?: boolean
+  /** Whether anything was changed that leaving would throw away. */
+  dirty?: boolean
   /** A `<Link>` back to wherever abandoning the form should land. */
   cancel: ReactElement
 }) {
   const { t } = useTranslation()
+  // Read when a navigation starts, which is after the save that caused it has
+  // set isSubmitting, so a successful save is never held up.
+  const guardRef = useRef(false)
+  guardRef.current = dirty && !isSubmitting
+
+  const blocker = useBlocker({
+    shouldBlockFn: () => guardRef.current,
+    enableBeforeUnload: () => guardRef.current,
+    withResolver: true,
+  })
 
   return (
     <div className="sticky -bottom-3 -mx-3 -mb-3 mt-auto border-t bg-(--panel-bg,var(--color-background)) px-3 py-2">
@@ -38,6 +64,32 @@ export function FormActions({
           {t('actions.cancel')}
         </Button>
       </div>
+      <AlertDialog
+        open={blocker.status === 'blocked'}
+        onOpenChange={(open) => {
+          if (!open && blocker.status === 'blocked') blocker.reset()
+        }}
+      >
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('unsaved.title')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('unsaved.description')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="outline">
+              {t('unsaved.stay')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => blocker.proceed?.()}
+            >
+              {t('unsaved.leave')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

@@ -16,7 +16,12 @@ import { ConfirmDialog } from '#/components/confirm-dialog'
 import { AlertDialog, AlertDialogTrigger } from '#/components/ui/alert-dialog'
 import { Button } from '#/components/ui/button'
 import { Checkbox } from '#/components/ui/checkbox'
-import { Field, FieldDescription, FieldLabel } from '#/components/ui/field'
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
 import { toast } from '#/components/ui/toast'
 import { useCan } from '#/lib/auth'
@@ -49,7 +54,26 @@ function PlaceFloorPlan() {
   const { t } = useTranslation(['floorPlans', 'common'])
   const { floorId, versionId } = Route.useParams()
   const { data, isPending } = useGetFloorPlanVersion(versionId)
-  const version = data?.status === 200 ? data.data : undefined
+  // A version of another floor would be edited under this floor's address.
+  const version =
+    data?.status === 200 && data.data.floorId === floorId
+      ? data.data
+      : undefined
+  const canWrite = useCan('records:write')
+  const editable =
+    canWrite && version !== undefined && version.status !== 'archived'
+  const { basemap, setBasemap } = useFloorView()
+  const basemapRef = useRef(basemap)
+
+  // A plan is placed against the street map, so it shows while this page is
+  // open and goes back to how it was after. It lives here rather than in the
+  // editor, which starts over after every save.
+  useEffect(() => {
+    if (!editable) return
+    const before = basemapRef.current
+    setBasemap(true)
+    return () => setBasemap(before)
+  }, [editable, setBasemap])
 
   const backToFloor = (
     <Link to="/floors/$floorId" params={{ floorId }} search={{ tab: 'plan' }} />
@@ -95,8 +119,7 @@ function Placing({
   const canWrite = useCan('records:write')
   const editable = canWrite && version.status !== 'archived'
   const setEditor = useSetPlanEditor()
-  const { basemap, setBasemap, frame } = useFloorView()
-  const basemapRef = useRef(basemap)
+  const { frame } = useFloorView()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const floorId = version.floorId
@@ -109,6 +132,7 @@ function Placing({
   const [opacity, setOpacity] = useState(0.7)
   const [tool, setTool] = useState<Tool>({ kind: 'idle' })
   const [knownMetres, setKnownMetres] = useState('')
+  const [distanceError, setDistanceError] = useState<string>()
   const [moveObjects, setMoveObjects] = useState(true)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
@@ -122,15 +146,6 @@ function Placing({
     placement.lat !== saved.lat ||
     placement.rotation !== saved.rotation ||
     placement.pixelSize !== saved.pixelSize
-
-  // A plan is placed against the street map, so it shows while this page is
-  // open and goes back to how it was after.
-  useEffect(() => {
-    if (!editable) return
-    const before = basemapRef.current
-    setBasemap(true)
-    return () => setBasemap(before)
-  }, [editable, setBasemap])
 
   const handleMapClick = useCallback(
     (point: LngLat) => {
@@ -232,13 +247,25 @@ function Placing({
   function applyKnownDistance() {
     if (tool.kind !== 'distance' || tool.plan.length < 2) return
 
-    const metres = Number(knownMetres.replace(',', '.'))
+    const metres = Number(knownMetres.trim().replace(',', '.'))
     const pixels = pixelDistance(tool.plan[0], tool.plan[1])
-    if (!(metres > 0) || pixels === 0) return
+    if (pixels === 0) {
+      toast.add({
+        type: 'error',
+        description: t('placement.distanceSamePoint'),
+      })
+      setTool({ kind: 'distance', plan: [] })
+      return
+    }
+    if (!knownMetres.trim() || !(metres > 0) || !Number.isFinite(metres)) {
+      setDistanceError(t('placement.distanceInvalid'))
+      return
+    }
 
     setPlacement({ ...placement, pixelSize: metres / pixels })
     setTool({ kind: 'idle' })
     setKnownMetres('')
+    setDistanceError(undefined)
   }
 
   async function save() {
@@ -504,7 +531,7 @@ function Placing({
               )}
 
               {tool.kind === 'distance' && tool.plan.length === 2 && (
-                <Field>
+                <Field data-invalid={distanceError !== undefined}>
                   <FieldLabel htmlFor="floor-plan-known-distance">
                     {t('placement.distanceMetres')}
                   </FieldLabel>
@@ -514,7 +541,11 @@ function Placing({
                       inputMode="decimal"
                       autoFocus
                       value={knownMetres}
-                      onChange={(event) => setKnownMetres(event.target.value)}
+                      aria-invalid={distanceError !== undefined}
+                      onChange={(event) => {
+                        setKnownMetres(event.target.value)
+                        setDistanceError(undefined)
+                      }}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter') {
                           event.preventDefault()
@@ -530,6 +561,7 @@ function Placing({
                   <FieldDescription>
                     {t('placement.distanceHint')}
                   </FieldDescription>
+                  {distanceError && <FieldError>{distanceError}</FieldError>}
                 </Field>
               )}
             </div>

@@ -25,6 +25,7 @@ export default {
   footprint: {
     label: 'Footprint',
     reshape: ' — drag a point to reshape',
+    required: 'Draw the footprint on the map',
   },
   point: {
     label: 'Map point',

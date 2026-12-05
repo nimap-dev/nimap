@@ -54,6 +54,7 @@ function useColumns() {
             </DataTableColumnHeader>
           ),
           sortFn: 'text',
+          meta: { dropOrder: 3 },
           cell: ({ getValue }) => (
             <span className="text-muted-foreground">{getValue()}</span>
           ),
@@ -70,7 +71,7 @@ function useColumns() {
         columnHelper.display({
           id: 'signIn',
           header: () => t('common:identities.signIn'),
-          meta: { width: '8rem' },
+          meta: { width: '8rem', dropOrder: 2 },
           cell: ({ row }) => <SignInBadges user={row.original} />,
         }),
         columnHelper.accessor('updatedAt', {
@@ -81,7 +82,7 @@ function useColumns() {
           ),
           sortFn: 'datetime',
           sortDescFirst: true,
-          meta: { width: '9rem' },
+          meta: { width: '9rem', dropOrder: 1 },
           cell: ({ getValue }) => (
             <RelativeDate
               value={getValue()}

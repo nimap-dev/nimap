@@ -28,6 +28,7 @@ export default {
   footprint: {
     label: 'Půdorys',
     reshape: ' — tvar upravíte přetažením bodu',
+    required: 'Nakreslete půdorys do mapy',
   },
   point: {
     label: 'Bod na mapě',

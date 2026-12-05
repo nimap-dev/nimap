@@ -1,4 +1,4 @@
-import { useListDevices } from '#/api/devices/devices'
+import { useGetDevice } from '#/api/devices/devices'
 import { useListFloorPlanVersions } from '#/api/floor-plans/floor-plans'
 import { MAP_STYLES } from '#/components/map/world-map'
 import { Button } from '#/components/ui/button'
@@ -132,13 +132,17 @@ export function FloorMap() {
   // see the room around it, and keeps it while the rest of the floor loads.
   // It lets go when the user picks something else, which frames nothing, or
   // when the floor changes or a page asks for the whole floor again.
-  const { data: placedData } = useListDevices(
-    { floorId: floorId ?? '', placement: 'placed' },
-    { query: { enabled: floorId !== undefined } },
-  )
+  // Asked for by id, so a decommissioned or archived device is found too.
+  const focusId =
+    placement.kind === 'idle' && placement.focus
+      ? placement.selectedId
+      : undefined
+  const { data: focusData } = useGetDevice(focusId ?? '', {
+    query: { enabled: focusId !== undefined },
+  })
   const focusDevice =
-    placement.kind === 'idle' && placement.focus && placedData?.status === 200
-      ? placedData.data.find((device) => device.id === placement.selectedId)
+    focusData?.status === 200 && focusData.data.placement?.floor.id === floorId
+      ? focusData.data
       : undefined
   const focusKey = focusDevice?.id
   const focusPoint = focusDevice?.placement?.position?.coordinates
@@ -326,44 +330,47 @@ export function FloorMap() {
       <PlanEditorHandles />
       <FloorSwitcher />
 
-      <div className="absolute top-2.5 left-2.5 z-10 flex gap-1.5">
-        <Button
-          variant={basemap ? 'default' : 'outline'}
-          size="sm"
-          aria-pressed={basemap}
-          onClick={() => setBasemap(!basemap)}
-          className={cn(
-            'shadow-sm',
-            !basemap && 'bg-background dark:bg-background',
-          )}
-        >
-          <MapIcon />
-          {t('map.background')}
-        </Button>
-
-        {canPlace && (
+      {/* Nothing to switch or place on while no floor is found. */}
+      {buildingId && (
+        <div className="absolute top-2.5 left-2.5 z-10 flex gap-1.5">
           <Button
-            variant={placement.kind === 'idle' ? 'outline' : 'default'}
+            variant={basemap ? 'default' : 'outline'}
             size="sm"
-            aria-pressed={placement.kind !== 'idle'}
-            title={t('devices:placement.addHint')}
-            onClick={() =>
-              setPlacement(
-                placement.kind === 'idle'
-                  ? { kind: 'picking' }
-                  : { kind: 'idle' },
-              )
-            }
+            aria-pressed={basemap}
+            onClick={() => setBasemap(!basemap)}
             className={cn(
               'shadow-sm',
-              placement.kind === 'idle' && 'bg-background dark:bg-background',
+              !basemap && 'bg-background dark:bg-background',
             )}
           >
-            <Plus />
-            {t('devices:placement.add')}
+            <MapIcon />
+            {t('map.background')}
           </Button>
-        )}
-      </div>
+
+          {canPlace && (
+            <Button
+              variant={placement.kind === 'idle' ? 'outline' : 'default'}
+              size="sm"
+              aria-pressed={placement.kind !== 'idle'}
+              title={t('devices:placement.addHint')}
+              onClick={() =>
+                setPlacement(
+                  placement.kind === 'idle'
+                    ? { kind: 'picking' }
+                    : { kind: 'idle' },
+                )
+              }
+              className={cn(
+                'shadow-sm',
+                placement.kind === 'idle' && 'bg-background dark:bg-background',
+              )}
+            >
+              <Plus />
+              {t('devices:placement.add')}
+            </Button>
+          )}
+        </div>
+      )}
 
       {placement.kind === 'picking' && (
         <p className="pointer-events-none absolute top-12 left-1/2 z-10 -translate-x-1/2 rounded-md bg-foreground/85 px-2.5 py-1 text-xs whitespace-nowrap text-background shadow">

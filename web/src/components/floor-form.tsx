@@ -98,6 +98,7 @@ export function FloorForm({
   return (
     <>
       <form
+        noValidate
         id={formId}
         onSubmit={(e) => {
           e.preventDefault()
@@ -121,7 +122,7 @@ export function FloorForm({
             />
             <form.Field
               name="number"
-              validators={{ onChange: floorNumber, onSubmit: floorNumber }}
+              validators={{ onChange: floorNumber }}
               children={(field) => (
                 <div className="grid gap-1">
                   <NumberField
@@ -159,14 +160,17 @@ export function FloorForm({
       </form>
 
       <form.Subscribe
-        selector={(state) => [state.canSubmit, state.isSubmitting] as const}
-        children={([canSubmit, isSubmitting]) => (
+        selector={(state) =>
+          [state.canSubmit, state.isSubmitting, !state.isDefaultValue] as const
+        }
+        children={([canSubmit, isSubmitting, dirty]) => (
           <FormActions
             formId={formId}
             submit={submit}
             submitting={submitting}
             isSubmitting={isSubmitting}
             disabled={!canSubmit}
+            dirty={dirty}
             cancel={cancel}
           />
         )}

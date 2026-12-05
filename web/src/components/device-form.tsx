@@ -16,7 +16,10 @@ import { FormRow, FormSection } from '#/components/form-section'
 import { formatModelFullName } from '#/lib/device-models'
 import { isHostname, isIpAddress } from '#/lib/devices'
 import type { DeviceFormValues } from '#/lib/devices'
-import { ALL_LIFECYCLE_STATUSES } from '#/lib/lifecycle'
+import {
+  ALL_LIFECYCLE_STATUSES,
+  useLifecycleStatusLabels,
+} from '#/lib/lifecycle'
 import { useForm } from '@tanstack/react-form'
 import { Link } from '@tanstack/react-router'
 import { Boxes, Shapes } from 'lucide-react'
@@ -49,6 +52,7 @@ export function DeviceForm({
 }) {
   const { t } = useTranslation(['devices', 'common', 'tags'])
   const creating = deviceId === undefined
+  const statusLabels = useLifecycleStatusLabels()
   const { data: types } = useListDeviceTypes()
   const { data: models } = useListDeviceModels({
     status: ALL_LIFECYCLE_STATUSES,
@@ -64,11 +68,19 @@ export function DeviceForm({
     label: type.name,
     icon: <DeviceTypeIcon type={type} />,
   }))
-  const modelOptions = modelList.map((model) => ({
-    value: model.id,
-    label: formatModelFullName(model),
-    icon: <DeviceTypeIcon type={model.deviceType} />,
-  }))
+  const modelOptions = modelList
+    .filter(
+      (model) =>
+        model.status !== 'archived' || model.id === defaultValues.deviceModelId,
+    )
+    .map((model) => ({
+      value: model.id,
+      label:
+        model.status === 'active'
+          ? formatModelFullName(model)
+          : `${formatModelFullName(model)} (${statusLabels[model.status]})`,
+      icon: <DeviceTypeIcon type={model.deviceType} />,
+    }))
 
   const form = useForm({
     defaultValues,
@@ -86,23 +98,39 @@ export function DeviceForm({
     return typeList.find((type) => type.id === typeId)?.nextCode
   }
 
-  /** Codes of the other devices managed on this address, for a warning. */
-  function devicesOnIp(ip: string): string[] {
-    const address = ip.trim().toLowerCase()
-    if (!address) return []
+  /** Codes of the other devices that already have this value, for a warning. */
+  function devicesWith(
+    key: 'managementIp' | 'serialNumber' | 'inventoryNumber',
+    value: string,
+  ): string[] {
+    const query = value.trim().toLowerCase()
+    if (!query) return []
 
     return deviceList
       .filter(
         (device) =>
-          device.id !== deviceId &&
-          device.managementIp?.toLowerCase() === address,
+          device.id !== deviceId && device[key]?.toLowerCase() === query,
       )
       .map((device) => device.code)
+  }
+
+  function inUseWarning(
+    message: 'form.ipInUse' | 'form.serialInUse' | 'form.inventoryInUse',
+    others: string[],
+  ) {
+    return (
+      others.length > 0 && (
+        <span className="text-amber-700 dark:text-amber-400">
+          {t(message, { devices: others.join(', ') })}
+        </span>
+      )
+    )
   }
 
   return (
     <>
       <form
+        noValidate
         id={formId}
         onSubmit={(e) => {
           e.preventDefault()
@@ -306,6 +334,10 @@ export function DeviceForm({
                       label={t('fields.serialNumber')}
                       placeholder={t('common:states.optional')}
                       autoComplete="off"
+                      description={inUseWarning(
+                        'form.serialInUse',
+                        devicesWith('serialNumber', field.state.value),
+                      )}
                     />
                   )}
                 />
@@ -317,6 +349,10 @@ export function DeviceForm({
                       label={t('fields.inventoryNumber')}
                       placeholder={t('common:states.optional')}
                       autoComplete="off"
+                      description={inUseWarning(
+                        'form.inventoryInUse',
+                        devicesWith('inventoryNumber', field.state.value),
+                      )}
                     />
                   )}
                 />
@@ -332,26 +368,19 @@ export function DeviceForm({
                       ? { message: t('form.invalidIp') }
                       : undefined,
                 }}
-                children={(field) => {
-                  const others = devicesOnIp(field.state.value)
-
-                  return (
-                    <TextField
-                      field={field}
-                      label={t('fields.managementIp')}
-                      placeholder="192.168.1.10"
-                      inputMode="url"
-                      autoComplete="off"
-                      description={
-                        others.length > 0 && (
-                          <span className="text-amber-700 dark:text-amber-400">
-                            {t('form.ipInUse', { devices: others.join(', ') })}
-                          </span>
-                        )
-                      }
-                    />
-                  )
-                }}
+                children={(field) => (
+                  <TextField
+                    field={field}
+                    label={t('fields.managementIp')}
+                    placeholder="192.168.1.10"
+                    inputMode="url"
+                    autoComplete="off"
+                    description={inUseWarning(
+                      'form.ipInUse',
+                      devicesWith('managementIp', field.state.value),
+                    )}
+                  />
+                )}
               />
               <form.Field
                 name="hostname"
@@ -377,14 +406,17 @@ export function DeviceForm({
       </form>
 
       <form.Subscribe
-        selector={(state) => [state.canSubmit, state.isSubmitting] as const}
-        children={([canSubmit, isSubmitting]) => (
+        selector={(state) =>
+          [state.canSubmit, state.isSubmitting, !state.isDefaultValue] as const
+        }
+        children={([canSubmit, isSubmitting, dirty]) => (
           <FormActions
             formId={formId}
             submit={submit}
             submitting={submitting}
             isSubmitting={isSubmitting}
             disabled={!canSubmit}
+            dirty={dirty}
             cancel={cancel}
           />
         )}

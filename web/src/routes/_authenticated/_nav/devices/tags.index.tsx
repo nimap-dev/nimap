@@ -332,6 +332,7 @@ function TagDialog({
           </DialogHeader>
 
           <form
+            noValidate
             id="tag-form"
             className="grid min-w-0 grid-cols-1 gap-4"
             onSubmit={(event) => {

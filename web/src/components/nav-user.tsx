@@ -19,7 +19,7 @@ import {
 import { useAuth, useCan } from '#/lib/auth'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { getGetCurrentUserQueryKey, useLogout } from '#/api/auth/auth'
+import { useLogout } from '#/api/auth/auth'
 import { useTranslation } from 'react-i18next'
 
 export function NavUser() {
@@ -31,11 +31,8 @@ export function NavUser() {
   const navigate = useNavigate()
   const logoutMutation = useLogout({
     mutation: {
-      onSuccess: async () => {
-        queryClient.setQueryData(getGetCurrentUserQueryKey(), undefined)
-        await queryClient.invalidateQueries({
-          queryKey: getGetCurrentUserQueryKey(),
-        })
+      onSuccess: () => {
+        queryClient.clear()
         navigate({ to: '/auth/login', replace: true })
       },
     },

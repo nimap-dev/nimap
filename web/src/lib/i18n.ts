@@ -22,9 +22,13 @@ export type Translation<T> = {
   [K in keyof T]: T[K] extends string ? string : Translation<T[K]>
 } & { [key: `${string}_few` | `${string}_many`]: string }
 
-/** Czech for a Czech browser, English otherwise; used until the saved preference is known. */
+/**
+ * The language index.html put on <html>: the one last saved in this browser,
+ * else Czech for a Czech browser and English otherwise. Used until the saved
+ * preference is known, and on the pages that never learn it.
+ */
 export function browserLanguage(): Language {
-  return navigator.language.startsWith('cs') ? 'cs' : 'en'
+  return document.documentElement.lang === 'cs' ? 'cs' : 'en'
 }
 
 void i18n.use(initReactI18next).init({
@@ -64,6 +68,7 @@ export function applyLanguage(language: Language) {
 
   void i18n.changeLanguage(language)
   document.documentElement.lang = language
+  localStorage.setItem('nimap.language', language)
   zod.config(language === 'cs' ? zod.locales.cs() : zod.locales.en())
 }
 

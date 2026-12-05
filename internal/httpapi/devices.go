@@ -250,6 +250,10 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 			return nil, err
 		}
 
+		if err := refuseArchivedModel(ctx, q, fields.DeviceModelID, nil); err != nil {
+			return nil, err
+		}
+
 		params := gen.CreateDeviceParams{
 			Name:            fields.Name,
 			PhysicalLabel:   fields.PhysicalLabel,
@@ -316,6 +320,19 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 			Notes:           in.Body.Notes,
 		})
 		if err != nil {
+			return nil, err
+		}
+
+		current, err := q.GetDevice(ctx, in.ID)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, huma.Error404NotFound("device not found")
+			}
+
+			return nil, huma.Error500InternalServerError("device update failed")
+		}
+
+		if err := refuseArchivedModel(ctx, q, fields.DeviceModelID, current.Device.DeviceModelID); err != nil {
 			return nil, err
 		}
 
@@ -464,6 +481,34 @@ func normalizeDeviceFields(f deviceFields) (deviceFields, error) {
 	}
 
 	return f, nil
+}
+
+// refuseArchivedModel turns away a model that is archived, unless the device
+// already has it, so an edit of an older device still saves.
+func refuseArchivedModel(ctx context.Context, q *gen.Queries, modelID, currentModelID *uuid.UUID) error {
+	if modelID == nil || (currentModelID != nil && *currentModelID == *modelID) {
+		return nil
+	}
+
+	model, err := q.GetDeviceModel(ctx, *modelID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return huma.Error422UnprocessableEntity(
+			"device model not found",
+			&huma.ErrorDetail{Location: "body.deviceModelId", Message: "no such model", Value: *modelID},
+		)
+	}
+	if err != nil {
+		return huma.Error500InternalServerError("device model lookup failed")
+	}
+
+	if model.DeviceModel.Status == gen.LifecycleStatusArchived {
+		return huma.Error422UnprocessableEntity(
+			"device model is archived",
+			&huma.ErrorDetail{Location: "body.deviceModelId", Message: "the model is archived", Value: *modelID},
+		)
+	}
+
+	return nil
 }
 
 // createDevice inserts the device with its tags in one transaction. Without

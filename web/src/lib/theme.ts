@@ -3,11 +3,15 @@ import { useSyncExternalStore } from 'react'
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
-/** Puts the theme on <html>, settling "system" by the OS setting right now. */
+/**
+ * Puts the theme on <html>, settling "system" by the OS setting right now, and
+ * keeps it for index.html to apply before the next load renders anything.
+ */
 export function applyTheme(theme: Theme) {
   const dark = theme === 'dark' || (theme === 'system' && darkQuery.matches)
 
   document.documentElement.classList.toggle('dark', dark)
+  localStorage.setItem('nimap.theme', theme)
 }
 
 /**

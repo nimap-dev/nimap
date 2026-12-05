@@ -48,7 +48,7 @@ function EditRoom() {
     return (
       <PanelPending
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
+        backLabel={t('detail.backToBuildings')}
       />
     )
   }
@@ -58,7 +58,7 @@ function EditRoom() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
+        backLabel={t('detail.backToBuildings')}
       />
     )
   }

@@ -1,3 +1,5 @@
+import { trimmedText } from '#/lib/utils'
+import { emailSchema } from '#/lib/website'
 import { getListUsersQueryKey, useCreateUser } from '#/api/admin/admin'
 import { CreateUserBody } from '#/api/endpoints/admin/admin.zod'
 import { FormActions } from '#/components/form/form-actions'
@@ -60,6 +62,7 @@ function NewUser() {
       backLabel={t('users.back')}
     >
       <form
+        noValidate
         id="new-user-form"
         onSubmit={(e) => {
           e.preventDefault()
@@ -82,6 +85,7 @@ function NewUser() {
               />
               <form.Field
                 name="email"
+                validators={{ onChange: trimmedText(emailSchema) }}
                 children={(field) => (
                   <TextField
                     field={field}
@@ -126,14 +130,17 @@ function NewUser() {
       </form>
 
       <form.Subscribe
-        selector={(state) => [state.canSubmit, state.isSubmitting] as const}
-        children={([canSubmit, isSubmitting]) => (
+        selector={(state) =>
+          [state.canSubmit, state.isSubmitting, !state.isDefaultValue] as const
+        }
+        children={([canSubmit, isSubmitting, dirty]) => (
           <FormActions
             formId="new-user-form"
             submit={t('newUser.submit')}
             submitting={t('newUser.submitting')}
             isSubmitting={isSubmitting}
             disabled={!canSubmit}
+            dirty={dirty}
             cancel={<Link to="/admin/users" />}
           />
         )}

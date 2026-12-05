@@ -48,6 +48,8 @@ export default {
     distanceSecond: 'Click the other end.',
     distanceMetres: 'Real distance in metres',
     distanceHint: 'Sets the scale; the position and rotation stay.',
+    distanceInvalid: 'Enter a distance above zero, such as 12.5',
+    distanceSamePoint: 'Both ends are the same point; pick the distance again',
     applyDistance: 'Set scale',
     moveObjects: 'Move the rooms with the plan',
     save: 'Save placement',
