@@ -22,6 +22,8 @@ const EDITED_LAYER = 'floor-plan-edited'
  * The floor's active plan under its rooms, and the plan being placed on top of
  * it. While the active plan itself is being placed it shows only once, as the
  * edited one; while a new version is placed the active one fades to compare.
+ * Another floor's plan picked to align against goes over both, faded, since
+ * plans are opaque and one underneath would barely show.
  */
 export function FloorPlanSource() {
   const { floorId } = useViewedFloor()
@@ -48,6 +50,7 @@ export function FloorPlanSource() {
     () => (active ? corners(placementOf(active), active.raster) : undefined),
     [active],
   )
+  const reference = editor?.reference
 
   return (
     <>
@@ -86,6 +89,21 @@ export function FloorPlanSource() {
               'raster-opacity': editor ? 0.35 : 1,
               'raster-fade-duration': 0,
             }}
+          />
+        </Source>
+      )}
+      {reference && (
+        <Source
+          id="floor-plan-reference"
+          type="image"
+          url={reference.url}
+          coordinates={reference.corners}
+        >
+          <Layer
+            id="floor-plan-reference"
+            type="raster"
+            beforeId={FLOOR_OVERLAY_LAYER}
+            paint={{ 'raster-opacity': 0.5, 'raster-fade-duration': 0 }}
           />
         </Source>
       )}

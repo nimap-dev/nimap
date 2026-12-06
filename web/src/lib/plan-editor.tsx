@@ -18,6 +18,8 @@ export type PlanEditor = {
   onChange: (placement: Placement) => void
   onMapClick?: (point: LngLat) => void
   marks: { point: LngLat; label: string; onPlan: boolean }[]
+  /** The active plan of another floor, shown faded over it to align against. */
+  reference?: { url: string; corners: [LngLat, LngLat, LngLat, LngLat] }
 }
 
 type SetPlanEditor = (editor: PlanEditor | undefined) => void

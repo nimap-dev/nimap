@@ -40,6 +40,10 @@ export default {
     howTo:
       'Drag the middle handle to move the plan and the corner handle to turn and scale it. For precision, place two points of the plan onto the map, or set the scale from a known distance.',
     opacity: 'Plan opacity',
+    reference: 'Align against floor',
+    referenceNone: 'None',
+    referenceHint: "Shows that floor's active plan faded over this one.",
+    referenceMissing: 'That floor has no active plan.',
     pairs: 'Two points',
     pairsOnPlan: 'Click point {{number}} on the plan.',
     pairsOnMap: 'Click where point {{number}} belongs on the map.',

@@ -39,6 +39,11 @@ export default {
     howTo:
       'Prostředním úchytem plán posunete, rohovým ho otočíte a zvětšíte. Pro přesnost usaďte dva body plánu na mapu, nebo nastavte měřítko podle známé vzdálenosti.',
     opacity: 'Průhlednost plánu',
+    reference: 'Zarovnat podle podlaží',
+    referenceNone: 'Žádné',
+    referenceHint:
+      'Přes tento plán se průhledně zobrazí aktivní půdorys zvoleného podlaží.',
+    referenceMissing: 'Toto podlaží nemá aktivní půdorys.',
     pairs: 'Dva body',
     pairsOnPlan: 'Klikněte na bod {{number}} na plánu.',
     pairsOnMap: 'Klikněte, kam bod {{number}} patří na mapě.',

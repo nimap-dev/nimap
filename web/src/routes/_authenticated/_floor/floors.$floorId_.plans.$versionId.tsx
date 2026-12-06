@@ -4,8 +4,10 @@ import {
   useActivateFloorPlanVersion,
   useDeleteFloorPlanVersion,
   useGetFloorPlanVersion,
+  useListFloorPlanVersions,
   useUpdateFloorPlanGeoreference,
 } from '#/api/floor-plans/floor-plans'
+import { useListFloors } from '#/api/floors/floors'
 import type { FloorPlanVersionResponse } from '#/api/model'
 import { getListRoomsQueryKey } from '#/api/rooms/rooms'
 import { Detail, DetailGrid, DetailList } from '#/components/detail-list'
@@ -23,9 +25,17 @@ import {
   FieldLabel,
 } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '#/components/ui/select'
 import { toast } from '#/components/ui/toast'
 import { useCan } from '#/lib/auth'
 import {
+  corners,
   fromTwoPairs,
   normalizeRotation,
   pixelDistance,
@@ -36,6 +46,7 @@ import {
 } from '#/lib/floor-plan'
 import type { LngLat, Pixel, Placement } from '#/lib/floor-plan'
 import { useFloorView } from '#/components/floor/floor-view'
+import { useViewedFloor } from '#/components/floor/floor-source'
 import { useSetPlanEditor } from '#/lib/plan-editor'
 import type { PlanEditor } from '#/lib/plan-editor'
 import { useQueryClient } from '@tanstack/react-query'
@@ -64,6 +75,8 @@ function PlaceFloorPlan() {
     canWrite && version !== undefined && version.status !== 'archived'
   const { basemap, setBasemap } = useFloorView()
   const basemapRef = useRef(basemap)
+  // Kept here so the picked floor stays after a save starts the editor over.
+  const [referenceFloorId, setReferenceFloorId] = useState('')
 
   // A plan is placed against the street map, so it shows while this page is
   // open and goes back to how it was after. It lives here rather than in the
@@ -98,6 +111,8 @@ function PlaceFloorPlan() {
       key={`${version.id}-${version.updatedAt}`}
       version={version}
       backToFloor={backToFloor}
+      referenceFloorId={referenceFloorId}
+      onReferenceFloorChange={setReferenceFloorId}
     />
   )
 }
@@ -111,9 +126,13 @@ type Tool =
 function Placing({
   version,
   backToFloor,
+  referenceFloorId,
+  onReferenceFloorChange,
 }: {
   version: FloorPlanVersionResponse
   backToFloor: React.ReactElement
+  referenceFloorId: string
+  onReferenceFloorChange: (floorId: string) => void
 }) {
   const { t } = useTranslation(['floorPlans', 'common'])
   const canWrite = useCan('records:write')
@@ -135,6 +154,35 @@ function Placing({
   const [distanceError, setDistanceError] = useState<string>()
   const [moveObjects, setMoveObjects] = useState(true)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+
+  const { buildingId } = useViewedFloor()
+  const { data: floorsData } = useListFloors(
+    { buildingId: buildingId ?? '' },
+    { query: { enabled: buildingId !== undefined } },
+  )
+  const otherFloors =
+    buildingId && floorsData?.status === 200
+      ? floorsData.data.filter((floor) => floor.id !== floorId)
+      : []
+  const { data: referenceData, isPending: referencePending } =
+    useListFloorPlanVersions(referenceFloorId, {
+      query: { enabled: referenceFloorId !== '' },
+    })
+  const referenceVersion =
+    referenceFloorId && referenceData?.status === 200
+      ? referenceData.data.find((other) => other.status === 'active')
+      : undefined
+  const reference = useMemo(
+    () =>
+      referenceVersion && {
+        url: planImageUrl(referenceVersion.raster.assetId, true),
+        corners: corners(
+          placementOf(referenceVersion),
+          referenceVersion.raster,
+        ),
+      },
+    [referenceVersion],
+  )
 
   const georeference = useUpdateFloorPlanGeoreference()
   const activate = useActivateFloorPlanVersion()
@@ -226,6 +274,7 @@ function Placing({
       onChange: setPlacement,
       onMapClick: picking ? handleMapClick : undefined,
       marks,
+      reference,
     }),
     [
       version.id,
@@ -237,6 +286,7 @@ function Placing({
       picking,
       handleMapClick,
       marks,
+      reference,
     ],
   )
 
@@ -471,6 +521,51 @@ function Placing({
               className="w-full accent-primary"
             />
           </Field>
+
+          {otherFloors.length > 0 && (
+            <Field>
+              <FieldLabel htmlFor="floor-plan-reference">
+                {t('placement.reference')}
+              </FieldLabel>
+              <Select
+                items={{
+                  '': t('placement.referenceNone'),
+                  ...Object.fromEntries(
+                    otherFloors.map((floor) => [
+                      floor.id,
+                      `${floor.number} · ${floor.name}`,
+                    ]),
+                  ),
+                }}
+                value={referenceFloorId}
+                onValueChange={(next) => onReferenceFloorChange(next ?? '')}
+              >
+                <SelectTrigger id="floor-plan-reference" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">
+                    <span className="text-muted-foreground">
+                      {t('placement.referenceNone')}
+                    </span>
+                  </SelectItem>
+                  {otherFloors.map((floor) => (
+                    <SelectItem key={floor.id} value={floor.id}>
+                      <span className="tabular-nums">{floor.number}</span>
+                      <span className="truncate">{floor.name}</span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldDescription>
+                {referenceFloorId &&
+                !referencePending &&
+                referenceVersion === undefined
+                  ? t('placement.referenceMissing')
+                  : t('placement.referenceHint')}
+              </FieldDescription>
+            </Field>
+          )}
 
           {editable && (
             <div className="grid gap-3">
