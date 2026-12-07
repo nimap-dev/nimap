@@ -10,11 +10,20 @@ export interface CreateFloorPlanVersionRequest {
   readonly $schema?: string;
   /** @minLength 1 */
   description?: string;
+  /** The layers of a DXF drawing to draw; defaults to the visible ones */
+  layers?: string[];
+  /**
+     * Real metres one unit of a DXF drawing covers; defaults to what the drawing's units say, and is needed when they say nothing
+     * @exclusiveMinimum 0
+     */
+  metresPerUnit?: number;
   /**
      * The page of a PDF to draw the plan from; defaults to the first
      * @minimum 1
      */
   page?: number;
-  /** An uploaded PDF, SVG or image */
+  /** Place a DXF drawing drawn in S-JTSK (EPSG:5514) on the map by its coordinates */
+  placeFromCoordinates?: boolean;
+  /** An uploaded PDF, SVG, DXF or image */
   sourceAssetId: string;
 }

@@ -27,7 +27,12 @@ import '#/lib/maplibre-worker'
 import { useCan } from '#/lib/auth'
 import { useDevicePlacement } from './device-placement'
 import { FloorDevices, usePlacementClick } from './floor-devices'
-import { FloorPlanSource, PlanEditorHandles } from './floor-plan'
+import {
+  DRAWING_ROOMS_LAYER,
+  DrawingRoomsSource,
+  FloorPlanSource,
+  PlanEditorHandles,
+} from './floor-plan'
 import {
   BuildingFill,
   FloorBackground,
@@ -284,6 +289,14 @@ export function FloorMap() {
       return
     }
 
+    if (editor?.candidates) {
+      const feature = event.features?.[0]
+      if (feature?.layer.id === DRAWING_ROOMS_LAYER) {
+        editor.candidates.onSelect(feature.properties.index)
+      }
+      return
+    }
+
     if (editor?.onMapClick) {
       editor.onMapClick([event.lngLat.lng, event.lngLat.lat])
       return
@@ -310,7 +323,7 @@ export function FloorMap() {
       dragRotate={false}
       touchPitch={false}
       pitchWithRotate={false}
-      interactiveLayerIds={['floor-rooms']}
+      interactiveLayerIds={[DRAWING_ROOMS_LAYER, 'floor-rooms']}
       onClick={handleClick}
       onMouseMove={(event) =>
         setHovering(!isDrawing && !picking && !!event.features?.length)
@@ -325,6 +338,7 @@ export function FloorMap() {
       <BuildingFill />
       <FloorSource />
       <FloorPlanSource />
+      <DrawingRoomsSource />
       <FloorDevices />
 
       <PlanEditorHandles />

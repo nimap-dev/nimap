@@ -24,10 +24,14 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AssetDrawingResponse,
   AssetPagesResponse,
   CreateFloorPlanVersionRequest,
+  DrawingRoom,
   ErrorModel,
   FloorPlanVersionResponse,
+  GetAssetDrawingPreviewParams,
+  ListFloorPlanDrawingRoomsParams,
   UpdateFloorPlanGeoreferenceRequest
 } from '../model';
 
@@ -83,6 +87,278 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export type getAssetDrawingResponse200 = {
+  data: AssetDrawingResponse
+  status: 200
+}
+
+export type getAssetDrawingResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getAssetDrawingResponseSuccess = (getAssetDrawingResponse200) & {
+  headers: Headers;
+};
+export type getAssetDrawingResponseError = (getAssetDrawingResponseDefault) & {
+  headers: Headers;
+};
+
+export type getAssetDrawingResponse = (getAssetDrawingResponseSuccess | getAssetDrawingResponseError)
+
+export const getGetAssetDrawingUrl = (id: string,) => {
+
+
+
+
+  return `/api/assets/${id}/drawing`
+}
+
+/**
+ * @summary Describes the layers, units and extent of the DXF drawing with the provided id
+ */
+export const getAssetDrawing = async (id: string, options?: RequestInit): Promise<getAssetDrawingResponse> => {
+
+  const res = await fetch(getGetAssetDrawingUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getAssetDrawingResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getAssetDrawingResponse
+}
+
+
+
+
+
+export const getGetAssetDrawingQueryKey = (id: string,) => {
+    return [
+    `/api/assets/${id}/drawing`
+    ] as const;
+    }
+
+
+export const getGetAssetDrawingQueryOptions = <TData = Awaited<ReturnType<typeof getAssetDrawing>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawing>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAssetDrawingQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAssetDrawing>>> = ({ signal }) => getAssetDrawing(id, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawing>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAssetDrawingQueryResult = NonNullable<Awaited<ReturnType<typeof getAssetDrawing>>>
+export type GetAssetDrawingQueryError = ErrorModel
+
+
+export function useGetAssetDrawing<TData = Awaited<ReturnType<typeof getAssetDrawing>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawing>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAssetDrawing>>,
+          TError,
+          Awaited<ReturnType<typeof getAssetDrawing>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAssetDrawing<TData = Awaited<ReturnType<typeof getAssetDrawing>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawing>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAssetDrawing>>,
+          TError,
+          Awaited<ReturnType<typeof getAssetDrawing>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAssetDrawing<TData = Awaited<ReturnType<typeof getAssetDrawing>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawing>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Describes the layers, units and extent of the DXF drawing with the provided id
+ */
+
+export function useGetAssetDrawing<TData = Awaited<ReturnType<typeof getAssetDrawing>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawing>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAssetDrawingQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type getAssetDrawingPreviewResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type getAssetDrawingPreviewResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getAssetDrawingPreviewResponseSuccess = (getAssetDrawingPreviewResponse200) & {
+  headers: Headers;
+};
+export type getAssetDrawingPreviewResponseError = (getAssetDrawingPreviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type getAssetDrawingPreviewResponse = (getAssetDrawingPreviewResponseSuccess | getAssetDrawingPreviewResponseError)
+
+export const getGetAssetDrawingPreviewUrl = (id: string,
+    params?: GetAssetDrawingPreviewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["layers"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/assets/${id}/drawing/preview?${stringifiedParams}` : `/api/assets/${id}/drawing/preview`
+}
+
+/**
+ * @summary Returns a small PNG of the chosen layers of the DXF drawing with the provided id
+ */
+export const getAssetDrawingPreview = async (id: string,
+    params?: GetAssetDrawingPreviewParams, options?: RequestInit): Promise<getAssetDrawingPreviewResponse> => {
+
+  const res = await fetch(getGetAssetDrawingPreviewUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.blob();
+  const data: getAssetDrawingPreviewResponse['data'] = body as getAssetDrawingPreviewResponse['data']
+  return { data, status: res.status, headers: res.headers } as getAssetDrawingPreviewResponse
+}
+
+
+
+
+
+export const getGetAssetDrawingPreviewQueryKey = (id: string,
+    params?: GetAssetDrawingPreviewParams,) => {
+    return [
+    `/api/assets/${id}/drawing/preview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAssetDrawingPreviewQueryOptions = <TData = Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError = ErrorModel>(id: string,
+    params?: GetAssetDrawingPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAssetDrawingPreviewQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAssetDrawingPreview>>> = ({ signal }) => getAssetDrawingPreview(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAssetDrawingPreviewQueryResult = NonNullable<Awaited<ReturnType<typeof getAssetDrawingPreview>>>
+export type GetAssetDrawingPreviewQueryError = ErrorModel
+
+
+export function useGetAssetDrawingPreview<TData = Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError = ErrorModel>(
+ id: string,
+    params: undefined |  GetAssetDrawingPreviewParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAssetDrawingPreview>>,
+          TError,
+          Awaited<ReturnType<typeof getAssetDrawingPreview>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAssetDrawingPreview<TData = Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError = ErrorModel>(
+ id: string,
+    params?: GetAssetDrawingPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAssetDrawingPreview>>,
+          TError,
+          Awaited<ReturnType<typeof getAssetDrawingPreview>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAssetDrawingPreview<TData = Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError = ErrorModel>(
+ id: string,
+    params?: GetAssetDrawingPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Returns a small PNG of the chosen layers of the DXF drawing with the provided id
+ */
+
+export function useGetAssetDrawingPreview<TData = Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError = ErrorModel>(
+ id: string,
+    params?: GetAssetDrawingPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAssetDrawingPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAssetDrawingPreviewQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export type getAssetPagesResponse200 = {
   data: AssetPagesResponse
@@ -887,7 +1163,155 @@ export const useActivateFloorPlanVersion = <TError = ErrorModel,
       > => {
       return useMutation(getActivateFloorPlanVersionMutationOptions(options), queryClient);
     }
-    export type updateFloorPlanGeoreferenceResponse200 = {
+    export type listFloorPlanDrawingRoomsResponse200 = {
+  data: DrawingRoom[]
+  status: 200
+}
+
+export type listFloorPlanDrawingRoomsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listFloorPlanDrawingRoomsResponseSuccess = (listFloorPlanDrawingRoomsResponse200) & {
+  headers: Headers;
+};
+export type listFloorPlanDrawingRoomsResponseError = (listFloorPlanDrawingRoomsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listFloorPlanDrawingRoomsResponse = (listFloorPlanDrawingRoomsResponseSuccess | listFloorPlanDrawingRoomsResponseError)
+
+export const getListFloorPlanDrawingRoomsUrl = (id: string,
+    params?: ListFloorPlanDrawingRoomsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["outlineLayers","wallLayers","labelLayers"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/plan-versions/${id}/drawing-rooms?${stringifiedParams}` : `/api/plan-versions/${id}/drawing-rooms`
+}
+
+/**
+ * The rooms are the closed shapes on the outline layers or, in a drawing without them, the spaces between the walls around each label. Each room is placed on the map as the plan is, ready to be imported onto the floor.
+ * @summary Finds the rooms drawn in the DXF drawing of the floor plan version with the provided id
+ */
+export const listFloorPlanDrawingRooms = async (id: string,
+    params?: ListFloorPlanDrawingRoomsParams, options?: RequestInit): Promise<listFloorPlanDrawingRoomsResponse> => {
+
+  const res = await fetch(getListFloorPlanDrawingRoomsUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listFloorPlanDrawingRoomsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listFloorPlanDrawingRoomsResponse
+}
+
+
+
+
+
+export const getListFloorPlanDrawingRoomsQueryKey = (id: string,
+    params?: ListFloorPlanDrawingRoomsParams,) => {
+    return [
+    `/api/plan-versions/${id}/drawing-rooms`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListFloorPlanDrawingRoomsQueryOptions = <TData = Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError = ErrorModel>(id: string,
+    params?: ListFloorPlanDrawingRoomsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFloorPlanDrawingRoomsQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>> = ({ signal }) => listFloorPlanDrawingRooms(id,params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListFloorPlanDrawingRoomsQueryResult = NonNullable<Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>>
+export type ListFloorPlanDrawingRoomsQueryError = ErrorModel
+
+
+export function useListFloorPlanDrawingRooms<TData = Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError = ErrorModel>(
+ id: string,
+    params: undefined |  ListFloorPlanDrawingRoomsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>,
+          TError,
+          Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListFloorPlanDrawingRooms<TData = Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError = ErrorModel>(
+ id: string,
+    params?: ListFloorPlanDrawingRoomsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>,
+          TError,
+          Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListFloorPlanDrawingRooms<TData = Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError = ErrorModel>(
+ id: string,
+    params?: ListFloorPlanDrawingRoomsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Finds the rooms drawn in the DXF drawing of the floor plan version with the provided id
+ */
+
+export function useListFloorPlanDrawingRooms<TData = Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError = ErrorModel>(
+ id: string,
+    params?: ListFloorPlanDrawingRoomsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFloorPlanDrawingRooms>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListFloorPlanDrawingRoomsQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type updateFloorPlanGeoreferenceResponse200 = {
   data: FloorPlanVersionResponse
   status: 200
 }

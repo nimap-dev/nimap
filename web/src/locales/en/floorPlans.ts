@@ -1,6 +1,7 @@
 export default {
   versions: 'Floor plan versions',
-  noPlan: 'No floor plan yet. Upload a PDF, an SVG drawing or an image.',
+  noPlan:
+    'No floor plan yet. Upload a PDF, an SVG or DXF drawing, or an image.',
   upload: 'Upload plan',
   page: 'page {{page}}',
   backToFloor: 'Back to floor',
@@ -22,9 +23,40 @@ export default {
     replaceFile: 'Choose another file',
     uploading: 'Uploading…',
     fileHint:
-      'A PDF, an SVG drawing or an image (PNG, JPEG, WebP). PDF and SVG are converted to an image on the server.',
+      'A PDF, an SVG or DXF drawing, or an image (PNG, JPEG, WebP). PDF, SVG and DXF are converted to an image on the server.',
     page: 'Page',
     pageHint: 'The file has more pages. Choose the one with this floor.',
+    layers: 'Layers',
+    layersHint:
+      'Choose the layers to draw. Layers switched off in the drawing start unchecked.',
+    allLayers: 'All layers',
+    entities_one: '{{count}} entity',
+    entities_other: '{{count}} entities',
+    layersRequired: 'Choose at least one layer',
+    preview: 'Preview',
+    previewEmpty: 'Choose a layer to see the preview.',
+    previewFailed:
+      'The preview could not be drawn. The chosen layers may have nothing to draw.',
+    units: 'Drawing units',
+    unitsHint: 'What one unit of the drawing measures. It sets the scale.',
+    unitsMissing:
+      "The drawing doesn't say what its units are, so choose them here.",
+    unitsFromDrawing: 'As the drawing says',
+    unitsPlaceholder: 'Choose units',
+    unitsRequired: 'Choose the units the drawing is drawn in',
+    unitsFromCoordinates:
+      'S-JTSK coordinates are in metres, so the units were set to match them.',
+    unit: {
+      mm: 'Millimetres',
+      cm: 'Centimetres',
+      m: 'Metres',
+      in: 'Inches',
+    },
+    placeFromCoordinates: 'Place by drawing coordinates (S-JTSK)',
+    placeFromCoordinatesHint:
+      'The drawing is drawn in S-JTSK, so the plan can go straight where it belongs on the map. You can fine-tune it afterwards.',
+    notInCoordinates:
+      "With these layers and units the drawing doesn't lie in S-JTSK coordinates. Check the units, or uncheck this and place the plan by hand.",
     descriptionPlaceholder: 'Updated after the 2026 renovation',
     submit: 'Create draft',
     submitting: 'Converting…',
@@ -67,6 +99,59 @@ export default {
     activated: 'The floor plan is now active',
     couldNotActivate: 'Could not activate the floor plan',
     notActivated: 'The floor plan was not activated',
+    importRooms: 'Import rooms from drawing',
+  },
+  importRooms: {
+    title: 'Import rooms from drawing',
+    back: 'Back to the floor plan',
+    notFound:
+      "This floor plan version doesn't exist, isn't drawn from a DXF drawing, or you don't have access to it.",
+    howTo:
+      'Choose how the rooms are drawn and the layers they are on. The rooms found show on the map; check the ones to import and fill in what is missing.',
+    mode: 'Rooms in the drawing',
+    modeOutlines: 'Have outlines',
+    modeOutlinesHint: 'Closed polylines or hatches',
+    modeWalls: 'Only between walls',
+    modeWallsHint: 'Found from their labels',
+    wallLayers: 'Wall layers',
+    wallLayersHint:
+      'Walls, doors and windows; a room reaches from its label up to the lines on these layers.',
+    labelLayersWallsHint:
+      'The space between the walls around each label is filled; the texts in one space give the room its name and number.',
+    pickWalls: 'Choose the wall and label layers to find the rooms.',
+    noRoomsBetweenWalls:
+      'No closed, labelled room was found between the walls.',
+    areaDiffersHint:
+      'Rooms whose area differs from the one the drawing states show that area highlighted.',
+    statedArea: '{{area}} m² in the drawing',
+    outlineLayers: 'Outline layers',
+    outlineLayersHint:
+      'Closed polylines and hatches on these layers become rooms.',
+    labelLayers: 'Label layers',
+    labelLayersHint:
+      'Texts inside an outline give the room its name or number.',
+    layersPlaceholder: 'Choose layers',
+    layersEmpty: 'No layer matches',
+    pickOutlines: 'Choose an outline layer to find the rooms.',
+    searching: 'Looking for rooms…',
+    noRooms: 'No closed outlines were found on these layers.',
+    couldNotFind: 'Could not read the rooms from the drawing',
+    found_one: '{{count}} room found',
+    found_other: '{{count}} rooms found',
+    overlapsHint:
+      'Rooms covering one already on the floor are marked and left unchecked.',
+    overlaps: 'Already on the floor',
+    selectAll: 'Import all rooms',
+    select: 'Import room {{index}}',
+    area: 'Area',
+    nameRequired: 'Enter a name to import this room',
+    submit_one: 'Import {{count}} room',
+    submit_other: 'Import {{count}} rooms',
+    submitting: 'Importing…',
+    imported_one: '{{count}} room was imported',
+    imported_other: '{{count}} rooms were imported',
+    couldNotImport: 'Could not import the rooms',
+    notImported: 'The rooms were not imported',
   },
   delete: {
     label: 'Delete version',

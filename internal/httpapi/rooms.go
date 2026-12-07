@@ -5,12 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -107,6 +109,44 @@ type UpdateRoomStatusInput struct {
 	Body UpdateRoomStatusRequest
 }
 
+type ImportRoom struct {
+	RoomTypeID *uuid.UUID            `json:"roomTypeId,omitempty"`
+	Name       string                `json:"name" minLength:"1" maxLength:"200"`
+	Number     *string               `json:"number,omitempty" doc:"The room number as it is written on the door"`
+	Outline    apitypes.MultiPolygon `json:"outline" doc:"The shape of the room in [longitude, latitude]"`
+}
+
+type ImportRoomsRequest struct {
+	Rooms []ImportRoom `json:"rooms" minItems:"1" maxItems:"2000"`
+}
+
+func (r *ImportRoomsRequest) Resolve(huma.Context) []error {
+	var errs []error
+	for i := range r.Rooms {
+		for _, err := range trimText(&r.Rooms[i]) {
+			if detail, ok := err.(*huma.ErrorDetail); ok {
+				detail.Location = fmt.Sprintf("body.rooms[%d].%s", i, strings.TrimPrefix(detail.Location, "body."))
+			}
+			errs = append(errs, err)
+		}
+	}
+
+	return errs
+}
+
+type ImportRoomsInput struct {
+	FloorID uuid.UUID `path:"id"`
+	Body    ImportRoomsRequest
+}
+
+type ImportRoomsResponse struct {
+	IDs []uuid.UUID `json:"ids" doc:"The created rooms, in the order they were given"`
+}
+
+type ImportRoomsOutput struct {
+	Body ImportRoomsResponse
+}
+
 type DeleteRoomInput struct {
 	ID uuid.UUID `path:"id"`
 }
@@ -119,7 +159,7 @@ type ListRoomsOutput struct {
 	Body []RoomResponse
 }
 
-func RegisterRooms(api huma.API, q *gen.Queries) {
+func RegisterRooms(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 	huma.Register(api, huma.Operation{
 		OperationID: "get-room",
 		Method:      http.MethodGet,
@@ -210,6 +250,66 @@ func RegisterRooms(api huma.API, q *gen.Queries) {
 		}
 
 		return &RoomOutput{Body: body}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID:   "import-rooms",
+		Method:        http.MethodPost,
+		Path:          "/api/floors/{id}/rooms/import",
+		Summary:       "Creates many active rooms on the floor with the provided id at once",
+		Description:   "Either every room is created or, when one is refused, none is.",
+		Tags:          []string{"rooms"},
+		DefaultStatus: http.StatusCreated,
+		MaxBodyBytes:  32 << 20,
+		Metadata:      map[string]any{requirePermissionMetaKey: auth.WriteRecords},
+	}, func(ctx context.Context, in *ImportRoomsInput) (*ImportRoomsOutput, error) {
+		if _, err := q.GetFloor(ctx, in.FloorID); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, huma.Error404NotFound("floor not found")
+			}
+
+			return nil, huma.Error500InternalServerError("room import failed")
+		}
+
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("room import failed")
+		}
+		defer tx.Rollback(ctx)
+		qtx := q.WithTx(tx)
+
+		ids := make([]uuid.UUID, len(in.Body.Rooms))
+		for i, room := range in.Body.Rooms {
+			outline, err := apitypes.MultiPolygonGeoJSON(&room.Outline)
+			if err != nil {
+				return nil, huma.Error500InternalServerError("room import failed")
+			}
+
+			ids[i], err = qtx.CreateRoom(ctx, gen.CreateRoomParams{
+				FloorID:    in.FloorID,
+				RoomTypeID: room.RoomTypeID,
+				Name:       room.Name,
+				Number:     room.Number,
+				Outline:    outline,
+				Status:     gen.LifecycleStatusActive,
+			})
+			if err != nil {
+				if invalid := roomCheckError(err); invalid != nil {
+					return nil, huma.Error422UnprocessableEntity(invalid.Error(), &huma.ErrorDetail{
+						Location: fmt.Sprintf("body.rooms[%d]", i),
+						Message:  invalid.Error(),
+					})
+				}
+
+				return nil, huma.Error500InternalServerError("room import failed")
+			}
+		}
+
+		if err := tx.Commit(ctx); err != nil {
+			return nil, huma.Error500InternalServerError("room import failed")
+		}
+
+		return &ImportRoomsOutput{Body: ImportRoomsResponse{IDs: ids}}, nil
 	})
 
 	huma.Register(api, huma.Operation{

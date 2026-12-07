@@ -52,6 +52,7 @@ import { Route as AuthenticatedFloorFloorsFloorIdRoomsNewRouteImport } from './r
 import { Route as AuthenticatedMapBuildingsBuildingIdFloorsNewRouteImport } from './routes/_authenticated/_map/buildings.$buildingId_.floors.new'
 import { Route as AuthenticatedNavDevicesManufacturersManufacturerIdEditRouteImport } from './routes/_authenticated/_nav/devices/manufacturers.$manufacturerId_.edit'
 import { Route as AuthenticatedNavDevicesModelsModelIdEditRouteImport } from './routes/_authenticated/_nav/devices/models.$modelId_.edit'
+import { Route as AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRouteImport } from './routes/_authenticated/_floor/floors.$floorId_.plans.$versionId_.rooms'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -300,6 +301,12 @@ const AuthenticatedNavDevicesModelsModelIdEditRoute =
     path: '/devices/models/$modelId/edit',
     getParentRoute: () => AuthenticatedNavRoute,
   } as any)
+const AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute =
+  AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRouteImport.update({
+    id: '/floors/$floorId_/plans/$versionId_/rooms',
+    path: '/floors/$floorId/plans/$versionId/rooms',
+    getParentRoute: () => AuthenticatedFloorRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedMapIndexRoute
@@ -341,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/buildings/$buildingId/floors/new': typeof AuthenticatedMapBuildingsBuildingIdFloorsNewRoute
   '/devices/manufacturers/$manufacturerId/edit': typeof AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute
   '/devices/models/$modelId/edit': typeof AuthenticatedNavDevicesModelsModelIdEditRoute
+  '/floors/$floorId/plans/$versionId/rooms': typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedMapIndexRoute
@@ -380,6 +388,7 @@ export interface FileRoutesByTo {
   '/buildings/$buildingId/floors/new': typeof AuthenticatedMapBuildingsBuildingIdFloorsNewRoute
   '/devices/manufacturers/$manufacturerId/edit': typeof AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute
   '/devices/models/$modelId/edit': typeof AuthenticatedNavDevicesModelsModelIdEditRoute
+  '/floors/$floorId/plans/$versionId/rooms': typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -426,6 +435,7 @@ export interface FileRoutesById {
   '/_authenticated/_map/buildings/$buildingId_/floors/new': typeof AuthenticatedMapBuildingsBuildingIdFloorsNewRoute
   '/_authenticated/_nav/devices/manufacturers/$manufacturerId_/edit': typeof AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute
   '/_authenticated/_nav/devices/models/$modelId_/edit': typeof AuthenticatedNavDevicesModelsModelIdEditRoute
+  '/_authenticated/_floor/floors/$floorId_/plans/$versionId_/rooms': typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -469,6 +479,7 @@ export interface FileRouteTypes {
     | '/buildings/$buildingId/floors/new'
     | '/devices/manufacturers/$manufacturerId/edit'
     | '/devices/models/$modelId/edit'
+    | '/floors/$floorId/plans/$versionId/rooms'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -508,6 +519,7 @@ export interface FileRouteTypes {
     | '/buildings/$buildingId/floors/new'
     | '/devices/manufacturers/$manufacturerId/edit'
     | '/devices/models/$modelId/edit'
+    | '/floors/$floorId/plans/$versionId/rooms'
   id:
     | '__root__'
     | '/_authenticated'
@@ -553,6 +565,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_map/buildings/$buildingId_/floors/new'
     | '/_authenticated/_nav/devices/manufacturers/$manufacturerId_/edit'
     | '/_authenticated/_nav/devices/models/$modelId_/edit'
+    | '/_authenticated/_floor/floors/$floorId_/plans/$versionId_/rooms'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -863,6 +876,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNavDevicesModelsModelIdEditRouteImport
       parentRoute: typeof AuthenticatedNavRoute
     }
+    '/_authenticated/_floor/floors/$floorId_/plans/$versionId_/rooms': {
+      id: '/_authenticated/_floor/floors/$floorId_/plans/$versionId_/rooms'
+      path: '/floors/$floorId/plans/$versionId/rooms'
+      fullPath: '/floors/$floorId/plans/$versionId/rooms'
+      preLoaderRoute: typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRouteImport
+      parentRoute: typeof AuthenticatedFloorRoute
+    }
   }
 }
 
@@ -875,6 +895,7 @@ interface AuthenticatedFloorRouteChildren {
   AuthenticatedFloorFloorsFloorIdPlansVersionIdRoute: typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoute
   AuthenticatedFloorFloorsFloorIdPlansNewRoute: typeof AuthenticatedFloorFloorsFloorIdPlansNewRoute
   AuthenticatedFloorFloorsFloorIdRoomsNewRoute: typeof AuthenticatedFloorFloorsFloorIdRoomsNewRoute
+  AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute: typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute
 }
 
 const AuthenticatedFloorRouteChildren: AuthenticatedFloorRouteChildren = {
@@ -892,6 +913,8 @@ const AuthenticatedFloorRouteChildren: AuthenticatedFloorRouteChildren = {
     AuthenticatedFloorFloorsFloorIdPlansNewRoute,
   AuthenticatedFloorFloorsFloorIdRoomsNewRoute:
     AuthenticatedFloorFloorsFloorIdRoomsNewRoute,
+  AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute:
+    AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute,
 }
 
 const AuthenticatedFloorRouteWithChildren =

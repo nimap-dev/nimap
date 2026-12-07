@@ -7,7 +7,7 @@ import { SidebarInset } from '#/components/ui/sidebar'
 import { MapProvider } from '#/lib/map'
 import { PlanEditorProvider } from '#/lib/plan-editor'
 import { cn } from '#/lib/utils'
-import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { createFileRoute, Outlet, useMatchRoute } from '@tanstack/react-router'
 import { PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,6 +23,8 @@ export const Route = createFileRoute('/_authenticated/_floor')({
 function RouteComponent() {
   const { t } = useTranslation('map')
   const [panelOpen, setPanelOpen] = useState(true)
+  const matchRoute = useMatchRoute()
+  const wide = !!matchRoute({ to: '/floors/$floorId/plans/$versionId/rooms' })
 
   return (
     <MapProvider>
@@ -46,7 +48,11 @@ function RouteComponent() {
                 {panelOpen ? <PanelRightOpen /> : <PanelRightClose />}
               </Button>
             </SidebarInset>
-            <MapPanel open={panelOpen} onClose={() => setPanelOpen(false)}>
+            <MapPanel
+              open={panelOpen}
+              wide={wide}
+              onClose={() => setPanelOpen(false)}
+            >
               <Outlet />
             </MapPanel>
           </DevicePlacementProvider>

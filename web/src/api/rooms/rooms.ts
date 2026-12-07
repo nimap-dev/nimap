@@ -26,6 +26,8 @@ import type {
 import type {
   CreateRoomRequest,
   ErrorModel,
+  ImportRoomsRequest,
+  ImportRoomsResponse,
   ListRoomsParams,
   RoomResponse,
   UpdateRoomRequest,
@@ -85,7 +87,105 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type listRoomsResponse200 = {
+export type importRoomsResponse201 = {
+  data: ImportRoomsResponse
+  status: 201
+}
+
+export type importRoomsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type importRoomsResponseSuccess = (importRoomsResponse201) & {
+  headers: Headers;
+};
+export type importRoomsResponseError = (importRoomsResponseDefault) & {
+  headers: Headers;
+};
+
+export type importRoomsResponse = (importRoomsResponseSuccess | importRoomsResponseError)
+
+export const getImportRoomsUrl = (id: string,) => {
+
+
+
+
+  return `/api/floors/${id}/rooms/import`
+}
+
+/**
+ * Either every room is created or, when one is refused, none is.
+ * @summary Creates many active rooms on the floor with the provided id at once
+ */
+export const importRooms = async (id: string,
+    importRoomsRequest: NonReadonly<ImportRoomsRequest>, options?: RequestInit): Promise<importRoomsResponse> => {
+
+  const res = await fetch(getImportRoomsUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(importRoomsRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: importRoomsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as importRoomsResponse
+}
+
+
+
+
+
+export const getImportRoomsMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importRooms>>, TError,{id: string;data: NonReadonly<ImportRoomsRequest>}, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof importRooms>>, TError,{id: string;data: NonReadonly<ImportRoomsRequest>}, TContext> => {
+
+const mutationKey = ['importRooms'];
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importRooms>>, {id: string;data: NonReadonly<ImportRoomsRequest>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  importRooms(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportRoomsMutationResult = NonNullable<Awaited<ReturnType<typeof importRooms>>>
+    export type ImportRoomsMutationBody = NonReadonly<ImportRoomsRequest>
+    export type ImportRoomsMutationError = ErrorModel
+
+    /**
+ * @summary Creates many active rooms on the floor with the provided id at once
+ */
+export const useImportRooms = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importRooms>>, TError,{id: string;data: NonReadonly<ImportRoomsRequest>}, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof importRooms>>,
+        TError,
+        {id: string;data: NonReadonly<ImportRoomsRequest>},
+        TContext
+      > => {
+      return useMutation(getImportRoomsMutationOptions(options), queryClient);
+    }
+    export type listRoomsResponse200 = {
   data: RoomResponse[]
   status: 200
 }

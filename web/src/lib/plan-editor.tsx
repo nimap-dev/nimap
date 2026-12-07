@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
+import type { MultiPolygon } from '#/api/model'
 import type { LngLat, Placement, PlanSize } from '#/lib/floor-plan'
 
 /**
@@ -20,6 +21,17 @@ export type PlanEditor = {
   marks: { point: LngLat; label: string; onPlan: boolean }[]
   /** The active plan of another floor, shown faded over it to align against. */
   reference?: { url: string; corners: [LngLat, LngLat, LngLat, LngLat] }
+  /** Rooms found in the plan's drawing, shown over it while they are imported. */
+  candidates?: {
+    rooms: {
+      outline: MultiPolygon
+      label: string
+      checked: boolean
+      overlaps: boolean
+    }[]
+    selected: number | undefined
+    onSelect: (index: number) => void
+  }
 }
 
 type SetPlanEditor = (editor: PlanEditor | undefined) => void

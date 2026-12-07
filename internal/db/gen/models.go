@@ -993,19 +993,24 @@ type Floor struct {
 }
 
 type FloorPlanVersion struct {
-	ID            uuid.UUID
-	FloorID       uuid.UUID
-	SourceAssetID uuid.UUID
-	SourcePage    *int16
-	RasterAssetID uuid.UUID
-	Anchor        interface{}
-	Rotation      float64
-	PixelSize     float64
-	Description   *string
-	Status        FloorPlanStatus
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
-	ActivatedAt   *time.Time
+	ID                   uuid.UUID
+	FloorID              uuid.UUID
+	SourceAssetID        uuid.UUID
+	SourcePage           *int16
+	RasterAssetID        uuid.UUID
+	Anchor               interface{}
+	Rotation             float64
+	PixelSize            float64
+	Description          *string
+	Status               FloorPlanStatus
+	CreatedAt            time.Time
+	UpdatedAt            time.Time
+	ActivatedAt          *time.Time
+	DrawingLayers        []string
+	DrawingOriginX       *float64
+	DrawingOriginY       *float64
+	DrawingUnitsPerPixel *float64
+	DrawingMetresPerUnit *float64
 }
 
 type Location struct {

@@ -51,7 +51,7 @@ import { useSetPlanEditor } from '#/lib/plan-editor'
 import type { PlanEditor } from '#/lib/plan-editor'
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Crosshair, Ruler, Spline, Trash2 } from 'lucide-react'
+import { Crosshair, DoorOpen, Ruler, Spline, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -505,6 +505,24 @@ function Placing({
               </Detail>
             </DetailList>
           </DetailGrid>
+
+          {canWrite && version.drawing && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="self-start"
+              render={
+                <Link
+                  to="/floors/$floorId/plans/$versionId/rooms"
+                  params={{ floorId, versionId: version.id }}
+                />
+              }
+              nativeButton={false}
+            >
+              <DoorOpen />
+              {t('placement.importRooms')}
+            </Button>
+          )}
 
           <Field>
             <FieldLabel htmlFor="floor-plan-opacity">

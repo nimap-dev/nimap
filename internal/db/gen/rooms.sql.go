@@ -285,6 +285,77 @@ func (q *Queries) ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoo
 	return items, nil
 }
 
+const prepareRoomOutlines = `-- name: PrepareRoomOutlines :many
+SELECT DISTINCT ON (c.position)
+  c.position::int AS position,
+  ST_AsGeoJSON(s.outline)::text AS outline,
+  ST_Area(s.outline::geography)::float8 AS area,
+  o.id AS overlaps_room_id
+FROM unnest($1::text[]) WITH ORDINALITY AS c(outline, position)
+CROSS JOIN LATERAL (
+  SELECT ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_GeomFromGeoJSON(c.outline)), 3)) AS outline
+) v
+CROSS JOIN unnest(ARRAY[0, 0.0000005, 0.000002, 0.00001, 0.00005]::float8[]) AS k(tolerance)
+CROSS JOIN LATERAL (
+  SELECT CASE
+    WHEN k.tolerance = 0 THEN v.outline
+    ELSE ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SimplifyPreserveTopology(v.outline, k.tolerance)), 3))
+  END AS outline
+) s
+LEFT JOIN LATERAL (
+  SELECT r.id
+  FROM rooms r
+  WHERE r.floor_id = $2
+    AND r.status <> 'archived'
+    AND r.outline && s.outline
+    AND ST_Area(ST_Intersection(r.outline, s.outline)) > 0.5 * ST_Area(s.outline)
+  ORDER BY ST_Area(ST_Intersection(r.outline, s.outline)) DESC
+  LIMIT 1
+) o ON true
+WHERE (k.tolerance = 0 OR ST_NPoints(v.outline) > 5000)
+  AND NOT ST_IsEmpty(s.outline)
+  AND ST_IsValid(s.outline)
+  AND ST_NPoints(s.outline) BETWEEN 4 AND 5000
+ORDER BY c.position, k.tolerance
+`
+
+type PrepareRoomOutlinesParams struct {
+	Outlines []string
+	FloorID  uuid.UUID
+}
+
+type PrepareRoomOutlinesRow struct {
+	Position       int32
+	Outline        string
+	Area           float64
+	OverlapsRoomID uuid.UUID
+}
+
+func (q *Queries) PrepareRoomOutlines(ctx context.Context, arg PrepareRoomOutlinesParams) ([]PrepareRoomOutlinesRow, error) {
+	rows, err := q.db.Query(ctx, prepareRoomOutlines, arg.Outlines, arg.FloorID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []PrepareRoomOutlinesRow
+	for rows.Next() {
+		var i PrepareRoomOutlinesRow
+		if err := rows.Scan(
+			&i.Position,
+			&i.Outline,
+			&i.Area,
+			&i.OverlapsRoomID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const updateRoom = `-- name: UpdateRoom :one
 UPDATE rooms
 SET

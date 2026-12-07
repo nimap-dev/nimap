@@ -68,7 +68,12 @@ INSERT INTO floor_plan_versions (
   anchor,
   rotation,
   pixel_size,
-  description
+  description,
+  drawing_layers,
+  drawing_origin_x,
+  drawing_origin_y,
+  drawing_units_per_pixel,
+  drawing_metres_per_unit
 )
 VALUES (
   $1,
@@ -78,21 +83,31 @@ VALUES (
   ST_SetSRID(ST_MakePoint($5::float8, $6::float8), 4326),
   $7,
   $8,
-  $9
+  $9,
+  $10::text[],
+  $11::float8,
+  $12::float8,
+  $13::float8,
+  $14::float8
 )
 RETURNING id
 `
 
 type CreateFloorPlanVersionParams struct {
-	FloorID       uuid.UUID
-	SourceAssetID uuid.UUID
-	SourcePage    *int16
-	RasterAssetID uuid.UUID
-	AnchorLon     float64
-	AnchorLat     float64
-	Rotation      float64
-	PixelSize     float64
-	Description   *string
+	FloorID              uuid.UUID
+	SourceAssetID        uuid.UUID
+	SourcePage           *int16
+	RasterAssetID        uuid.UUID
+	AnchorLon            float64
+	AnchorLat            float64
+	Rotation             float64
+	PixelSize            float64
+	Description          *string
+	DrawingLayers        []string
+	DrawingOriginX       *float64
+	DrawingOriginY       *float64
+	DrawingUnitsPerPixel *float64
+	DrawingMetresPerUnit *float64
 }
 
 func (q *Queries) CreateFloorPlanVersion(ctx context.Context, arg CreateFloorPlanVersionParams) (uuid.UUID, error) {
@@ -106,6 +121,11 @@ func (q *Queries) CreateFloorPlanVersion(ctx context.Context, arg CreateFloorPla
 		arg.Rotation,
 		arg.PixelSize,
 		arg.Description,
+		arg.DrawingLayers,
+		arg.DrawingOriginX,
+		arg.DrawingOriginY,
+		arg.DrawingUnitsPerPixel,
+		arg.DrawingMetresPerUnit,
 	)
 	var id uuid.UUID
 	err := row.Scan(&id)
@@ -149,7 +169,12 @@ SELECT
   s.original_filename AS source_filename,
   s.content_type AS source_content_type,
   r.width AS raster_width,
-  r.height AS raster_height
+  r.height AS raster_height,
+  v.drawing_layers,
+  v.drawing_origin_x,
+  v.drawing_origin_y,
+  v.drawing_units_per_pixel,
+  v.drawing_metres_per_unit
 FROM floor_plan_versions v
 JOIN assets s ON s.id = v.source_asset_id
 JOIN assets r ON r.id = v.raster_asset_id
@@ -158,24 +183,29 @@ WHERE v.floor_id = $1
 `
 
 type GetActiveFloorPlanVersionRow struct {
-	ID                uuid.UUID
-	FloorID           uuid.UUID
-	SourceAssetID     uuid.UUID
-	SourcePage        *int16
-	RasterAssetID     uuid.UUID
-	AnchorLon         float64
-	AnchorLat         float64
-	Rotation          float64
-	PixelSize         float64
-	Description       *string
-	Status            FloorPlanStatus
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
-	ActivatedAt       *time.Time
-	SourceFilename    string
-	SourceContentType string
-	RasterWidth       *int32
-	RasterHeight      *int32
+	ID                   uuid.UUID
+	FloorID              uuid.UUID
+	SourceAssetID        uuid.UUID
+	SourcePage           *int16
+	RasterAssetID        uuid.UUID
+	AnchorLon            float64
+	AnchorLat            float64
+	Rotation             float64
+	PixelSize            float64
+	Description          *string
+	Status               FloorPlanStatus
+	CreatedAt            time.Time
+	UpdatedAt            time.Time
+	ActivatedAt          *time.Time
+	SourceFilename       string
+	SourceContentType    string
+	RasterWidth          *int32
+	RasterHeight         *int32
+	DrawingLayers        []string
+	DrawingOriginX       *float64
+	DrawingOriginY       *float64
+	DrawingUnitsPerPixel *float64
+	DrawingMetresPerUnit *float64
 }
 
 func (q *Queries) GetActiveFloorPlanVersion(ctx context.Context, floorID uuid.UUID) (GetActiveFloorPlanVersionRow, error) {
@@ -200,6 +230,11 @@ func (q *Queries) GetActiveFloorPlanVersion(ctx context.Context, floorID uuid.UU
 		&i.SourceContentType,
 		&i.RasterWidth,
 		&i.RasterHeight,
+		&i.DrawingLayers,
+		&i.DrawingOriginX,
+		&i.DrawingOriginY,
+		&i.DrawingUnitsPerPixel,
+		&i.DrawingMetresPerUnit,
 	)
 	return i, err
 }
@@ -254,7 +289,12 @@ SELECT
   s.original_filename AS source_filename,
   s.content_type AS source_content_type,
   r.width AS raster_width,
-  r.height AS raster_height
+  r.height AS raster_height,
+  v.drawing_layers,
+  v.drawing_origin_x,
+  v.drawing_origin_y,
+  v.drawing_units_per_pixel,
+  v.drawing_metres_per_unit
 FROM floor_plan_versions v
 JOIN assets s ON s.id = v.source_asset_id
 JOIN assets r ON r.id = v.raster_asset_id
@@ -262,24 +302,29 @@ WHERE v.id = $1
 `
 
 type GetFloorPlanVersionRow struct {
-	ID                uuid.UUID
-	FloorID           uuid.UUID
-	SourceAssetID     uuid.UUID
-	SourcePage        *int16
-	RasterAssetID     uuid.UUID
-	AnchorLon         float64
-	AnchorLat         float64
-	Rotation          float64
-	PixelSize         float64
-	Description       *string
-	Status            FloorPlanStatus
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
-	ActivatedAt       *time.Time
-	SourceFilename    string
-	SourceContentType string
-	RasterWidth       *int32
-	RasterHeight      *int32
+	ID                   uuid.UUID
+	FloorID              uuid.UUID
+	SourceAssetID        uuid.UUID
+	SourcePage           *int16
+	RasterAssetID        uuid.UUID
+	AnchorLon            float64
+	AnchorLat            float64
+	Rotation             float64
+	PixelSize            float64
+	Description          *string
+	Status               FloorPlanStatus
+	CreatedAt            time.Time
+	UpdatedAt            time.Time
+	ActivatedAt          *time.Time
+	SourceFilename       string
+	SourceContentType    string
+	RasterWidth          *int32
+	RasterHeight         *int32
+	DrawingLayers        []string
+	DrawingOriginX       *float64
+	DrawingOriginY       *float64
+	DrawingUnitsPerPixel *float64
+	DrawingMetresPerUnit *float64
 }
 
 func (q *Queries) GetFloorPlanVersion(ctx context.Context, id uuid.UUID) (GetFloorPlanVersionRow, error) {
@@ -304,6 +349,11 @@ func (q *Queries) GetFloorPlanVersion(ctx context.Context, id uuid.UUID) (GetFlo
 		&i.SourceContentType,
 		&i.RasterWidth,
 		&i.RasterHeight,
+		&i.DrawingLayers,
+		&i.DrawingOriginX,
+		&i.DrawingOriginY,
+		&i.DrawingUnitsPerPixel,
+		&i.DrawingMetresPerUnit,
 	)
 	return i, err
 }
@@ -327,7 +377,12 @@ SELECT
   s.original_filename AS source_filename,
   s.content_type AS source_content_type,
   r.width AS raster_width,
-  r.height AS raster_height
+  r.height AS raster_height,
+  v.drawing_layers,
+  v.drawing_origin_x,
+  v.drawing_origin_y,
+  v.drawing_units_per_pixel,
+  v.drawing_metres_per_unit
 FROM floor_plan_versions v
 JOIN assets s ON s.id = v.source_asset_id
 JOIN assets r ON r.id = v.raster_asset_id
@@ -336,24 +391,29 @@ ORDER BY v.created_at DESC
 `
 
 type ListFloorPlanVersionsRow struct {
-	ID                uuid.UUID
-	FloorID           uuid.UUID
-	SourceAssetID     uuid.UUID
-	SourcePage        *int16
-	RasterAssetID     uuid.UUID
-	AnchorLon         float64
-	AnchorLat         float64
-	Rotation          float64
-	PixelSize         float64
-	Description       *string
-	Status            FloorPlanStatus
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
-	ActivatedAt       *time.Time
-	SourceFilename    string
-	SourceContentType string
-	RasterWidth       *int32
-	RasterHeight      *int32
+	ID                   uuid.UUID
+	FloorID              uuid.UUID
+	SourceAssetID        uuid.UUID
+	SourcePage           *int16
+	RasterAssetID        uuid.UUID
+	AnchorLon            float64
+	AnchorLat            float64
+	Rotation             float64
+	PixelSize            float64
+	Description          *string
+	Status               FloorPlanStatus
+	CreatedAt            time.Time
+	UpdatedAt            time.Time
+	ActivatedAt          *time.Time
+	SourceFilename       string
+	SourceContentType    string
+	RasterWidth          *int32
+	RasterHeight         *int32
+	DrawingLayers        []string
+	DrawingOriginX       *float64
+	DrawingOriginY       *float64
+	DrawingUnitsPerPixel *float64
+	DrawingMetresPerUnit *float64
 }
 
 func (q *Queries) ListFloorPlanVersions(ctx context.Context, floorID uuid.UUID) ([]ListFloorPlanVersionsRow, error) {
@@ -384,6 +444,11 @@ func (q *Queries) ListFloorPlanVersions(ctx context.Context, floorID uuid.UUID) 
 			&i.SourceContentType,
 			&i.RasterWidth,
 			&i.RasterHeight,
+			&i.DrawingLayers,
+			&i.DrawingOriginX,
+			&i.DrawingOriginY,
+			&i.DrawingUnitsPerPixel,
+			&i.DrawingMetresPerUnit,
 		); err != nil {
 			return nil, err
 		}
@@ -436,6 +501,35 @@ func (q *Queries) MoveRoomsOnFloor(ctx context.Context, arg MoveRoomsOnFloorPara
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const transformFromKrovak = `-- name: TransformFromKrovak :one
+SELECT
+  ST_X(p.point)::float8 AS lon,
+  ST_Y(p.point)::float8 AS lat
+FROM (
+  SELECT ST_Transform(
+    ST_SetSRID(ST_MakePoint($1::float8, $2::float8), 5514),
+    4326
+  ) AS point
+) p
+`
+
+type TransformFromKrovakParams struct {
+	X float64
+	Y float64
+}
+
+type TransformFromKrovakRow struct {
+	Lon float64
+	Lat float64
+}
+
+func (q *Queries) TransformFromKrovak(ctx context.Context, arg TransformFromKrovakParams) (TransformFromKrovakRow, error) {
+	row := q.db.QueryRow(ctx, transformFromKrovak, arg.X, arg.Y)
+	var i TransformFromKrovakRow
+	err := row.Scan(&i.Lon, &i.Lat)
+	return i, err
 }
 
 const updateFloorPlanGeoreference = `-- name: UpdateFloorPlanGeoreference :one

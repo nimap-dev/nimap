@@ -25,7 +25,10 @@ const (
 	derivedDir   = "gen"
 )
 
-type Store struct{ root string }
+type Store struct {
+	root   string
+	parses chan struct{}
+}
 
 func NewStore(root string) (*Store, error) {
 	abs, err := filepath.Abs(root)
@@ -61,7 +64,10 @@ func NewStore(root string) (*Store, error) {
 		return nil, err
 	}
 
-	return &Store{root: abs}, nil
+	return &Store{
+		root:   abs,
+		parses: make(chan struct{}, maxDrawingParses),
+	}, nil
 }
 
 func NewPath(ext string) string {

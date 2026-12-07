@@ -1,6 +1,7 @@
 package media
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"errors"
@@ -14,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/nimap-dev/nimap/internal/cad"
 )
 
 var (
@@ -29,7 +32,18 @@ const (
 	maxPlanPages     = 200
 	renderTimeout    = 60 * time.Second
 	RenderedPlanType = "image/png"
+	DrawingType      = "application/dxf"
+	maxDrawingParses = 2
 )
+
+// PlanOptions choose what of a source a plan is drawn from: the page of a PDF
+// and the layers of a DXF drawing, all visible ones when empty.
+type PlanOptions struct {
+	Page   int
+	Layers []string
+	// Drawing is the DXF source when the caller has already read it.
+	Drawing *cad.Drawing
+}
 
 // PlanRaster is the image a floor plan is drawn from. A plain image small
 // enough to use as it is stays its own raster, so New is false and the path is
@@ -41,16 +55,18 @@ type PlanRaster struct {
 	ByteSize    int64
 	Checksum    []byte
 	New         bool
+	// Drawing maps the raster's pixels to the units of a DXF source.
+	Drawing *cad.Transform
 }
 
-// RendererAvailable reports whether PDF and SVG plans can be converted.
+// RendererAvailable reports whether PDF, SVG and DXF plans can be converted.
 func RendererAvailable() bool {
 	_, err := exec.LookPath("mutool")
 	return err == nil
 }
 
 func IsVector(contentType string) bool {
-	return contentType == "application/pdf" || contentType == "image/svg+xml"
+	return contentType == "application/pdf" || contentType == "image/svg+xml" || contentType == DrawingType
 }
 
 func isRasterImage(contentType string) bool {
@@ -90,11 +106,19 @@ func (s *Store) PageCount(ctx context.Context, storagePath, contentType string) 
 	return min(count, maxPlanPages), nil
 }
 
-// PagePreview renders one page of a PDF or SVG small enough to pick it from a
-// list.
+// PagePreview renders one page of a PDF or SVG, or the visible layers of a
+// DXF drawing, small enough to pick it from a list.
 func (s *Store) PagePreview(ctx context.Context, storagePath, contentType string, page int) ([]byte, error) {
+	if contentType == DrawingType {
+		return s.DrawingPreview(ctx, storagePath, nil)
+	}
 	if !IsVector(contentType) {
 		return nil, ErrNotAPlan
+	}
+
+	src, err := s.resolve(storagePath, VariantOriginal)
+	if err != nil {
+		return nil, err
 	}
 
 	dir, err := os.MkdirTemp("", "nimap-page-")
@@ -104,7 +128,57 @@ func (s *Store) PagePreview(ctx context.Context, storagePath, contentType string
 	defer os.RemoveAll(dir)
 
 	out := filepath.Join(dir, "page.png")
-	if err := s.renderPage(ctx, storagePath, contentType, page, pagePreviewEdge, out); err != nil {
+	if err := renderPage(ctx, src, contentType, page, pagePreviewEdge, out); err != nil {
+		return nil, err
+	}
+
+	return os.ReadFile(out)
+}
+
+// ReadDrawing reads a stored DXF drawing. Only a couple are read at a time.
+func (s *Store) ReadDrawing(ctx context.Context, storagePath string) (*cad.Drawing, error) {
+	select {
+	case s.parses <- struct{}{}:
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	defer func() { <-s.parses }()
+
+	file, _, err := s.Open(storagePath, VariantOriginal)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	return cad.Read(ctx, bufio.NewReader(file))
+}
+
+// DrawingPreview renders the chosen layers of a stored DXF drawing small
+// enough to judge the choice by.
+func (s *Store) DrawingPreview(ctx context.Context, storagePath string, layers []string) ([]byte, error) {
+	drawing, err := s.ReadDrawing(ctx, storagePath)
+	if err != nil {
+		return nil, err
+	}
+
+	svg, _, err := drawing.SVG(layers)
+	if err != nil {
+		return nil, err
+	}
+
+	dir, err := os.MkdirTemp("", "nimap-drawing-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(dir)
+
+	src := filepath.Join(dir, "drawing.svg")
+	if err := os.WriteFile(src, svg, 0600); err != nil {
+		return nil, err
+	}
+
+	out := filepath.Join(dir, "drawing.png")
+	if err := renderPage(ctx, src, "image/svg+xml", 1, pagePreviewEdge, out); err != nil {
 		return nil, err
 	}
 
@@ -114,10 +188,16 @@ func (s *Store) PagePreview(ctx context.Context, storagePath, contentType string
 // RenderPlan turns a plan source into the raster the map draws, with the
 // smaller variant for devices that cannot hold a large texture and the usual
 // preview and thumbnail.
-func (s *Store) RenderPlan(ctx context.Context, storagePath, contentType string, page int) (PlanRaster, error) {
+func (s *Store) RenderPlan(ctx context.Context, storagePath, contentType string, opts PlanOptions) (PlanRaster, error) {
 	switch {
+	case contentType == DrawingType:
+		return s.renderDrawingPlan(ctx, storagePath, opts)
 	case IsVector(contentType):
-		return s.renderVectorPlan(ctx, storagePath, contentType, page)
+		src, err := s.resolve(storagePath, VariantOriginal)
+		if err != nil {
+			return PlanRaster{}, err
+		}
+		return s.renderVectorPlan(ctx, src, contentType, max(opts.Page, 1))
 	case isRasterImage(contentType):
 		return s.renderImagePlan(storagePath)
 	default:
@@ -125,7 +205,48 @@ func (s *Store) RenderPlan(ctx context.Context, storagePath, contentType string,
 	}
 }
 
-func (s *Store) renderVectorPlan(ctx context.Context, storagePath, contentType string, page int) (PlanRaster, error) {
+func (s *Store) renderDrawingPlan(ctx context.Context, storagePath string, opts PlanOptions) (PlanRaster, error) {
+	drawing := opts.Drawing
+	if drawing == nil {
+		var err error
+		drawing, err = s.ReadDrawing(ctx, storagePath)
+		if err != nil {
+			return PlanRaster{}, err
+		}
+	}
+
+	svg, viewBox, err := drawing.SVG(opts.Layers)
+	if err != nil {
+		return PlanRaster{}, err
+	}
+
+	dir, err := os.MkdirTemp("", "nimap-drawing-")
+	if err != nil {
+		return PlanRaster{}, err
+	}
+	defer os.RemoveAll(dir)
+
+	src := filepath.Join(dir, "drawing.svg")
+	if err := os.WriteFile(src, svg, 0600); err != nil {
+		return PlanRaster{}, err
+	}
+
+	raster, err := s.renderVectorPlan(ctx, src, "image/svg+xml", 1)
+	if err != nil {
+		return PlanRaster{}, err
+	}
+
+	raster.Drawing = &cad.Transform{
+		OriginX:       viewBox.MinX,
+		OriginY:       viewBox.MaxY,
+		UnitsPerPixel: max(viewBox.MaxX-viewBox.MinX, viewBox.MaxY-viewBox.MinY) / float64(max(raster.Width, raster.Height, 1)),
+	}
+
+	return raster, nil
+}
+
+// renderVectorPlan draws a plan from src, a PDF or SVG file on disk.
+func (s *Store) renderVectorPlan(ctx context.Context, src, contentType string, page int) (PlanRaster, error) {
 	dir, err := os.MkdirTemp("", "nimap-plan-")
 	if err != nil {
 		return PlanRaster{}, err
@@ -133,11 +254,11 @@ func (s *Store) renderVectorPlan(ctx context.Context, storagePath, contentType s
 	defer os.RemoveAll(dir)
 
 	large := filepath.Join(dir, "large.png")
-	if err := s.renderPage(ctx, storagePath, contentType, page, PlanMaxEdge, large); err != nil {
+	if err := renderPage(ctx, src, contentType, page, PlanMaxEdge, large); err != nil {
 		return PlanRaster{}, err
 	}
 	small := filepath.Join(dir, "small.png")
-	if err := s.renderPage(ctx, storagePath, contentType, page, planSmallEdge, small); err != nil {
+	if err := renderPage(ctx, src, contentType, page, planSmallEdge, small); err != nil {
 		return PlanRaster{}, err
 	}
 
@@ -259,12 +380,7 @@ func (s *Store) renderImagePlan(storagePath string) (PlanRaster, error) {
 	return raster, nil
 }
 
-func (s *Store) renderPage(ctx context.Context, storagePath, contentType string, page, maxEdge int, out string) error {
-	src, err := s.resolve(storagePath, VariantOriginal)
-	if err != nil {
-		return err
-	}
-
+func renderPage(ctx context.Context, src, contentType string, page, maxEdge int, out string) error {
 	edge := strconv.Itoa(maxEdge)
 	args := []string{"draw", "-q", "-w", edge, "-h", edge, "-F", "png", "-o", out, src}
 	if contentType == "application/pdf" {

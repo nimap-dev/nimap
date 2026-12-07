@@ -8,6 +8,37 @@ import * as zod from 'zod';
 
 
 /**
+ * Either every room is created or, when one is refused, none is.
+ * @summary Creates many active rooms on the floor with the provided id at once
+ */
+export const ImportRoomsParams = zod.object({
+  "id": zod.string()
+})
+
+export const importRoomsBodyRoomsItemNameMax = 200;
+
+export const importRoomsBodyRoomsMax = 2000;
+
+
+
+export const ImportRoomsBody = zod.object({
+  "rooms": zod.array(zod.object({
+  "name": zod.string().min(1).max(importRoomsBodyRoomsItemNameMax),
+  "number": zod.string().optional().describe('The room number as it is written on the door'),
+  "outline": zod.object({
+  "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
+  "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
+}).describe('The shape of the room in [longitude, latitude]'),
+  "roomTypeId": zod.string().optional()
+})).min(1).max(importRoomsBodyRoomsMax)
+})
+
+export const ImportRoomsResponse = zod.object({
+  "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
+  "ids": zod.array(zod.string()).describe('The created rooms, in the order they were given')
+})
+
+/**
  * @summary Returns all rooms, optionally narrowed to a floor, building or type
  */
 export const ListRoomsQueryParams = zod.object({

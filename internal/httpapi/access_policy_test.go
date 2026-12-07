@@ -80,12 +80,16 @@ var wantPolicy = map[string]policy{
 	"update-room":        {permission: auth.WriteRecords},
 	"update-room-status": {permission: auth.WriteRecords},
 	"delete-room":        {permission: auth.WriteRecords},
+	"import-rooms":       {permission: auth.WriteRecords},
 
 	// room types
 	"list-room-types": {permission: auth.ReadRecords},
 
 	"get-asset-pages":                {permission: auth.ReadRecords},
 	"get-asset-page":                 {permission: auth.ReadRecords},
+	"get-asset-drawing":              {permission: auth.ReadRecords},
+	"get-asset-drawing-preview":      {permission: auth.ReadRecords},
+	"list-floor-plan-drawing-rooms":  {permission: auth.ReadRecords},
 	"list-floor-plan-versions":       {permission: auth.ReadRecords},
 	"get-floor-plan-version":         {permission: auth.ReadRecords},
 	"create-floor-plan-version":      {permission: auth.WriteRecords},

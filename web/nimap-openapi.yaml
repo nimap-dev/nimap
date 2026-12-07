@@ -55,6 +55,44 @@ components:
         - id
         - asset
       type: object
+    AssetDrawingResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/AssetDrawingResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        crs:
+          description: The coordinate system the drawing is drawn in, when it is one a plan can be placed by
+          enum:
+            - EPSG:5514
+          type: string
+        crsMetresPerUnit:
+          description: Real metres per unit at which the drawing lies in its coordinate system; present with crs, and may differ from what the drawing's units say
+          format: double
+          type: number
+        extent:
+          $ref: "#/components/schemas/DrawingExtent"
+          description: Where the visible layers lie, in drawing units, without stray far-off entities; omitted for an empty drawing
+        layers:
+          items:
+            $ref: "#/components/schemas/DrawingLayer"
+          type: array
+        metresPerUnit:
+          description: Real metres one unit covers, as the drawing's units say; omitted when they say nothing
+          format: double
+          type: number
+        units:
+          description: The drawing's $INSUNITS code
+          format: int64
+          type: integer
+      required:
+        - layers
+        - units
+      type: object
     AssetPagesResponse:
       additionalProperties: false
       properties:
@@ -436,13 +474,26 @@ components:
         description:
           minLength: 1
           type: string
+        layers:
+          description: The layers of a DXF drawing to draw; defaults to the visible ones
+          items:
+            type: string
+          type: array
+        metresPerUnit:
+          description: Real metres one unit of a DXF drawing covers; defaults to what the drawing's units say, and is needed when they say nothing
+          exclusiveMinimum: 0
+          format: double
+          type: number
         page:
           description: The page of a PDF to draw the plan from; defaults to the first
           format: int32
           minimum: 1
           type: integer
+        placeFromCoordinates:
+          description: Place a DXF drawing drawn in S-JTSK (EPSG:5514) on the map by its coordinates
+          type: boolean
         sourceAssetId:
-          description: An uploaded PDF, SVG or image
+          description: An uploaded PDF, SVG, DXF or image
           type: string
       required:
         - sourceAssetId
@@ -977,6 +1028,85 @@ components:
         - sortOrder
         - codePrefix
       type: object
+    DrawingExtent:
+      additionalProperties: false
+      properties:
+        maxX:
+          format: double
+          type: number
+        maxY:
+          format: double
+          type: number
+        minX:
+          format: double
+          type: number
+        minY:
+          format: double
+          type: number
+      required:
+        - minX
+        - minY
+        - maxX
+        - maxY
+      type: object
+    DrawingLayer:
+      additionalProperties: false
+      properties:
+        color:
+          description: The AutoCAD colour index of the layer
+          format: int64
+          type: integer
+        entityCount:
+          format: int64
+          type: integer
+        name:
+          type: string
+        shapes:
+          description: How many closed outlines and hatches the layer holds
+          format: int64
+          type: integer
+        texts:
+          description: How many texts the layer holds
+          format: int64
+          type: integer
+        visible:
+          description: Whether the layer is switched on and thawed in the drawing
+          type: boolean
+      required:
+        - name
+        - color
+        - visible
+        - entityCount
+        - shapes
+        - texts
+      type: object
+    DrawingRoom:
+      additionalProperties: false
+      properties:
+        area:
+          description: Square metres
+          format: double
+          type: number
+        name:
+          description: Empty when no label in the room names it
+          type: string
+        number:
+          type: string
+        outline:
+          $ref: "#/components/schemas/MultiPolygon"
+          description: The shape of the room in [longitude, latitude], placed as the plan is
+        overlapsRoomId:
+          description: A room already on the floor that covers more than half of this one
+          type: string
+        statedArea:
+          description: The square metres a label of the room states
+          format: double
+          type: number
+      required:
+        - outline
+        - name
+        - area
+      type: object
     ErrorDetail:
       additionalProperties: false
       properties:
@@ -1033,6 +1163,22 @@ components:
             - https://example.com/errors/example
           format: uri
           type: string
+      type: object
+    FloorPlanDrawing:
+      additionalProperties: false
+      properties:
+        layers:
+          description: The layers of the DXF drawing the plan was drawn from
+          items:
+            type: string
+          type: array
+        metresPerUnit:
+          description: Real metres one unit of the drawing covers
+          format: double
+          type: number
+      required:
+        - layers
+        - metresPerUnit
       type: object
     FloorPlanGeoreference:
       additionalProperties: false
@@ -1112,6 +1258,9 @@ components:
           type: string
         description:
           type: string
+        drawing:
+          $ref: "#/components/schemas/FloorPlanDrawing"
+          description: Present for a plan drawn from a DXF drawing
         floorId:
           type: string
         georeference:
@@ -1235,6 +1384,62 @@ components:
         - subject
         - linkedAt
         - lastLoginAt
+      type: object
+    ImportRoom:
+      additionalProperties: false
+      properties:
+        name:
+          maxLength: 200
+          minLength: 1
+          type: string
+        number:
+          description: The room number as it is written on the door
+          type: string
+        outline:
+          $ref: "#/components/schemas/MultiPolygon"
+          description: The shape of the room in [longitude, latitude]
+        roomTypeId:
+          type: string
+      required:
+        - name
+        - outline
+      type: object
+    ImportRoomsRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ImportRoomsRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        rooms:
+          items:
+            $ref: "#/components/schemas/ImportRoom"
+          maxItems: 2000
+          minItems: 1
+          type: array
+      required:
+        - rooms
+      type: object
+    ImportRoomsResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ImportRoomsResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        ids:
+          description: The created rooms, in the order they were given
+          items:
+            type: string
+          type: array
+      required:
+        - ids
       type: object
     LocationResponse:
       additionalProperties: false
@@ -2830,6 +3035,73 @@ paths:
       summary: Returns the bytes of the asset with the provided id
       tags:
         - assets
+  /api/assets/{id}/drawing:
+    get:
+      operationId: get-asset-drawing
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetDrawingResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Describes the layers, units and extent of the DXF drawing with the provided id
+      tags:
+        - floor-plans
+  /api/assets/{id}/drawing/preview:
+    get:
+      operationId: get-asset-drawing-preview
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: The layers to draw; defaults to the visible ones
+          explode: true
+          in: query
+          name: layers
+          schema:
+            description: The layers to draw; defaults to the visible ones
+            items:
+              type: string
+            type: array
+      responses:
+        "200":
+          content:
+            image/png:
+              schema:
+                contentMediaType: application/octet-stream
+                format: binary
+                type: string
+          description: The drawing
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns a small PNG of the chosen layers of the DXF drawing with the provided id
+      tags:
+        - floor-plans
   /api/assets/{id}/pages:
     get:
       operationId: get-asset-pages
@@ -4171,6 +4443,41 @@ paths:
       summary: Draws a new draft floor plan version from an uploaded file
       tags:
         - floor-plans
+  /api/floors/{id}/rooms/import:
+    post:
+      description: Either every room is created or, when one is refused, none is.
+      operationId: import-rooms
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportRoomsRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportRoomsResponse"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Creates many active rooms on the floor with the provided id at once
+      tags:
+        - rooms
   /api/floors/{id}/status:
     patch:
       operationId: update-floor-status
@@ -4642,6 +4949,64 @@ paths:
         - session: []
         - apiKey: []
       summary: Makes the draft floor plan version with the provided id the floor's plan
+      tags:
+        - floor-plans
+  /api/plan-versions/{id}/drawing-rooms:
+    get:
+      description: The rooms are the closed shapes on the outline layers or, in a drawing without them, the spaces between the walls around each label. Each room is placed on the map as the plan is, ready to be imported onto the floor.
+      operationId: list-floor-plan-drawing-rooms
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: Layers whose closed shapes are room outlines
+          explode: true
+          in: query
+          name: outlineLayers
+          schema:
+            description: Layers whose closed shapes are room outlines
+            items:
+              type: string
+            type: array
+        - description: Layers of the walls, doors and windows the rooms lie between, for a drawing without room outlines; instead of outlineLayers
+          explode: true
+          in: query
+          name: wallLayers
+          schema:
+            description: Layers of the walls, doors and windows the rooms lie between, for a drawing without room outlines; instead of outlineLayers
+            items:
+              type: string
+            type: array
+        - description: Layers whose texts name and number the rooms they lie in; required with wallLayers
+          explode: true
+          in: query
+          name: labelLayers
+          schema:
+            description: Layers whose texts name and number the rooms they lie in; required with wallLayers
+            items:
+              type: string
+            type: array
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/DrawingRoom"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Finds the rooms drawn in the DXF drawing of the floor plan version with the provided id
       tags:
         - floor-plans
   /api/plan-versions/{id}/georeference:

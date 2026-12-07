@@ -115,9 +115,11 @@ type Querier interface {
 	LockCurrentDevicePlacement(ctx context.Context, deviceID uuid.UUID) (LockCurrentDevicePlacementRow, error)
 	MoveDevicesOnFloor(ctx context.Context, arg MoveDevicesOnFloorParams) (int64, error)
 	MoveRoomsOnFloor(ctx context.Context, arg MoveRoomsOnFloorParams) (int64, error)
+	PrepareRoomOutlines(ctx context.Context, arg PrepareRoomOutlinesParams) ([]PrepareRoomOutlinesRow, error)
 	SuggestLocationForFootprint(ctx context.Context, footprint string) (SuggestLocationForFootprintRow, error)
 	TouchAPIKey(ctx context.Context, id uuid.UUID) error
 	TouchUserIdentity(ctx context.Context, arg TouchUserIdentityParams) error
+	TransformFromKrovak(ctx context.Context, arg TransformFromKrovakParams) (TransformFromKrovakRow, error)
 	UpdateAssetDimensions(ctx context.Context, arg UpdateAssetDimensionsParams) error
 	UpdateBuilding(ctx context.Context, arg UpdateBuildingParams) (UpdateBuildingRow, error)
 	UpdateBuildingStatus(ctx context.Context, arg UpdateBuildingStatusParams) (UpdateBuildingStatusRow, error)

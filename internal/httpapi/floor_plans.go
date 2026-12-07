@@ -2,12 +2,14 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"math"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -19,6 +21,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/nimap-dev/nimap/internal/auth"
+	"github.com/nimap-dev/nimap/internal/cad"
 	"github.com/nimap-dev/nimap/internal/db/gen"
 	"github.com/nimap-dev/nimap/internal/httpapi/apitypes"
 	"github.com/nimap-dev/nimap/internal/media"
@@ -49,12 +52,18 @@ type FloorPlanGeoreference struct {
 	Corners   []LonLat `json:"corners" doc:"Corners of the raster on the map: top left, top right, bottom right, bottom left"`
 }
 
+type FloorPlanDrawing struct {
+	Layers        []string `json:"layers" doc:"The layers of the DXF drawing the plan was drawn from"`
+	MetresPerUnit float64  `json:"metresPerUnit" doc:"Real metres one unit of the drawing covers"`
+}
+
 type FloorPlanVersionResponse struct {
 	ID           uuid.UUID                `json:"id"`
 	FloorID      uuid.UUID                `json:"floorId"`
 	Source       FloorPlanSource          `json:"source"`
 	Raster       FloorPlanRaster          `json:"raster"`
 	Georeference FloorPlanGeoreference    `json:"georeference"`
+	Drawing      *FloorPlanDrawing        `json:"drawing,omitempty" doc:"Present for a plan drawn from a DXF drawing"`
 	Description  *string                  `json:"description,omitempty"`
 	Status       apitypes.FloorPlanStatus `json:"status"`
 	CreatedAt    time.Time                `json:"createdAt"`
@@ -71,9 +80,12 @@ type FloorPlanVersionInput struct {
 }
 
 type CreateFloorPlanVersionRequest struct {
-	SourceAssetID uuid.UUID `json:"sourceAssetId" doc:"An uploaded PDF, SVG or image"`
-	Page          *int16    `json:"page,omitempty" minimum:"1" doc:"The page of a PDF to draw the plan from; defaults to the first"`
-	Description   *string   `json:"description,omitempty" minLength:"1"`
+	SourceAssetID        uuid.UUID `json:"sourceAssetId" doc:"An uploaded PDF, SVG, DXF or image"`
+	Page                 *int16    `json:"page,omitempty" minimum:"1" doc:"The page of a PDF to draw the plan from; defaults to the first"`
+	Layers               []string  `json:"layers,omitempty" doc:"The layers of a DXF drawing to draw; defaults to the visible ones"`
+	MetresPerUnit        *float64  `json:"metresPerUnit,omitempty" exclusiveMinimum:"0" doc:"Real metres one unit of a DXF drawing covers; defaults to what the drawing's units say, and is needed when they say nothing"`
+	PlaceFromCoordinates bool      `json:"placeFromCoordinates,omitempty" doc:"Place a DXF drawing drawn in S-JTSK (EPSG:5514) on the map by its coordinates"`
+	Description          *string   `json:"description,omitempty" minLength:"1"`
 }
 
 func (r *CreateFloorPlanVersionRequest) Resolve(huma.Context) []error {
@@ -120,6 +132,64 @@ type AssetPagesOutput struct {
 type AssetPageInput struct {
 	ID   uuid.UUID `path:"id"`
 	Page int       `path:"page" minimum:"1"`
+}
+
+type AssetDrawingInput struct {
+	ID uuid.UUID `path:"id"`
+}
+
+type DrawingLayer struct {
+	Name        string `json:"name"`
+	Color       int    `json:"color" doc:"The AutoCAD colour index of the layer"`
+	Visible     bool   `json:"visible" doc:"Whether the layer is switched on and thawed in the drawing"`
+	EntityCount int    `json:"entityCount"`
+	Shapes      int    `json:"shapes" doc:"How many closed outlines and hatches the layer holds"`
+	Texts       int    `json:"texts" doc:"How many texts the layer holds"`
+}
+
+type DrawingExtent struct {
+	MinX float64 `json:"minX"`
+	MinY float64 `json:"minY"`
+	MaxX float64 `json:"maxX"`
+	MaxY float64 `json:"maxY"`
+}
+
+type AssetDrawingResponse struct {
+	Layers           []DrawingLayer `json:"layers"`
+	Units            int            `json:"units" doc:"The drawing's $INSUNITS code"`
+	MetresPerUnit    *float64       `json:"metresPerUnit,omitempty" doc:"Real metres one unit covers, as the drawing's units say; omitted when they say nothing"`
+	Extent           *DrawingExtent `json:"extent,omitempty" doc:"Where the visible layers lie, in drawing units, without stray far-off entities; omitted for an empty drawing"`
+	CRS              *string        `json:"crs,omitempty" enum:"EPSG:5514" doc:"The coordinate system the drawing is drawn in, when it is one a plan can be placed by"`
+	CRSMetresPerUnit *float64       `json:"crsMetresPerUnit,omitempty" doc:"Real metres per unit at which the drawing lies in its coordinate system; present with crs, and may differ from what the drawing's units say"`
+}
+
+type AssetDrawingOutput struct {
+	Body AssetDrawingResponse
+}
+
+type AssetDrawingPreviewInput struct {
+	ID     uuid.UUID `path:"id"`
+	Layers []string  `query:"layers,explode" doc:"The layers to draw; defaults to the visible ones"`
+}
+
+type DrawingRoomsInput struct {
+	ID            uuid.UUID `path:"id"`
+	OutlineLayers []string  `query:"outlineLayers,explode" doc:"Layers whose closed shapes are room outlines"`
+	WallLayers    []string  `query:"wallLayers,explode" doc:"Layers of the walls, doors and windows the rooms lie between, for a drawing without room outlines; instead of outlineLayers"`
+	LabelLayers   []string  `query:"labelLayers,explode" doc:"Layers whose texts name and number the rooms they lie in; required with wallLayers"`
+}
+
+type DrawingRoom struct {
+	Outline        apitypes.MultiPolygon `json:"outline" doc:"The shape of the room in [longitude, latitude], placed as the plan is"`
+	Name           string                `json:"name" doc:"Empty when no label in the room names it"`
+	Number         *string               `json:"number,omitempty"`
+	Area           float64               `json:"area" doc:"Square metres"`
+	StatedArea     *float64              `json:"statedArea,omitempty" doc:"The square metres a label of the room states"`
+	OverlapsRoomID *uuid.UUID            `json:"overlapsRoomId,omitempty" doc:"A room already on the floor that covers more than half of this one"`
+}
+
+type DrawingRoomsOutput struct {
+	Body []DrawingRoom
 }
 
 func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store *media.Store) {
@@ -184,6 +254,113 @@ func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store 
 		png, err := store.PagePreview(ctx, asset.StoragePath, asset.ContentType, in.Page)
 		if err != nil {
 			return nil, planRenderError(ctx, err, "page render failed")
+		}
+
+		return &huma.StreamResponse{Body: func(hctx huma.Context) {
+			_, w := humachi.Unwrap(hctx)
+
+			w.Header().Set("Content-Type", media.RenderedPlanType)
+			w.Header().Set("Content-Length", strconv.Itoa(len(png)))
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+			w.Write(png)
+		}}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "get-asset-drawing",
+		Method:      http.MethodGet,
+		Path:        "/api/assets/{id}/drawing",
+		Summary:     "Describes the layers, units and extent of the DXF drawing with the provided id",
+		Tags:        []string{"floor-plans"},
+		Metadata:    map[string]any{requirePermissionMetaKey: auth.ReadRecords},
+	}, func(ctx context.Context, in *AssetDrawingInput) (*AssetDrawingOutput, error) {
+		asset, err := q.GetAsset(ctx, in.ID)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, huma.Error404NotFound("asset not found")
+			}
+
+			return nil, huma.Error500InternalServerError("drawing read failed")
+		}
+		if asset.ContentType != media.DrawingType {
+			return nil, huma.Error422UnprocessableEntity("the file is not a DXF drawing")
+		}
+
+		drawing, err := store.ReadDrawing(ctx, asset.StoragePath)
+		if err != nil {
+			return nil, planRenderError(ctx, err, "drawing read failed")
+		}
+
+		layers := drawing.Layers()
+		body := AssetDrawingResponse{
+			Layers: make([]DrawingLayer, len(layers)),
+			Units:  drawing.Units,
+		}
+		for i, layer := range layers {
+			body.Layers[i] = DrawingLayer{
+				Name:        layer.Name,
+				Color:       layer.Color,
+				Visible:     layer.Visible,
+				EntityCount: layer.EntityCount,
+				Shapes:      layer.Shapes,
+				Texts:       layer.Texts,
+			}
+		}
+
+		metresPerUnit := cad.MetresPerUnit(drawing.Units)
+		if metresPerUnit > 0 {
+			body.MetresPerUnit = &metresPerUnit
+		} else {
+			metresPerUnit = 1
+		}
+
+		if extent, ok := drawing.Extent(nil); ok {
+			body.Extent = &DrawingExtent{MinX: extent.MinX, MinY: extent.MinY, MaxX: extent.MaxX, MaxY: extent.MaxY}
+			for _, scale := range []float64{metresPerUnit, 1} {
+				if cad.DetectCRS(extent, scale) != cad.CRSLocal {
+					crs := "EPSG:5514"
+					body.CRS = &crs
+					body.CRSMetresPerUnit = &scale
+					break
+				}
+			}
+		}
+
+		return &AssetDrawingOutput{Body: body}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "get-asset-drawing-preview",
+		Method:      http.MethodGet,
+		Path:        "/api/assets/{id}/drawing/preview",
+		Summary:     "Returns a small PNG of the chosen layers of the DXF drawing with the provided id",
+		Tags:        []string{"floor-plans"},
+		Metadata:    map[string]any{requirePermissionMetaKey: auth.ReadRecords},
+		Responses: map[string]*huma.Response{
+			"200": {
+				Description: "The drawing",
+				Content: map[string]*huma.MediaType{
+					"image/png": {Schema: &huma.Schema{Type: "string", Format: "binary"}},
+				},
+			},
+		},
+	}, func(ctx context.Context, in *AssetDrawingPreviewInput) (*huma.StreamResponse, error) {
+		asset, err := q.GetAsset(ctx, in.ID)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, huma.Error404NotFound("asset not found")
+			}
+
+			return nil, huma.Error500InternalServerError("drawing render failed")
+		}
+		if asset.ContentType != media.DrawingType {
+			return nil, huma.Error422UnprocessableEntity("the file is not a DXF drawing")
+		}
+
+		png, err := store.DrawingPreview(ctx, asset.StoragePath, in.Layers)
+		if err != nil {
+			return nil, planRenderError(ctx, err, "drawing render failed")
 		}
 
 		return &huma.StreamResponse{Body: func(hctx huma.Context) {
@@ -287,11 +464,61 @@ func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store 
 			page = &chosen
 		}
 
-		renderPage := 1
+		opts := media.PlanOptions{Page: 1}
 		if page != nil {
-			renderPage = int(*page)
+			opts.Page = int(*page)
 		}
-		raster, err := store.RenderPlan(ctx, source.StoragePath, source.ContentType, renderPage)
+
+		var drawing *cad.Drawing
+		var metresPerUnit float64
+		if source.ContentType == media.DrawingType {
+			drawing, err = store.ReadDrawing(ctx, source.StoragePath)
+			if err != nil {
+				return nil, planRenderError(ctx, err, "floor plan creation failed")
+			}
+
+			for _, name := range in.Body.Layers {
+				if !slices.ContainsFunc(drawing.Layers(), func(layer cad.Layer) bool { return layer.Name == name }) {
+					return nil, huma.Error422UnprocessableEntity(
+						fmt.Sprintf("the drawing has no layer %q", name),
+						&huma.ErrorDetail{Location: "body.layers", Message: "no such layer", Value: name})
+				}
+			}
+			opts.Layers = in.Body.Layers
+			opts.Drawing = drawing
+
+			metresPerUnit = cad.MetresPerUnit(drawing.Units)
+			if in.Body.MetresPerUnit != nil {
+				metresPerUnit = *in.Body.MetresPerUnit
+			}
+			if !(metresPerUnit > 0) {
+				return nil, huma.Error422UnprocessableEntity(
+					"the drawing does not say what its units are",
+					&huma.ErrorDetail{Location: "body.metresPerUnit", Message: "required for this drawing"})
+			}
+		} else if len(in.Body.Layers) > 0 || in.Body.MetresPerUnit != nil || in.Body.PlaceFromCoordinates {
+			return nil, huma.Error422UnprocessableEntity(
+				"layers, metresPerUnit and placeFromCoordinates only apply to a DXF drawing")
+		}
+
+		var crs cad.CRS
+		if in.Body.PlaceFromCoordinates {
+			if extent, ok := drawing.Extent(opts.Layers); ok {
+				for _, scale := range []float64{metresPerUnit, 1} {
+					if crs = cad.DetectCRS(extent, scale); crs != cad.CRSLocal {
+						metresPerUnit = scale
+						break
+					}
+				}
+			}
+			if crs == cad.CRSLocal {
+				return nil, huma.Error422UnprocessableEntity(
+					"the drawing is not drawn in S-JTSK coordinates",
+					&huma.ErrorDetail{Location: "body.placeFromCoordinates", Message: "no known coordinate system"})
+			}
+		}
+
+		raster, err := store.RenderPlan(ctx, source.StoragePath, source.ContentType, opts)
 		if err != nil {
 			return nil, planRenderError(ctx, err, "floor plan creation failed")
 		}
@@ -322,6 +549,42 @@ func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store 
 		} else {
 			return nil, huma.Error500InternalServerError("floor plan creation failed")
 		}
+		if raster.Drawing != nil {
+			place.pixelSize = raster.Drawing.UnitsPerPixel * metresPerUnit
+		}
+
+		// Two points of the raster carried through S-JTSK give its centre, and
+		// the bearing and length of its X axis on the map.
+		if in.Body.PlaceFromCoordinates && raster.Drawing != nil {
+			const offset = 1000.0
+			cx, cy := float64(raster.Width)/2, float64(raster.Height)/2
+
+			sign := 1.0
+			if crs == cad.CRSKrovakPositive {
+				sign = -1
+			}
+			var points [2]gen.TransformFromKrovakRow
+			for i, px := range []float64{cx, cx + offset} {
+				x := (raster.Drawing.OriginX + px*raster.Drawing.UnitsPerPixel) * metresPerUnit * sign
+				y := (raster.Drawing.OriginY - cy*raster.Drawing.UnitsPerPixel) * metresPerUnit * sign
+				points[i], err = q.TransformFromKrovak(ctx, gen.TransformFromKrovakParams{X: x, Y: y})
+				if err != nil {
+					return nil, huma.Error500InternalServerError("floor plan creation failed")
+				}
+			}
+
+			fromX, fromY := toMercator(points[0].Lon, points[0].Lat)
+			toX, toY := toMercator(points[1].Lon, points[1].Lat)
+			east, north := toX-fromX, toY-fromY
+
+			place = placement{
+				lon:       points[0].Lon,
+				lat:       points[0].Lat,
+				rotation:  math.Mod(math.Atan2(-north, east)*180/math.Pi+360, 360),
+				pixelSize: math.Hypot(east, north) / offset * math.Cos(points[0].Lat*math.Pi/180),
+			}
+		}
+
 		if !(place.pixelSize > 0) {
 			place.pixelSize = 0.01
 		}
@@ -359,7 +622,7 @@ func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store 
 			rasterID = asset.ID
 		}
 
-		id, err := qtx.CreateFloorPlanVersion(ctx, gen.CreateFloorPlanVersionParams{
+		params := gen.CreateFloorPlanVersionParams{
 			FloorID:       in.FloorID,
 			SourceAssetID: source.ID,
 			SourcePage:    page,
@@ -369,7 +632,26 @@ func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store 
 			Rotation:      place.rotation,
 			PixelSize:     place.pixelSize,
 			Description:   in.Body.Description,
-		})
+		}
+		if raster.Drawing != nil {
+			params.DrawingLayers = opts.Layers
+			if len(params.DrawingLayers) == 0 {
+				for _, layer := range drawing.Layers() {
+					if layer.Visible {
+						params.DrawingLayers = append(params.DrawingLayers, layer.Name)
+					}
+				}
+			}
+			if params.DrawingLayers == nil {
+				params.DrawingLayers = []string{}
+			}
+			params.DrawingOriginX = &raster.Drawing.OriginX
+			params.DrawingOriginY = &raster.Drawing.OriginY
+			params.DrawingUnitsPerPixel = &raster.Drawing.UnitsPerPixel
+			params.DrawingMetresPerUnit = &metresPerUnit
+		}
+
+		id, err := qtx.CreateFloorPlanVersion(ctx, params)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("floor plan creation failed")
 		}
@@ -385,6 +667,154 @@ func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store 
 		saved = true
 
 		return &FloorPlanVersionOutput{Body: floorPlanVersionResponse(row)}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "list-floor-plan-drawing-rooms",
+		Method:      http.MethodGet,
+		Path:        "/api/plan-versions/{id}/drawing-rooms",
+		Summary:     "Finds the rooms drawn in the DXF drawing of the floor plan version with the provided id",
+		Description: "The rooms are the closed shapes on the outline layers or, in a drawing without them, the spaces between the walls around each label. Each room is placed on the map as the plan is, ready to be imported onto the floor.",
+		Tags:        []string{"floor-plans"},
+		Metadata:    map[string]any{requirePermissionMetaKey: auth.ReadRecords},
+	}, func(ctx context.Context, in *DrawingRoomsInput) (*DrawingRoomsOutput, error) {
+		switch {
+		case len(in.OutlineLayers) > 0 && len(in.WallLayers) > 0:
+			return nil, huma.Error422UnprocessableEntity("rooms come from either outline layers or wall layers",
+				&huma.ErrorDetail{Location: "query.wallLayers", Message: "not allowed with outlineLayers"})
+		case len(in.OutlineLayers) == 0 && len(in.WallLayers) == 0:
+			return nil, huma.Error422UnprocessableEntity("choose the layers of the room outlines or of the walls",
+				&huma.ErrorDetail{Location: "query.outlineLayers", Message: "required without wallLayers"})
+		case len(in.WallLayers) > 0 && len(in.LabelLayers) == 0:
+			return nil, huma.Error422UnprocessableEntity("rooms between walls are found from their labels",
+				&huma.ErrorDetail{Location: "query.labelLayers", Message: "required with wallLayers"})
+		}
+
+		row, err := q.GetFloorPlanVersion(ctx, in.ID)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, huma.Error404NotFound("floor plan version not found")
+			}
+
+			return nil, huma.Error500InternalServerError("drawing rooms failed")
+		}
+		if row.DrawingOriginX == nil || row.DrawingOriginY == nil || row.DrawingUnitsPerPixel == nil {
+			return nil, huma.Error422UnprocessableEntity("only a floor plan drawn from a DXF drawing has rooms to import")
+		}
+
+		source, err := q.GetAsset(ctx, row.SourceAssetID)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("drawing rooms failed")
+		}
+
+		drawing, err := store.ReadDrawing(ctx, source.StoragePath)
+		if err != nil {
+			return nil, planRenderError(ctx, err, "drawing rooms failed")
+		}
+
+		originX, originY, unitsPerPixel := *row.DrawingOriginX, *row.DrawingOriginY, *row.DrawingUnitsPerPixel
+		if !(unitsPerPixel > 0) {
+			return nil, huma.Error500InternalServerError("drawing rooms failed")
+		}
+		place := placementOf(row)
+		var width, height float64
+		if row.RasterWidth != nil && row.RasterHeight != nil {
+			width, height = float64(*row.RasterWidth), float64(*row.RasterHeight)
+		}
+
+		var rooms []cad.Room
+		if len(in.WallLayers) > 0 {
+			rooms, err = drawing.RoomsBetweenWalls(in.WallLayers, in.LabelLayers)
+		} else {
+			rooms, err = drawing.Rooms(in.OutlineLayers, in.LabelLayers)
+		}
+		if errors.Is(err, cad.ErrTooManyRooms) {
+			return nil, huma.Error422UnprocessableEntity(fmt.Sprintf(
+				"the chosen layers hold more than %d rooms; choose only the layers the rooms are drawn on",
+				cad.MaxRooms))
+		}
+		if errors.Is(err, cad.ErrWallsTooDense) {
+			return nil, huma.Error422UnprocessableEntity(
+				"the wall layers hold too many lines; choose only the layers of the walls, doors and windows")
+		}
+		if err != nil {
+			return nil, huma.Error500InternalServerError("drawing rooms failed")
+		}
+		kept := make([]cad.Room, 0, len(rooms))
+		outlines := make([]string, 0, len(rooms))
+		for _, room := range rooms {
+			var polygon [][][]float64
+			for i, points := range append([][]cad.Point{room.Outline}, room.Holes...) {
+				ring := make([][]float64, 0, len(points)+1)
+				for _, point := range points {
+					px, py := (point.X-originX)/unitsPerPixel, (originY-point.Y)/unitsPerPixel
+					at := place.project(px, py, width, height)
+					if n := len(ring); n > 0 && ring[n-1][0] == at.Lon && ring[n-1][1] == at.Lat {
+						continue
+					}
+					ring = append(ring, []float64{at.Lon, at.Lat})
+				}
+				if n := len(ring); n > 1 && ring[0][0] == ring[n-1][0] && ring[0][1] == ring[n-1][1] {
+					ring = ring[:n-1]
+				}
+				if len(ring) < 3 {
+					if i == 0 {
+						break
+					}
+					continue
+				}
+				polygon = append(polygon, append(ring, ring[0]))
+			}
+			if len(polygon) == 0 {
+				continue
+			}
+
+			raw, err := json.Marshal(apitypes.MultiPolygon{
+				Type:        "MultiPolygon",
+				Coordinates: [][][][]float64{polygon},
+			})
+			if err != nil {
+				return nil, huma.Error500InternalServerError("drawing rooms failed")
+			}
+
+			kept = append(kept, room)
+			outlines = append(outlines, string(raw))
+		}
+
+		prepared, err := q.PrepareRoomOutlines(ctx, gen.PrepareRoomOutlinesParams{
+			FloorID:  row.FloorID,
+			Outlines: outlines,
+		})
+		if err != nil {
+			return nil, huma.Error500InternalServerError("drawing rooms failed")
+		}
+
+		body := make([]DrawingRoom, 0, len(prepared))
+		for _, candidate := range prepared {
+			outline, err := apitypes.DecodeGeoJSON[apitypes.MultiPolygon](candidate.Outline)
+			if err != nil || outline == nil {
+				return nil, huma.Error500InternalServerError("drawing rooms failed")
+			}
+
+			room := kept[candidate.Position-1]
+			result := DrawingRoom{
+				Outline: *outline,
+				Name:    room.Name,
+				Area:    candidate.Area,
+			}
+			if room.Number != "" {
+				result.Number = &room.Number
+			}
+			if room.StatedArea > 0 {
+				result.StatedArea = &room.StatedArea
+			}
+			if candidate.OverlapsRoomID != uuid.Nil {
+				result.OverlapsRoomID = &candidate.OverlapsRoomID
+			}
+			body = append(body, result)
+		}
+
+		return &DrawingRoomsOutput{Body: body}, nil
 	})
 
 	huma.Register(api, huma.Operation{
@@ -564,14 +994,20 @@ func planRenderError(ctx context.Context, err error, failure string) error {
 	case errors.Is(err, media.ErrNoRenderer):
 		slog.WarnContext(ctx, "floor plan conversion needs mutool", "err", err)
 		return huma.Error422UnprocessableEntity(
-			"PDF and SVG floor plans cannot be converted here because mutool is not installed on the server")
+			"PDF, SVG and DXF floor plans cannot be converted here because mutool is not installed on the server")
+	case errors.Is(err, cad.ErrNothingToDraw):
+		return huma.Error422UnprocessableEntity("the chosen layers have nothing to draw")
+	case errors.Is(err, cad.ErrUnreadable):
+		slog.InfoContext(ctx, "floor plan drawing unreadable", "err", err)
+		return huma.Error422UnprocessableEntity(
+			"that DXF drawing cannot be read; export it again as an ASCII or binary DXF")
 	case errors.Is(err, media.ErrNotAPlan),
 		errors.Is(err, media.ErrBadPage),
 		errors.Is(err, media.ErrNotAnImage),
 		errors.Is(err, media.ErrImageTooLarge):
 		slog.InfoContext(ctx, "floor plan source refused", "err", err)
 		return huma.Error422UnprocessableEntity(
-			"that file cannot be used as a floor plan; use a PDF, an SVG drawing or an image")
+			"that file cannot be used as a floor plan; use a PDF, an SVG or DXF drawing or an image")
 	default:
 		slog.ErrorContext(ctx, "floor plan render failed", "err", err)
 		return huma.Error500InternalServerError(failure)
@@ -647,6 +1083,11 @@ func floorPlanVersionResponse(row gen.GetFloorPlanVersionRow) FloorPlanVersionRe
 	place := placementOf(row)
 	w, h := float64(width), float64(height)
 
+	var drawing *FloorPlanDrawing
+	if row.DrawingLayers != nil && row.DrawingMetresPerUnit != nil {
+		drawing = &FloorPlanDrawing{Layers: row.DrawingLayers, MetresPerUnit: *row.DrawingMetresPerUnit}
+	}
+
 	return FloorPlanVersionResponse{
 		ID:      row.ID,
 		FloorID: row.FloorID,
@@ -672,6 +1113,7 @@ func floorPlanVersionResponse(row gen.GetFloorPlanVersionRow) FloorPlanVersionRe
 				place.project(0, h, w, h),
 			},
 		},
+		Drawing:     drawing,
 		Description: row.Description,
 		Status:      apitypes.FloorPlanStatus(row.Status),
 		CreatedAt:   row.CreatedAt,

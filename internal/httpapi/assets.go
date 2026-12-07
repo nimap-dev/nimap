@@ -103,6 +103,7 @@ var uploadPolicy = map[string]uploadRule{
 	"image/webp":      {apitypes.AssetTypeImage, ".webp", []string{".webp"}, 25 * 1024 * 1024},
 	"application/pdf": {apitypes.AssetTypeDocument, ".pdf", []string{".pdf"}, 100 * 1024 * 1024},
 	"image/svg+xml":   {apitypes.AssetTypeDocument, ".svg", []string{".svg"}, 25 * 1024 * 1024},
+	media.DrawingType: {apitypes.AssetTypeDocument, ".dxf", []string{".dxf"}, 100 * 1024 * 1024},
 	"video/mp4":       {apitypes.AssetTypeVideo, ".mp4", []string{".mp4", ".m4v"}, 100 * 1024 * 1024},
 	"video/webm":      {apitypes.AssetTypeVideo, ".webm", []string{".webm"}, 100 * 1024 * 1024},
 }
@@ -160,7 +161,11 @@ func RegisterAssets(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store *med
 		body := http.MaxBytesReader(w, r.Body, maxUploadBytes)
 		defer body.Close()
 
+		ext := strings.ToLower(filepath.Ext(filename))
 		head := make([]byte, 512)
+		if ext == ".dxf" {
+			head = make([]byte, 64<<10)
+		}
 		n, err := io.ReadFull(body, head)
 		if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
 			var tooLarge *http.MaxBytesError
@@ -173,15 +178,36 @@ func RegisterAssets(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store *med
 		head = head[:n]
 
 		contentType, _, _ := strings.Cut(http.DetectContentType(head), ";")
-		ext := strings.ToLower(filepath.Ext(filename))
 		if ext == ".svg" && bytes.Contains(head, []byte("<svg")) {
 			contentType = "image/svg+xml"
+		}
+		if ext == ".dxf" {
+			rest := bytes.TrimPrefix(head, []byte("\ufeff"))
+			for {
+				code, after, ok := bytes.Cut(rest, []byte("\n"))
+				if !ok {
+					break
+				}
+				value, after, _ := bytes.Cut(after, []byte("\n"))
+				code, value = bytes.TrimSpace(code), bytes.TrimSpace(value)
+				if string(code) == "999" {
+					rest = after
+					continue
+				}
+				if string(code) == "0" && string(value) == "SECTION" {
+					contentType = media.DrawingType
+				}
+				break
+			}
+			if bytes.HasPrefix(head, []byte("AutoCAD Binary DXF")) {
+				contentType = media.DrawingType
+			}
 		}
 
 		rule, ok := uploadPolicy[contentType]
 		if !ok || !slices.Contains(rule.exts, ext) {
 			return nil, huma.Error415UnsupportedMediaType(
-				"that kind of file cannot be uploaded; images, PDFs, SVG drawings and videos can",
+				"that kind of file cannot be uploaded; images, PDFs, SVG and DXF drawings and videos can",
 			)
 		}
 

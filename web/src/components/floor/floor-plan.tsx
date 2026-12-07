@@ -1,4 +1,5 @@
 import { useListFloorPlanVersions } from '#/api/floor-plans/floor-plans'
+import { useMapColors } from '#/components/map/colors'
 import {
   corners,
   moveTo,
@@ -10,13 +11,22 @@ import {
 import type { Pixel, Placement } from '#/lib/floor-plan'
 import { usePlanEditor } from '#/lib/plan-editor'
 import type { PlanEditor } from '#/lib/plan-editor'
-import type { ImageSource, Marker as MapLibreMarker } from 'maplibre-gl'
+import type {
+  ExpressionSpecification,
+  ImageSource,
+  Marker as MapLibreMarker,
+} from 'maplibre-gl'
 import { useMemo, useRef } from 'react'
 import { Move, RotateCw } from 'lucide-react'
 import { Layer, Marker, Source, useMap } from 'react-map-gl/maplibre'
 import { FLOOR_OVERLAY_LAYER, useViewedFloor } from './floor-source'
 
 const EDITED_LAYER = 'floor-plan-edited'
+
+export const DRAWING_ROOMS_LAYER = 'floor-drawing-rooms'
+
+const SELECTED: ExpressionSpecification = ['==', ['get', 'selected'], true]
+const CHECKED: ExpressionSpecification = ['==', ['get', 'checked'], true]
 
 /**
  * The floor's active plan under its rooms, and the plan being placed on top of
@@ -108,6 +118,82 @@ export function FloorPlanSource() {
         </Source>
       )}
     </>
+  )
+}
+
+/**
+ * The rooms found in the drawing of the plan, over everything else of the
+ * floor. Those that cover a room already there stand out in another colour,
+ * and those left out of the import fade.
+ */
+export function DrawingRoomsSource() {
+  const colors = useMapColors()
+  const candidates = usePlanEditor()?.candidates
+
+  const data = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: (candidates?.rooms ?? []).map((room, index) => ({
+        type: 'Feature' as const,
+        properties: {
+          index,
+          label: room.label,
+          checked: room.checked,
+          overlaps: room.overlaps,
+          selected: index === candidates?.selected,
+        },
+        geometry: room.outline,
+      })),
+    }),
+    [candidates],
+  )
+
+  if (!candidates) return null
+
+  const color: ExpressionSpecification = [
+    'case',
+    ['==', ['get', 'overlaps'], true],
+    colors.overlap,
+    colors.candidate,
+  ]
+
+  return (
+    <Source id={DRAWING_ROOMS_LAYER} type="geojson" data={data}>
+      <Layer
+        id={DRAWING_ROOMS_LAYER}
+        type="fill"
+        paint={{
+          'fill-color': color,
+          'fill-opacity': ['case', SELECTED, 0.5, CHECKED, 0.25, 0.06],
+        }}
+      />
+      <Layer
+        id={`${DRAWING_ROOMS_LAYER}-outline`}
+        type="line"
+        paint={{
+          'line-color': color,
+          'line-width': ['case', SELECTED, 3, 1.5],
+          'line-opacity': ['case', CHECKED, 1, 0.5],
+        }}
+      />
+      <Layer
+        id={`${DRAWING_ROOMS_LAYER}-label`}
+        type="symbol"
+        minzoom={17}
+        layout={{
+          'text-field': ['get', 'label'],
+          'text-font': ['Noto Sans Bold'],
+          'text-size': 11,
+          'text-max-width': 8,
+          'text-padding': 2,
+        }}
+        paint={{
+          'text-color': colors.label,
+          'text-halo-color': colors.halo,
+          'text-halo-width': 1.5,
+        }}
+      />
+    </Source>
   )
 }
 

@@ -8,6 +8,48 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Describes the layers, units and extent of the DXF drawing with the provided id
+ */
+export const GetAssetDrawingParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetAssetDrawingResponse = zod.object({
+  "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
+  "crs": zod.enum(['EPSG:5514']).optional().describe('The coordinate system the drawing is drawn in, when it is one a plan can be placed by'),
+  "crsMetresPerUnit": zod.number().optional().describe('Real metres per unit at which the drawing lies in its coordinate system; present with crs, and may differ from what the drawing\'s units say'),
+  "extent": zod.object({
+  "maxX": zod.number(),
+  "maxY": zod.number(),
+  "minX": zod.number(),
+  "minY": zod.number()
+}).optional().describe('Where the visible layers lie, in drawing units, without stray far-off entities; omitted for an empty drawing'),
+  "layers": zod.array(zod.object({
+  "color": zod.int().describe('The AutoCAD colour index of the layer'),
+  "entityCount": zod.int(),
+  "name": zod.string(),
+  "shapes": zod.int().describe('How many closed outlines and hatches the layer holds'),
+  "texts": zod.int().describe('How many texts the layer holds'),
+  "visible": zod.boolean().describe('Whether the layer is switched on and thawed in the drawing')
+})),
+  "metresPerUnit": zod.number().optional().describe('Real metres one unit covers, as the drawing\'s units say; omitted when they say nothing'),
+  "units": zod.int().describe('The drawing\'s $INSUNITS code')
+})
+
+/**
+ * @summary Returns a small PNG of the chosen layers of the DXF drawing with the provided id
+ */
+export const GetAssetDrawingPreviewParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetAssetDrawingPreviewQueryParams = zod.object({
+  "layers": zod.array(zod.string()).optional().describe('The layers to draw; defaults to the visible ones')
+})
+
+export const GetAssetDrawingPreviewResponse = zod.unknown()
+
+/**
  * @summary Counts the pages a floor plan can be drawn from in the asset with the provided id
  */
 export const GetAssetPagesParams = zod.object({
@@ -58,6 +100,10 @@ export const ListFloorPlanVersionsResponseItem = zod.object({
   "activatedAt": zod.iso.datetime({"offset":true}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
+  "drawing": zod.object({
+  "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
+  "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
+}).optional().describe('Present for a plan drawn from a DXF drawing'),
   "floorId": zod.string(),
   "georeference": zod.object({
   "anchor": zod.object({
@@ -97,13 +143,18 @@ export const CreateFloorPlanVersionParams = zod.object({
 })
 
 
+export const createFloorPlanVersionBodyMetresPerUnitExclusiveMin = 0;
+
 
 
 
 export const CreateFloorPlanVersionBody = zod.object({
   "description": zod.string().min(1).optional(),
+  "layers": zod.array(zod.string()).optional().describe('The layers of a DXF drawing to draw; defaults to the visible ones'),
+  "metresPerUnit": zod.number().gt(createFloorPlanVersionBodyMetresPerUnitExclusiveMin).optional().describe('Real metres one unit of a DXF drawing covers; defaults to what the drawing\'s units say, and is needed when they say nothing'),
   "page": zod.int().min(1).optional().describe('The page of a PDF to draw the plan from; defaults to the first'),
-  "sourceAssetId": zod.string().describe('An uploaded PDF, SVG or image')
+  "placeFromCoordinates": zod.boolean().optional().describe('Place a DXF drawing drawn in S-JTSK (EPSG:5514) on the map by its coordinates'),
+  "sourceAssetId": zod.string().describe('An uploaded PDF, SVG, DXF or image')
 })
 
 export const createFloorPlanVersionResponseGeoreferenceAnchorLatMin = -85;
@@ -125,6 +176,10 @@ export const CreateFloorPlanVersionResponse = zod.object({
   "activatedAt": zod.iso.datetime({"offset":true}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
+  "drawing": zod.object({
+  "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
+  "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
+}).optional().describe('Present for a plan drawn from a DXF drawing'),
   "floorId": zod.string(),
   "georeference": zod.object({
   "anchor": zod.object({
@@ -190,6 +245,10 @@ export const GetFloorPlanVersionResponse = zod.object({
   "activatedAt": zod.iso.datetime({"offset":true}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
+  "drawing": zod.object({
+  "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
+  "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
+}).optional().describe('Present for a plan drawn from a DXF drawing'),
   "floorId": zod.string(),
   "georeference": zod.object({
   "anchor": zod.object({
@@ -246,6 +305,10 @@ export const ActivateFloorPlanVersionResponse = zod.object({
   "activatedAt": zod.iso.datetime({"offset":true}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
+  "drawing": zod.object({
+  "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
+  "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
+}).optional().describe('Present for a plan drawn from a DXF drawing'),
   "floorId": zod.string(),
   "georeference": zod.object({
   "anchor": zod.object({
@@ -274,6 +337,33 @@ export const ActivateFloorPlanVersionResponse = zod.object({
   "status": zod.enum(['draft', 'active', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})
 })
+
+/**
+ * The rooms are the closed shapes on the outline layers or, in a drawing without them, the spaces between the walls around each label. Each room is placed on the map as the plan is, ready to be imported onto the floor.
+ * @summary Finds the rooms drawn in the DXF drawing of the floor plan version with the provided id
+ */
+export const ListFloorPlanDrawingRoomsParams = zod.object({
+  "id": zod.string()
+})
+
+export const ListFloorPlanDrawingRoomsQueryParams = zod.object({
+  "outlineLayers": zod.array(zod.string()).optional().describe('Layers whose closed shapes are room outlines'),
+  "wallLayers": zod.array(zod.string()).optional().describe('Layers of the walls, doors and windows the rooms lie between, for a drawing without room outlines; instead of outlineLayers'),
+  "labelLayers": zod.array(zod.string()).optional().describe('Layers whose texts name and number the rooms they lie in; required with wallLayers')
+})
+
+export const ListFloorPlanDrawingRoomsResponseItem = zod.object({
+  "area": zod.number().describe('Square metres'),
+  "name": zod.string().describe('Empty when no label in the room names it'),
+  "number": zod.string().optional(),
+  "outline": zod.object({
+  "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
+  "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
+}).describe('The shape of the room in [longitude, latitude], placed as the plan is'),
+  "overlapsRoomId": zod.string().optional().describe('A room already on the floor that covers more than half of this one'),
+  "statedArea": zod.number().optional().describe('The square metres a label of the room states')
+})
+export const ListFloorPlanDrawingRoomsResponse = zod.array(ListFloorPlanDrawingRoomsResponseItem)
 
 /**
  * An archived version keeps where it was and is refused.
@@ -322,6 +412,10 @@ export const UpdateFloorPlanGeoreferenceResponse = zod.object({
   "activatedAt": zod.iso.datetime({"offset":true}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
+  "drawing": zod.object({
+  "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
+  "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
+}).optional().describe('Present for a plan drawn from a DXF drawing'),
   "floorId": zod.string(),
   "georeference": zod.object({
   "anchor": zod.object({

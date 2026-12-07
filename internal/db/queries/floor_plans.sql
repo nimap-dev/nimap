@@ -17,7 +17,12 @@ SELECT
   s.original_filename AS source_filename,
   s.content_type AS source_content_type,
   r.width AS raster_width,
-  r.height AS raster_height
+  r.height AS raster_height,
+  v.drawing_layers,
+  v.drawing_origin_x,
+  v.drawing_origin_y,
+  v.drawing_units_per_pixel,
+  v.drawing_metres_per_unit
 FROM floor_plan_versions v
 JOIN assets s ON s.id = v.source_asset_id
 JOIN assets r ON r.id = v.raster_asset_id
@@ -42,7 +47,12 @@ SELECT
   s.original_filename AS source_filename,
   s.content_type AS source_content_type,
   r.width AS raster_width,
-  r.height AS raster_height
+  r.height AS raster_height,
+  v.drawing_layers,
+  v.drawing_origin_x,
+  v.drawing_origin_y,
+  v.drawing_units_per_pixel,
+  v.drawing_metres_per_unit
 FROM floor_plan_versions v
 JOIN assets s ON s.id = v.source_asset_id
 JOIN assets r ON r.id = v.raster_asset_id
@@ -68,7 +78,12 @@ SELECT
   s.original_filename AS source_filename,
   s.content_type AS source_content_type,
   r.width AS raster_width,
-  r.height AS raster_height
+  r.height AS raster_height,
+  v.drawing_layers,
+  v.drawing_origin_x,
+  v.drawing_origin_y,
+  v.drawing_units_per_pixel,
+  v.drawing_metres_per_unit
 FROM floor_plan_versions v
 JOIN assets s ON s.id = v.source_asset_id
 JOIN assets r ON r.id = v.raster_asset_id
@@ -84,7 +99,12 @@ INSERT INTO floor_plan_versions (
   anchor,
   rotation,
   pixel_size,
-  description
+  description,
+  drawing_layers,
+  drawing_origin_x,
+  drawing_origin_y,
+  drawing_units_per_pixel,
+  drawing_metres_per_unit
 )
 VALUES (
   sqlc.arg(floor_id),
@@ -94,7 +114,12 @@ VALUES (
   ST_SetSRID(ST_MakePoint(sqlc.arg(anchor_lon)::float8, sqlc.arg(anchor_lat)::float8), 4326),
   sqlc.arg(rotation),
   sqlc.arg(pixel_size),
-  sqlc.narg(description)
+  sqlc.narg(description),
+  sqlc.narg(drawing_layers)::text[],
+  sqlc.narg(drawing_origin_x)::float8,
+  sqlc.narg(drawing_origin_y)::float8,
+  sqlc.narg(drawing_units_per_pixel)::float8,
+  sqlc.narg(drawing_metres_per_unit)::float8
 )
 RETURNING id;
 
@@ -163,3 +188,14 @@ FROM floors f
 JOIN buildings b ON b.id = f.building_id
 CROSS JOIN LATERAL (SELECT ST_Transform(b.footprint, 3857) AS footprint) m
 WHERE f.id = sqlc.arg(floor_id);
+
+-- name: TransformFromKrovak :one
+SELECT
+  ST_X(p.point)::float8 AS lon,
+  ST_Y(p.point)::float8 AS lat
+FROM (
+  SELECT ST_Transform(
+    ST_SetSRID(ST_MakePoint(sqlc.arg(x)::float8, sqlc.arg(y)::float8), 5514),
+    4326
+  ) AS point
+) p;

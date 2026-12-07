@@ -11,12 +11,16 @@ const MAP_COLORS = {
     halo: '#ffffff',
     location: '#0d9488',
     room: '#4f46e5',
+    candidate: '#d97706',
+    overlap: '#dc2626',
   },
   dark: {
     label: '#f4f4f5',
     halo: '#18181b',
     location: '#2dd4bf',
     room: '#818cf8',
+    candidate: '#fbbf24',
+    overlap: '#f87171',
   },
 }
 

@@ -4,6 +4,7 @@
  * nimap API
  * OpenAPI spec version: dev
  */
+import type { FloorPlanDrawing } from './floorPlanDrawing.ts';
 import type { FloorPlanGeoreference } from './floorPlanGeoreference.ts';
 import type { FloorPlanRaster } from './floorPlanRaster.ts';
 import type { FloorPlanSource } from './floorPlanSource.ts';
@@ -15,6 +16,8 @@ export interface FloorPlanVersionResponse {
   activatedAt?: string;
   createdAt: string;
   description?: string;
+  /** Present for a plan drawn from a DXF drawing */
+  drawing?: FloorPlanDrawing;
   floorId: string;
   georeference: FloorPlanGeoreference;
   id: string;

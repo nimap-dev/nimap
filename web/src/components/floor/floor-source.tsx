@@ -29,7 +29,8 @@ export function useViewedFloor() {
     matchRoute({ to: '/floors/$floorId/rooms/new' }) ||
     matchRoute({ to: '/floors/$floorId/devices/new' }) ||
     matchRoute({ to: '/floors/$floorId/plans/new' }) ||
-    matchRoute({ to: '/floors/$floorId/plans/$versionId' })
+    matchRoute({ to: '/floors/$floorId/plans/$versionId' }) ||
+    matchRoute({ to: '/floors/$floorId/plans/$versionId/rooms' })
   const roomPage = matchRoute({ to: '/rooms/$roomId' })
   const roomEdit = matchRoute({ to: '/rooms/$roomId/edit' })
 
