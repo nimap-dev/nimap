@@ -30,6 +30,8 @@ export const ListBuildingsResponseItem = zod.object({
   "zip": zod.string().optional().describe('Postal code, in whatever shape the country writes it')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
+  "deviceCount": zod.int().describe('Planned and active devices currently placed on its floors.'),
+  "floorCount": zod.int().describe('Planned and active floors in the building.'),
   "footprint": zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
@@ -87,6 +89,8 @@ export const CreateBuildingResponse = zod.object({
   "zip": zod.string().optional().describe('Postal code, in whatever shape the country writes it')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
+  "deviceCount": zod.int().describe('Planned and active devices currently placed on its floors.'),
+  "floorCount": zod.int().describe('Planned and active floors in the building.'),
   "footprint": zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
@@ -134,6 +138,8 @@ export const GetBuildingResponse = zod.object({
   "zip": zod.string().optional().describe('Postal code, in whatever shape the country writes it')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
+  "deviceCount": zod.int().describe('Planned and active devices currently placed on its floors.'),
+  "floorCount": zod.int().describe('Planned and active floors in the building.'),
   "footprint": zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
@@ -193,6 +199,8 @@ export const UpdateBuildingResponse = zod.object({
   "zip": zod.string().optional().describe('Postal code, in whatever shape the country writes it')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
+  "deviceCount": zod.int().describe('Planned and active devices currently placed on its floors.'),
+  "floorCount": zod.int().describe('Planned and active floors in the building.'),
   "footprint": zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
@@ -235,6 +243,8 @@ export const UpdateBuildingStatusResponse = zod.object({
   "zip": zod.string().optional().describe('Postal code, in whatever shape the country writes it')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
+  "deviceCount": zod.int().describe('Planned and active devices currently placed on its floors.'),
+  "floorCount": zod.int().describe('Planned and active floors in the building.'),
   "footprint": zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')

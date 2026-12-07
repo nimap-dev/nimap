@@ -7,6 +7,7 @@ export default {
     position: 'Position',
     notes: 'Notes',
     floors: 'Floors',
+    devices: 'Devices',
   },
   tabs: {
     floors: 'Floors',

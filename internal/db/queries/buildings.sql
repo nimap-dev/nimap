@@ -12,9 +12,24 @@ SELECT
   notes,
   status,
   created_at,
-  updated_at
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count
 FROM buildings
-WHERE id = sqlc.arg(id);
+WHERE buildings.id = sqlc.arg(id);
 
 -- name: ListBuildings :many
 SELECT
@@ -30,7 +45,22 @@ SELECT
   notes,
   status,
   created_at,
-  updated_at
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count
 FROM buildings
 WHERE status::text = ANY(sqlc.arg(statuses)::text[])
   AND (
@@ -75,7 +105,22 @@ RETURNING
   notes,
   status,
   created_at,
-  updated_at;
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count;
 
 -- name: UpdateBuilding :one
 UPDATE buildings
@@ -89,7 +134,7 @@ SET
   footprint = ST_GeomFromGeoJSON(sqlc.arg(footprint)::text),
   notes = sqlc.narg(notes),
   updated_at = now()
-WHERE id = sqlc.arg(id)
+WHERE buildings.id = sqlc.arg(id)
 RETURNING
   id,
   name,
@@ -103,14 +148,29 @@ RETURNING
   notes,
   status,
   created_at,
-  updated_at;
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count;
 
 -- name: UpdateBuildingStatus :one
 UPDATE buildings
 SET
   status = sqlc.arg(status),
   updated_at = now()
-WHERE id = sqlc.arg(id)
+WHERE buildings.id = sqlc.arg(id)
 RETURNING
   id,
   name,
@@ -124,7 +184,22 @@ RETURNING
   notes,
   status,
   created_at,
-  updated_at;
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count;
 
 -- name: DeleteBuilding :execrows
 DELETE FROM buildings

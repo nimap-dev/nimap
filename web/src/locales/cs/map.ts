@@ -15,4 +15,23 @@ export default {
     nothingFound: 'Nic nenalezeno',
     keepTyping: 'Nic vašemu dotazu neodpovídá, pište dál',
   },
+  building: {
+    floors_one: '{{count}} podlaží',
+    floors_few: '{{count}} podlaží',
+    floors_many: '{{count}} podlaží',
+    floors_other: '{{count}} podlaží',
+    devices_one: '{{count}} zařízení',
+    devices_few: '{{count}} zařízení',
+    devices_many: '{{count}} zařízení',
+    devices_other: '{{count}} zařízení',
+  },
+  controls: {
+    zoomIn: 'Přiblížit',
+    zoomOut: 'Oddálit',
+    resetBearing: 'Natočit na sever',
+    findMyLocation: 'Najít moji polohu',
+    locationNotAvailable: 'Poloha není dostupná',
+    locationFailed: 'Polohu se nepodařilo zjistit',
+    locationDenied: 'Prohlížeč nepovolil přístup k poloze',
+  },
 }

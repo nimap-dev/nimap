@@ -7,6 +7,7 @@ export default {
     position: 'Poloha',
     notes: 'Poznámky',
     floors: 'Podlaží',
+    devices: 'Zařízení',
   },
   tabs: {
     floors: 'Podlaží',

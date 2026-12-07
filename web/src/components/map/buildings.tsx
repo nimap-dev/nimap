@@ -14,6 +14,8 @@ function toFeature(building: Building) {
       name: building.name,
       id: building.id,
       status: building.status,
+      floorCount: building.floorCount,
+      deviceCount: building.deviceCount,
     },
     geometry: building.footprint,
   }

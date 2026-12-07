@@ -14,6 +14,10 @@ export interface BuildingResponse {
   readonly $schema?: string;
   address?: Address;
   createdAt: string;
+  /** Planned and active devices currently placed on its floors. */
+  deviceCount: number;
+  /** Planned and active floors in the building. */
+  floorCount: number;
   footprint: MultiPolygon;
   id: string;
   locationId?: string;

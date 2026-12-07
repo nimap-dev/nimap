@@ -61,7 +61,22 @@ RETURNING
   notes,
   status,
   created_at,
-  updated_at
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count
 `
 
 type CreateBuildingParams struct {
@@ -90,6 +105,8 @@ type CreateBuildingRow struct {
 	Status              LifecycleStatus
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
+	FloorCount          int64
+	DeviceCount         int64
 }
 
 func (q *Queries) CreateBuilding(ctx context.Context, arg CreateBuildingParams) (CreateBuildingRow, error) {
@@ -119,6 +136,8 @@ func (q *Queries) CreateBuilding(ctx context.Context, arg CreateBuildingParams) 
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.FloorCount,
+		&i.DeviceCount,
 	)
 	return i, err
 }
@@ -150,9 +169,24 @@ SELECT
   notes,
   status,
   created_at,
-  updated_at
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count
 FROM buildings
-WHERE id = $1
+WHERE buildings.id = $1
 `
 
 type GetBuildingRow struct {
@@ -169,6 +203,8 @@ type GetBuildingRow struct {
 	Status              LifecycleStatus
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
+	FloorCount          int64
+	DeviceCount         int64
 }
 
 func (q *Queries) GetBuilding(ctx context.Context, id uuid.UUID) (GetBuildingRow, error) {
@@ -188,6 +224,8 @@ func (q *Queries) GetBuilding(ctx context.Context, id uuid.UUID) (GetBuildingRow
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.FloorCount,
+		&i.DeviceCount,
 	)
 	return i, err
 }
@@ -206,7 +244,22 @@ SELECT
   notes,
   status,
   created_at,
-  updated_at
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count
 FROM buildings
 WHERE status::text = ANY($1::text[])
   AND (
@@ -235,6 +288,8 @@ type ListBuildingsRow struct {
 	Status              LifecycleStatus
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
+	FloorCount          int64
+	DeviceCount         int64
 }
 
 func (q *Queries) ListBuildings(ctx context.Context, arg ListBuildingsParams) ([]ListBuildingsRow, error) {
@@ -260,6 +315,8 @@ func (q *Queries) ListBuildings(ctx context.Context, arg ListBuildingsParams) ([
 			&i.Status,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.FloorCount,
+			&i.DeviceCount,
 		); err != nil {
 			return nil, err
 		}
@@ -283,7 +340,7 @@ SET
   footprint = ST_GeomFromGeoJSON($7::text),
   notes = $8,
   updated_at = now()
-WHERE id = $9
+WHERE buildings.id = $9
 RETURNING
   id,
   name,
@@ -297,7 +354,22 @@ RETURNING
   notes,
   status,
   created_at,
-  updated_at
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count
 `
 
 type UpdateBuildingParams struct {
@@ -326,6 +398,8 @@ type UpdateBuildingRow struct {
 	Status              LifecycleStatus
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
+	FloorCount          int64
+	DeviceCount         int64
 }
 
 func (q *Queries) UpdateBuilding(ctx context.Context, arg UpdateBuildingParams) (UpdateBuildingRow, error) {
@@ -355,6 +429,8 @@ func (q *Queries) UpdateBuilding(ctx context.Context, arg UpdateBuildingParams) 
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.FloorCount,
+		&i.DeviceCount,
 	)
 	return i, err
 }
@@ -364,7 +440,7 @@ UPDATE buildings
 SET
   status = $1,
   updated_at = now()
-WHERE id = $2
+WHERE buildings.id = $2
 RETURNING
   id,
   name,
@@ -378,7 +454,22 @@ RETURNING
   notes,
   status,
   created_at,
-  updated_at
+  updated_at,
+  (
+    SELECT count(*)
+    FROM floors f
+    WHERE f.building_id = buildings.id
+      AND f.status IN ('planned', 'active')
+  ) AS floor_count,
+  (
+    SELECT count(*)
+    FROM device_placements p
+    JOIN floors f ON f.id = p.floor_id
+    JOIN devices d ON d.id = p.device_id
+    WHERE f.building_id = buildings.id
+      AND p.removed_at IS NULL
+      AND d.status IN ('planned', 'active')
+  ) AS device_count
 `
 
 type UpdateBuildingStatusParams struct {
@@ -400,6 +491,8 @@ type UpdateBuildingStatusRow struct {
 	Status              LifecycleStatus
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
+	FloorCount          int64
+	DeviceCount         int64
 }
 
 func (q *Queries) UpdateBuildingStatus(ctx context.Context, arg UpdateBuildingStatusParams) (UpdateBuildingStatusRow, error) {
@@ -419,6 +512,8 @@ func (q *Queries) UpdateBuildingStatus(ctx context.Context, arg UpdateBuildingSt
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.FloorCount,
+		&i.DeviceCount,
 	)
 	return i, err
 }

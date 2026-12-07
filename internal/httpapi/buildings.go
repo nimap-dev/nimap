@@ -87,6 +87,8 @@ type BuildingResponse struct {
 	Status              apitypes.LifecycleStatus `json:"status"`
 	CreatedAt           time.Time                `json:"createdAt"`
 	UpdatedAt           time.Time                `json:"updatedAt"`
+	FloorCount          int64                    `json:"floorCount" doc:"Planned and active floors in the building."`
+	DeviceCount         int64                    `json:"deviceCount" doc:"Planned and active devices currently placed on its floors."`
 }
 
 type GetBuildingOutput struct {
@@ -425,5 +427,7 @@ func buildingResponse(building gen.GetBuildingRow) (BuildingResponse, error) {
 		Status:              apitypes.LifecycleStatus(building.Status),
 		CreatedAt:           building.CreatedAt,
 		UpdatedAt:           building.UpdatedAt,
+		FloorCount:          building.FloorCount,
+		DeviceCount:         building.DeviceCount,
 	}, nil
 }

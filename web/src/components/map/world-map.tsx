@@ -3,6 +3,7 @@ import { useListLocations } from '#/api/locations/locations'
 import { multiPolygonBounds, useWorldMap } from '#/lib/map'
 import type { Bounds } from '#/lib/map'
 import Map, {
+  GeolocateControl,
   Marker,
   NavigationControl,
   ScaleControl,
@@ -20,6 +21,8 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '#/lib/maplibre-worker'
 import { useResolvedTheme } from '#/lib/theme'
+import { toast } from '#/components/ui/toast'
+import { useTranslation } from 'react-i18next'
 
 export const MAP_STYLES = {
   light: 'https://tiles.openfreemap.org/styles/liberty',
@@ -111,7 +114,17 @@ export function WorldMap() {
     }
   }, [registerDraw, setMapReady])
 
-  const [hoveringBuilding, setHoveringBuilding] = useState(false)
+  const { t } = useTranslation('map')
+  const [hovered, setHovered] = useState<
+    | {
+        name: string
+        floorCount: number
+        deviceCount: number
+        longitude: number
+        latitude: number
+      }
+    | undefined
+  >()
 
   function handleClick(event: MapLayerMouseEvent) {
     if (isPicking) {
@@ -139,7 +152,19 @@ export function WorldMap() {
   function handleMouseMove(event: MapLayerMouseEvent) {
     if (isDrawing || isPicking) return
 
-    setHoveringBuilding(!!event.features?.[0])
+    const feature = event.features?.[0]
+    if (!feature) {
+      setHovered(undefined)
+      return
+    }
+
+    setHovered({
+      name: feature.properties.name,
+      floorCount: feature.properties.floorCount,
+      deviceCount: feature.properties.deviceCount,
+      longitude: event.lngLat.lng,
+      latitude: event.lngLat.lat,
+    })
   }
 
   function onMapReady(event: { target: MapLibreMap }) {
@@ -173,13 +198,19 @@ export function WorldMap() {
       interactiveLayerIds={['buildings']}
       onClick={handleClick}
       onMouseMove={handleMouseMove}
+      onMouseOut={() => setHovered(undefined)}
       cursor={
-        isDrawing || isPicking
-          ? 'crosshair'
-          : hoveringBuilding
-            ? 'pointer'
-            : 'grab'
+        isDrawing || isPicking ? 'crosshair' : hovered ? 'pointer' : 'grab'
       }
+      locale={{
+        'NavigationControl.ZoomIn': t('controls.zoomIn'),
+        'NavigationControl.ZoomOut': t('controls.zoomOut'),
+        'NavigationControl.ResetBearing': t('controls.resetBearing'),
+        'GeolocateControl.FindMyLocation': t('controls.findMyLocation'),
+        'GeolocateControl.LocationNotAvailable': t(
+          'controls.locationNotAvailable',
+        ),
+      }}
       onLoad={onMapReady}
     >
       <LocationsSource />
@@ -196,7 +227,41 @@ export function WorldMap() {
         </Marker>
       )}
 
+      {hovered && !isDrawing && !isPicking && (
+        <Marker
+          longitude={hovered.longitude}
+          latitude={hovered.latitude}
+          anchor="bottom"
+          offset={[0, -12]}
+          className="pointer-events-none"
+        >
+          <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md">
+            <p className="font-medium">{hovered.name}</p>
+            <p className="text-muted-foreground tabular-nums">
+              {t('building.floors', { count: hovered.floorCount })}
+              {' · '}
+              {t('building.devices', { count: hovered.deviceCount })}
+            </p>
+          </div>
+        </Marker>
+      )}
+
       <NavigationControl position="top-right" />
+      <GeolocateControl
+        position="top-right"
+        trackUserLocation
+        positionOptions={{ enableHighAccuracy: true }}
+        onError={(error) =>
+          toast.add({
+            type: 'error',
+            title: t('controls.locationFailed'),
+            description:
+              error.code === error.PERMISSION_DENIED
+                ? t('controls.locationDenied')
+                : undefined,
+          })
+        }
+      />
       <ScaleControl position="bottom-left" />
     </Map>
   )

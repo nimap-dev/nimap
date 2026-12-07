@@ -235,7 +235,10 @@ function ViewBuilding() {
                   {latitude.toFixed(5)}, {longitude.toFixed(5)}
                 </Detail>
                 <Detail label={t('fields.floors')}>
-                  <span className="tabular-nums">{floors?.length ?? '–'}</span>
+                  <span className="tabular-nums">{building.floorCount}</span>
+                </Detail>
+                <Detail label={t('fields.devices')}>
+                  <span className="tabular-nums">{building.deviceCount}</span>
                 </Detail>
               </DetailList>
 
