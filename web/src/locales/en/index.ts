@@ -15,6 +15,8 @@ import floors from './floors'
 import floorPlans from './floorPlans'
 import rooms from './rooms'
 import tags from './tags'
+import vlans from './vlans'
+import subnets from './subnets'
 
 /** English, the source language: every other language mirrors its keys. */
 export default {
@@ -35,4 +37,6 @@ export default {
   floorPlans,
   rooms,
   tags,
+  vlans,
+  subnets,
 }

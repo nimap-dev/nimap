@@ -2,7 +2,7 @@
 title: API keys
 description: Let scripts and other tools call the nimap API as you.
 sidebar:
-  order: 5
+  order: 7
 ---
 
 An API key lets a script or another tool call the nimap API without logging in. A key belongs to one user and acts exactly as that user: it has the same role, so it can read and change what the user can read and change in the web interface.

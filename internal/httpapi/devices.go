@@ -51,6 +51,8 @@ type DeviceResponse struct {
 	Status          apitypes.LifecycleStatus `json:"status"`
 	Tags            []TagRef                 `json:"tags" doc:"The device's tags, by name"`
 	Placement       *DevicePlacementResponse `json:"placement,omitempty" doc:"Where the device is now; a device that is not placed anywhere has none"`
+	Subnet          *SubnetRef               `json:"subnet,omitempty" doc:"The smallest subnet its management IP falls in"`
+	VLAN            *VLANRef                 `json:"vlan,omitempty" doc:"The VLAN of that subnet"`
 	CreatedAt       time.Time                `json:"createdAt"`
 	UpdatedAt       time.Time                `json:"updatedAt"`
 }
@@ -701,6 +703,25 @@ func deviceResponse(row gen.GetDeviceRow) (DeviceResponse, error) {
 		}
 	}
 
+	var subnet *SubnetRef
+	if row.SubnetID != nil && row.SubnetPrefix != nil {
+		subnet = &SubnetRef{
+			ID:     *row.SubnetID,
+			Prefix: row.SubnetPrefix.String(),
+			Name:   row.SubnetName,
+		}
+	}
+
+	var vlan *VLANRef
+	if row.SubnetVlanID != nil && row.SubnetVlanNumber != nil {
+		vlan = &VLANRef{
+			ID:     *row.SubnetVlanID,
+			Number: *row.SubnetVlanNumber,
+			Name:   *row.SubnetVlanName,
+			Status: apitypes.LifecycleStatus(row.SubnetVlanStatus.LifecycleStatus),
+		}
+	}
+
 	return DeviceResponse{
 		ID:              d.ID,
 		Code:            d.Code,
@@ -716,6 +737,8 @@ func deviceResponse(row gen.GetDeviceRow) (DeviceResponse, error) {
 		Notes:           d.Notes,
 		Status:          apitypes.LifecycleStatus(d.Status),
 		Placement:       placement,
+		Subnet:          subnet,
+		VLAN:            vlan,
 		CreatedAt:       d.CreatedAt,
 		UpdatedAt:       d.UpdatedAt,
 	}, nil

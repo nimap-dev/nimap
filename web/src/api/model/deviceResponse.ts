@@ -9,7 +9,9 @@ import type { DevicePlacementResponse } from './devicePlacementResponse.ts';
 import type { DeviceResponseStatus } from './deviceResponseStatus.ts';
 import type { DeviceTypeResponse } from './deviceTypeResponse.ts';
 import type { ManufacturerRef } from './manufacturerRef.ts';
+import type { SubnetRef } from './subnetRef.ts';
 import type { TagRef } from './tagRef.ts';
+import type { VLANRef } from './vLANRef.ts';
 
 export interface DeviceResponse {
   /** A URL to the JSON Schema for this object. */
@@ -35,7 +37,11 @@ export interface DeviceResponse {
   placement?: DevicePlacementResponse;
   serialNumber?: string;
   status: DeviceResponseStatus;
+  /** The smallest subnet its management IP falls in */
+  subnet?: SubnetRef;
   /** The device's tags, by name */
   tags: TagRef[];
   updatedAt: string;
+  /** The VLAN of that subnet */
+  vlan?: VLANRef;
 }

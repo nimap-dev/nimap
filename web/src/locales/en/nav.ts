@@ -7,6 +7,9 @@ export default {
   manufacturers: 'Manufacturers',
   deviceModels: 'Device models',
   tags: 'Tags',
+  network: 'Network',
+  subnets: 'Subnets',
+  vlans: 'VLANs',
   commandPalette: 'Command palette',
   account: 'Account',
   manageUsers: 'Manage users',
@@ -21,6 +24,8 @@ export default {
     newManufacturer: 'New manufacturer',
     newDeviceModel: 'New device model',
     newDevice: 'New device',
+    newSubnet: 'New subnet',
+    newVlan: 'New VLAN',
     newUser: 'New user',
   },
 }

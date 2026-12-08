@@ -18,6 +18,10 @@ Evidence zařízení jde od obecného ke konkrétnímu:
 
 Začněte výrobcem, pak přidejte model a nakonec zařízení. Zařízení, které nemá smysl katalogizovat, může model vynechat a mít jen typ.
 
+## Síť
+
+[Podsítě](../subnets/) evidují vaše sítě IPv4 a IPv6, vnořené podle prefixů, s bránou, DHCP rozsahem, rezervovanými bloky a obsazeností. Každá může být na [VLAN](../vlans/). Management IP zařízení se ke své podsíti přiřadí sama.
+
 ## Mapa, lokality a budovy
 
 Mapa ukazuje vaše lokality a budovy. Můžete kreslit jejich obrysy, vyhledávat je a přikládat k nim soubory. Tato část příručky se ještě připravuje.

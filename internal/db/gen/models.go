@@ -1069,6 +1069,31 @@ type RoomType struct {
 	UpdatedAt time.Time
 }
 
+type Subnet struct {
+	ID          uuid.UUID
+	Prefix      netip.Prefix
+	Name        *string
+	Purpose     *string
+	Description *string
+	VlanID      *uuid.UUID
+	LocationID  *uuid.UUID
+	BuildingID  *uuid.UUID
+	Gateway     *netip.Addr
+	DhcpFirst   *netip.Addr
+	DhcpLast    *netip.Addr
+	Status      LifecycleStatus
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+}
+
+type SubnetReservedRange struct {
+	ID           uuid.UUID
+	SubnetID     uuid.UUID
+	FirstAddress netip.Prefix
+	LastAddress  netip.Prefix
+	Description  *string
+}
+
 type Tag struct {
 	ID        uuid.UUID
 	Kind      TagKind
@@ -1076,4 +1101,14 @@ type Tag struct {
 	Color     TagColor
 	CreatedAt time.Time
 	UpdatedAt time.Time
+}
+
+type Vlan struct {
+	ID          uuid.UUID
+	Number      int16
+	Name        string
+	Description *string
+	Status      LifecycleStatus
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }

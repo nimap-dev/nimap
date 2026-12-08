@@ -7,9 +7,11 @@ import {
   Factory,
   LandPlot,
   Map,
+  Network,
   Router,
   Server,
   Tag,
+  Waypoints,
 } from 'lucide-react'
 
 import { CommandPalette } from '@/components/command-palette'
@@ -79,6 +81,23 @@ const navMain = [
         title: 'tags',
         to: '/devices/tags',
         icon: Tag,
+      },
+    ],
+  },
+  {
+    title: 'network',
+    to: '/network',
+    icon: Network,
+    children: [
+      {
+        title: 'subnets',
+        to: '/network/subnets',
+        icon: Network,
+      },
+      {
+        title: 'vlans',
+        to: '/network/vlans',
+        icon: Waypoints,
       },
     ],
   },

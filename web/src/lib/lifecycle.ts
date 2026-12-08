@@ -86,7 +86,14 @@ export function useLifecycleStatusChange({
   queryKeys,
 }: {
   namespace:
-    'buildings' | 'locations' | 'floors' | 'rooms' | 'devices' | 'deviceModels'
+    | 'buildings'
+    | 'locations'
+    | 'floors'
+    | 'rooms'
+    | 'devices'
+    | 'deviceModels'
+    | 'vlans'
+    | 'subnets'
   mutation: {
     mutateAsync: (variables: {
       id: string

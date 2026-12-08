@@ -125,6 +125,24 @@ var wantPolicy = map[string]policy{
 	"update-manufacturer": {permission: auth.WriteRecords},
 	"delete-manufacturer": {permission: auth.WriteRecords},
 
+	// vlans
+	"get-vlan":           {permission: auth.ReadRecords},
+	"list-vlans":         {permission: auth.ReadRecords},
+	"create-vlan":        {permission: auth.WriteRecords},
+	"update-vlan":        {permission: auth.WriteRecords},
+	"update-vlan-status": {permission: auth.WriteRecords},
+	"delete-vlan":        {permission: auth.WriteRecords},
+
+	// subnets
+	"get-subnet":              {permission: auth.ReadRecords},
+	"list-subnets":            {permission: auth.ReadRecords},
+	"list-subnet-addresses":   {permission: auth.ReadRecords},
+	"list-unassigned-devices": {permission: auth.ReadRecords},
+	"create-subnet":           {permission: auth.WriteRecords},
+	"update-subnet":           {permission: auth.WriteRecords},
+	"update-subnet-status":    {permission: auth.WriteRecords},
+	"delete-subnet":           {permission: auth.WriteRecords},
+
 	// tags
 	"list-tags":  {permission: auth.ReadRecords},
 	"create-tag": {permission: auth.WriteRecords},

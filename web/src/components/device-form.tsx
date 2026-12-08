@@ -14,7 +14,8 @@ import { TagsField } from '#/components/form/tags-field'
 import { TextareaField } from '#/components/form/textarea-field'
 import { FormRow, FormSection } from '#/components/form-section'
 import { formatModelFullName } from '#/lib/device-models'
-import { isHostname, isIpAddress } from '#/lib/devices'
+import { isHostname } from '#/lib/devices'
+import { isIpAddress } from '#/lib/ip'
 import type { DeviceFormValues } from '#/lib/devices'
 import {
   ALL_LIFECYCLE_STATUSES,

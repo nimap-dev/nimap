@@ -7,10 +7,12 @@ import {
   Factory,
   LandPlot,
   Map,
+  Network,
   Plus,
   Server,
   User,
   Users,
+  Waypoints,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -51,6 +53,8 @@ function useGroups(): { heading: string; entries: PaletteEntry[] }[] {
         },
         { label: t('deviceModels'), to: '/devices/models', icon: Boxes },
         { label: t('devices'), to: '/devices', icon: Server },
+        { label: t('subnets'), to: '/network/subnets', icon: Network },
+        { label: t('vlans'), to: '/network/vlans', icon: Waypoints },
         { label: t('account'), to: '/auth/account', icon: User },
         {
           label: t('users'),
@@ -90,6 +94,18 @@ function useGroups(): { heading: string; entries: PaletteEntry[] }[] {
         {
           label: t('palette.newDevice'),
           to: '/devices/new',
+          icon: Plus,
+          permission: 'records:write',
+        },
+        {
+          label: t('palette.newSubnet'),
+          to: '/network/subnets/new',
+          icon: Plus,
+          permission: 'records:write',
+        },
+        {
+          label: t('palette.newVlan'),
+          to: '/network/vlans/new',
           icon: Plus,
           permission: 'records:write',
         },

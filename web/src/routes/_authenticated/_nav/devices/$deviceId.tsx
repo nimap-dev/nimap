@@ -27,6 +27,7 @@ import { Button } from '#/components/ui/button'
 import { toast } from '#/components/ui/toast'
 import { useCan } from '#/lib/auth'
 import { formatDeviceModel, formatDeviceName } from '#/lib/devices'
+import { formatSubnet } from '#/lib/subnets'
 import {
   useLifecycleStatusChange,
   useLifecycleStatusLabels,
@@ -258,6 +259,34 @@ function ViewDevice() {
                     notRecorded
                   )}
                 </Detail>
+                {device.managementIp && (
+                  <>
+                    <Detail label={t('fields.subnet')}>
+                      {device.subnet ? (
+                        <Link
+                          to="/network/subnets/$subnetId"
+                          params={{ subnetId: device.subnet.id }}
+                          className="font-mono hover:underline"
+                        >
+                          {formatSubnet(device.subnet)}
+                        </Link>
+                      ) : (
+                        <DetailEmpty>{t('detail.outsideSubnets')}</DetailEmpty>
+                      )}
+                    </Detail>
+                    {device.vlan && (
+                      <Detail label={t('fields.vlan')}>
+                        <Link
+                          to="/network/vlans/$vlanId"
+                          params={{ vlanId: device.vlan.id }}
+                          className="hover:underline"
+                        >
+                          {`${device.vlan.number} · ${device.vlan.name}`}
+                        </Link>
+                      </Detail>
+                    )}
+                  </>
+                )}
               </DetailList>
 
               {device.notes && (

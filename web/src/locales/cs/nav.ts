@@ -6,6 +6,9 @@ export default {
   manufacturers: 'Výrobci',
   deviceModels: 'Modely zařízení',
   tags: 'Štítky',
+  network: 'Síť',
+  subnets: 'Podsítě',
+  vlans: 'VLAN',
   commandPalette: 'Paleta příkazů',
   account: 'Účet',
   manageUsers: 'Správa uživatelů',
@@ -20,6 +23,8 @@ export default {
     newManufacturer: 'Nový výrobce',
     newDeviceModel: 'Nový model zařízení',
     newDevice: 'Nové zařízení',
+    newSubnet: 'Nová podsíť',
+    newVlan: 'Nová VLAN',
     newUser: 'Nový uživatel',
   },
 }

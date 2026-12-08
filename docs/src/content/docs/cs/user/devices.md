@@ -55,6 +55,8 @@ Prefixy jsou pevné:
 | Hostname | DNS jméno zařízení. Ukládá se malými písmeny. |
 | Poznámky | Cokoli dalšího. |
 
+Detail zařízení ukáže [podsíť](../subnets/), do které management IP spadá, a VLAN této podsítě.
+
 Dvě zařízení mohou mít stejnou management IP, třeba za různými NATy nebo při výměně kusu. Formulář upozorní, že adresu už má jiné zařízení, ale uložit je dovolí.
 
 ## Seznam

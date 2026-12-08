@@ -55,6 +55,8 @@ The prefixes are fixed:
 | Hostname | The device's DNS name. It is stored in lowercase. |
 | Notes | Anything else worth knowing. |
 
+The device detail shows the [subnet](../subnets/) the management IP falls in, and that subnet's VLAN.
+
 Two devices can have the same management IP, for example behind different NATs or while one replaces the other. The form warns you when another device already uses the address, but lets you save.
 
 ## The list

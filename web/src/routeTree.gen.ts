@@ -45,6 +45,12 @@ import { Route as AuthenticatedNavDevicesModelsIndexRouteImport } from './routes
 import { Route as AuthenticatedNavDevicesModelsModelIdRouteImport } from './routes/_authenticated/_nav/devices/models.$modelId'
 import { Route as AuthenticatedNavDevicesModelsNewRouteImport } from './routes/_authenticated/_nav/devices/models.new'
 import { Route as AuthenticatedNavDevicesTagsIndexRouteImport } from './routes/_authenticated/_nav/devices/tags.index'
+import { Route as AuthenticatedNavNetworkSubnetsIndexRouteImport } from './routes/_authenticated/_nav/network/subnets.index'
+import { Route as AuthenticatedNavNetworkSubnetsSubnetIdRouteImport } from './routes/_authenticated/_nav/network/subnets.$subnetId'
+import { Route as AuthenticatedNavNetworkSubnetsNewRouteImport } from './routes/_authenticated/_nav/network/subnets.new'
+import { Route as AuthenticatedNavNetworkVlansIndexRouteImport } from './routes/_authenticated/_nav/network/vlans.index'
+import { Route as AuthenticatedNavNetworkVlansVlanIdRouteImport } from './routes/_authenticated/_nav/network/vlans.$vlanId'
+import { Route as AuthenticatedNavNetworkVlansNewRouteImport } from './routes/_authenticated/_nav/network/vlans.new'
 import { Route as AuthenticatedFloorFloorsFloorIdDevicesNewRouteImport } from './routes/_authenticated/_floor/floors.$floorId_.devices.new'
 import { Route as AuthenticatedFloorFloorsFloorIdPlansVersionIdRouteImport } from './routes/_authenticated/_floor/floors.$floorId_.plans.$versionId'
 import { Route as AuthenticatedFloorFloorsFloorIdPlansNewRouteImport } from './routes/_authenticated/_floor/floors.$floorId_.plans.new'
@@ -52,6 +58,8 @@ import { Route as AuthenticatedFloorFloorsFloorIdRoomsNewRouteImport } from './r
 import { Route as AuthenticatedMapBuildingsBuildingIdFloorsNewRouteImport } from './routes/_authenticated/_map/buildings.$buildingId_.floors.new'
 import { Route as AuthenticatedNavDevicesManufacturersManufacturerIdEditRouteImport } from './routes/_authenticated/_nav/devices/manufacturers.$manufacturerId_.edit'
 import { Route as AuthenticatedNavDevicesModelsModelIdEditRouteImport } from './routes/_authenticated/_nav/devices/models.$modelId_.edit'
+import { Route as AuthenticatedNavNetworkSubnetsSubnetIdEditRouteImport } from './routes/_authenticated/_nav/network/subnets.$subnetId_.edit'
+import { Route as AuthenticatedNavNetworkVlansVlanIdEditRouteImport } from './routes/_authenticated/_nav/network/vlans.$vlanId_.edit'
 import { Route as AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRouteImport } from './routes/_authenticated/_floor/floors.$floorId_.plans.$versionId_.rooms'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -259,6 +267,42 @@ const AuthenticatedNavDevicesTagsIndexRoute =
     path: '/devices/tags/',
     getParentRoute: () => AuthenticatedNavRoute,
   } as any)
+const AuthenticatedNavNetworkSubnetsIndexRoute =
+  AuthenticatedNavNetworkSubnetsIndexRouteImport.update({
+    id: '/network/subnets/',
+    path: '/network/subnets/',
+    getParentRoute: () => AuthenticatedNavRoute,
+  } as any)
+const AuthenticatedNavNetworkSubnetsSubnetIdRoute =
+  AuthenticatedNavNetworkSubnetsSubnetIdRouteImport.update({
+    id: '/network/subnets/$subnetId',
+    path: '/network/subnets/$subnetId',
+    getParentRoute: () => AuthenticatedNavRoute,
+  } as any)
+const AuthenticatedNavNetworkSubnetsNewRoute =
+  AuthenticatedNavNetworkSubnetsNewRouteImport.update({
+    id: '/network/subnets/new',
+    path: '/network/subnets/new',
+    getParentRoute: () => AuthenticatedNavRoute,
+  } as any)
+const AuthenticatedNavNetworkVlansIndexRoute =
+  AuthenticatedNavNetworkVlansIndexRouteImport.update({
+    id: '/network/vlans/',
+    path: '/network/vlans/',
+    getParentRoute: () => AuthenticatedNavRoute,
+  } as any)
+const AuthenticatedNavNetworkVlansVlanIdRoute =
+  AuthenticatedNavNetworkVlansVlanIdRouteImport.update({
+    id: '/network/vlans/$vlanId',
+    path: '/network/vlans/$vlanId',
+    getParentRoute: () => AuthenticatedNavRoute,
+  } as any)
+const AuthenticatedNavNetworkVlansNewRoute =
+  AuthenticatedNavNetworkVlansNewRouteImport.update({
+    id: '/network/vlans/new',
+    path: '/network/vlans/new',
+    getParentRoute: () => AuthenticatedNavRoute,
+  } as any)
 const AuthenticatedFloorFloorsFloorIdDevicesNewRoute =
   AuthenticatedFloorFloorsFloorIdDevicesNewRouteImport.update({
     id: '/floors/$floorId_/devices/new',
@@ -301,6 +345,18 @@ const AuthenticatedNavDevicesModelsModelIdEditRoute =
     path: '/devices/models/$modelId/edit',
     getParentRoute: () => AuthenticatedNavRoute,
   } as any)
+const AuthenticatedNavNetworkSubnetsSubnetIdEditRoute =
+  AuthenticatedNavNetworkSubnetsSubnetIdEditRouteImport.update({
+    id: '/network/subnets/$subnetId_/edit',
+    path: '/network/subnets/$subnetId/edit',
+    getParentRoute: () => AuthenticatedNavRoute,
+  } as any)
+const AuthenticatedNavNetworkVlansVlanIdEditRoute =
+  AuthenticatedNavNetworkVlansVlanIdEditRouteImport.update({
+    id: '/network/vlans/$vlanId_/edit',
+    path: '/network/vlans/$vlanId/edit',
+    getParentRoute: () => AuthenticatedNavRoute,
+  } as any)
 const AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute =
   AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRouteImport.update({
     id: '/floors/$floorId_/plans/$versionId_/rooms',
@@ -337,10 +393,16 @@ export interface FileRoutesByFullPath {
   '/devices/manufacturers/new': typeof AuthenticatedNavDevicesManufacturersNewRoute
   '/devices/models/$modelId': typeof AuthenticatedNavDevicesModelsModelIdRoute
   '/devices/models/new': typeof AuthenticatedNavDevicesModelsNewRoute
+  '/network/subnets/$subnetId': typeof AuthenticatedNavNetworkSubnetsSubnetIdRoute
+  '/network/subnets/new': typeof AuthenticatedNavNetworkSubnetsNewRoute
+  '/network/vlans/$vlanId': typeof AuthenticatedNavNetworkVlansVlanIdRoute
+  '/network/vlans/new': typeof AuthenticatedNavNetworkVlansNewRoute
   '/admin/users/': typeof AuthenticatedNavAdminUsersIndexRoute
   '/devices/manufacturers/': typeof AuthenticatedNavDevicesManufacturersIndexRoute
   '/devices/models/': typeof AuthenticatedNavDevicesModelsIndexRoute
   '/devices/tags/': typeof AuthenticatedNavDevicesTagsIndexRoute
+  '/network/subnets/': typeof AuthenticatedNavNetworkSubnetsIndexRoute
+  '/network/vlans/': typeof AuthenticatedNavNetworkVlansIndexRoute
   '/floors/$floorId/devices/new': typeof AuthenticatedFloorFloorsFloorIdDevicesNewRoute
   '/floors/$floorId/plans/$versionId': typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoute
   '/floors/$floorId/plans/new': typeof AuthenticatedFloorFloorsFloorIdPlansNewRoute
@@ -348,6 +410,8 @@ export interface FileRoutesByFullPath {
   '/buildings/$buildingId/floors/new': typeof AuthenticatedMapBuildingsBuildingIdFloorsNewRoute
   '/devices/manufacturers/$manufacturerId/edit': typeof AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute
   '/devices/models/$modelId/edit': typeof AuthenticatedNavDevicesModelsModelIdEditRoute
+  '/network/subnets/$subnetId/edit': typeof AuthenticatedNavNetworkSubnetsSubnetIdEditRoute
+  '/network/vlans/$vlanId/edit': typeof AuthenticatedNavNetworkVlansVlanIdEditRoute
   '/floors/$floorId/plans/$versionId/rooms': typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute
 }
 export interface FileRoutesByTo {
@@ -377,10 +441,16 @@ export interface FileRoutesByTo {
   '/devices/manufacturers/new': typeof AuthenticatedNavDevicesManufacturersNewRoute
   '/devices/models/$modelId': typeof AuthenticatedNavDevicesModelsModelIdRoute
   '/devices/models/new': typeof AuthenticatedNavDevicesModelsNewRoute
+  '/network/subnets/$subnetId': typeof AuthenticatedNavNetworkSubnetsSubnetIdRoute
+  '/network/subnets/new': typeof AuthenticatedNavNetworkSubnetsNewRoute
+  '/network/vlans/$vlanId': typeof AuthenticatedNavNetworkVlansVlanIdRoute
+  '/network/vlans/new': typeof AuthenticatedNavNetworkVlansNewRoute
   '/admin/users': typeof AuthenticatedNavAdminUsersIndexRoute
   '/devices/manufacturers': typeof AuthenticatedNavDevicesManufacturersIndexRoute
   '/devices/models': typeof AuthenticatedNavDevicesModelsIndexRoute
   '/devices/tags': typeof AuthenticatedNavDevicesTagsIndexRoute
+  '/network/subnets': typeof AuthenticatedNavNetworkSubnetsIndexRoute
+  '/network/vlans': typeof AuthenticatedNavNetworkVlansIndexRoute
   '/floors/$floorId/devices/new': typeof AuthenticatedFloorFloorsFloorIdDevicesNewRoute
   '/floors/$floorId/plans/$versionId': typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoute
   '/floors/$floorId/plans/new': typeof AuthenticatedFloorFloorsFloorIdPlansNewRoute
@@ -388,6 +458,8 @@ export interface FileRoutesByTo {
   '/buildings/$buildingId/floors/new': typeof AuthenticatedMapBuildingsBuildingIdFloorsNewRoute
   '/devices/manufacturers/$manufacturerId/edit': typeof AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute
   '/devices/models/$modelId/edit': typeof AuthenticatedNavDevicesModelsModelIdEditRoute
+  '/network/subnets/$subnetId/edit': typeof AuthenticatedNavNetworkSubnetsSubnetIdEditRoute
+  '/network/vlans/$vlanId/edit': typeof AuthenticatedNavNetworkVlansVlanIdEditRoute
   '/floors/$floorId/plans/$versionId/rooms': typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute
 }
 export interface FileRoutesById {
@@ -424,10 +496,16 @@ export interface FileRoutesById {
   '/_authenticated/_nav/devices/manufacturers/new': typeof AuthenticatedNavDevicesManufacturersNewRoute
   '/_authenticated/_nav/devices/models/$modelId': typeof AuthenticatedNavDevicesModelsModelIdRoute
   '/_authenticated/_nav/devices/models/new': typeof AuthenticatedNavDevicesModelsNewRoute
+  '/_authenticated/_nav/network/subnets/$subnetId': typeof AuthenticatedNavNetworkSubnetsSubnetIdRoute
+  '/_authenticated/_nav/network/subnets/new': typeof AuthenticatedNavNetworkSubnetsNewRoute
+  '/_authenticated/_nav/network/vlans/$vlanId': typeof AuthenticatedNavNetworkVlansVlanIdRoute
+  '/_authenticated/_nav/network/vlans/new': typeof AuthenticatedNavNetworkVlansNewRoute
   '/_authenticated/_nav/admin/users/': typeof AuthenticatedNavAdminUsersIndexRoute
   '/_authenticated/_nav/devices/manufacturers/': typeof AuthenticatedNavDevicesManufacturersIndexRoute
   '/_authenticated/_nav/devices/models/': typeof AuthenticatedNavDevicesModelsIndexRoute
   '/_authenticated/_nav/devices/tags/': typeof AuthenticatedNavDevicesTagsIndexRoute
+  '/_authenticated/_nav/network/subnets/': typeof AuthenticatedNavNetworkSubnetsIndexRoute
+  '/_authenticated/_nav/network/vlans/': typeof AuthenticatedNavNetworkVlansIndexRoute
   '/_authenticated/_floor/floors/$floorId_/devices/new': typeof AuthenticatedFloorFloorsFloorIdDevicesNewRoute
   '/_authenticated/_floor/floors/$floorId_/plans/$versionId': typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoute
   '/_authenticated/_floor/floors/$floorId_/plans/new': typeof AuthenticatedFloorFloorsFloorIdPlansNewRoute
@@ -435,6 +513,8 @@ export interface FileRoutesById {
   '/_authenticated/_map/buildings/$buildingId_/floors/new': typeof AuthenticatedMapBuildingsBuildingIdFloorsNewRoute
   '/_authenticated/_nav/devices/manufacturers/$manufacturerId_/edit': typeof AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute
   '/_authenticated/_nav/devices/models/$modelId_/edit': typeof AuthenticatedNavDevicesModelsModelIdEditRoute
+  '/_authenticated/_nav/network/subnets/$subnetId_/edit': typeof AuthenticatedNavNetworkSubnetsSubnetIdEditRoute
+  '/_authenticated/_nav/network/vlans/$vlanId_/edit': typeof AuthenticatedNavNetworkVlansVlanIdEditRoute
   '/_authenticated/_floor/floors/$floorId_/plans/$versionId_/rooms': typeof AuthenticatedFloorFloorsFloorIdPlansVersionIdRoomsRoute
 }
 export interface FileRouteTypes {
@@ -468,10 +548,16 @@ export interface FileRouteTypes {
     | '/devices/manufacturers/new'
     | '/devices/models/$modelId'
     | '/devices/models/new'
+    | '/network/subnets/$subnetId'
+    | '/network/subnets/new'
+    | '/network/vlans/$vlanId'
+    | '/network/vlans/new'
     | '/admin/users/'
     | '/devices/manufacturers/'
     | '/devices/models/'
     | '/devices/tags/'
+    | '/network/subnets/'
+    | '/network/vlans/'
     | '/floors/$floorId/devices/new'
     | '/floors/$floorId/plans/$versionId'
     | '/floors/$floorId/plans/new'
@@ -479,6 +565,8 @@ export interface FileRouteTypes {
     | '/buildings/$buildingId/floors/new'
     | '/devices/manufacturers/$manufacturerId/edit'
     | '/devices/models/$modelId/edit'
+    | '/network/subnets/$subnetId/edit'
+    | '/network/vlans/$vlanId/edit'
     | '/floors/$floorId/plans/$versionId/rooms'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -508,10 +596,16 @@ export interface FileRouteTypes {
     | '/devices/manufacturers/new'
     | '/devices/models/$modelId'
     | '/devices/models/new'
+    | '/network/subnets/$subnetId'
+    | '/network/subnets/new'
+    | '/network/vlans/$vlanId'
+    | '/network/vlans/new'
     | '/admin/users'
     | '/devices/manufacturers'
     | '/devices/models'
     | '/devices/tags'
+    | '/network/subnets'
+    | '/network/vlans'
     | '/floors/$floorId/devices/new'
     | '/floors/$floorId/plans/$versionId'
     | '/floors/$floorId/plans/new'
@@ -519,6 +613,8 @@ export interface FileRouteTypes {
     | '/buildings/$buildingId/floors/new'
     | '/devices/manufacturers/$manufacturerId/edit'
     | '/devices/models/$modelId/edit'
+    | '/network/subnets/$subnetId/edit'
+    | '/network/vlans/$vlanId/edit'
     | '/floors/$floorId/plans/$versionId/rooms'
   id:
     | '__root__'
@@ -554,10 +650,16 @@ export interface FileRouteTypes {
     | '/_authenticated/_nav/devices/manufacturers/new'
     | '/_authenticated/_nav/devices/models/$modelId'
     | '/_authenticated/_nav/devices/models/new'
+    | '/_authenticated/_nav/network/subnets/$subnetId'
+    | '/_authenticated/_nav/network/subnets/new'
+    | '/_authenticated/_nav/network/vlans/$vlanId'
+    | '/_authenticated/_nav/network/vlans/new'
     | '/_authenticated/_nav/admin/users/'
     | '/_authenticated/_nav/devices/manufacturers/'
     | '/_authenticated/_nav/devices/models/'
     | '/_authenticated/_nav/devices/tags/'
+    | '/_authenticated/_nav/network/subnets/'
+    | '/_authenticated/_nav/network/vlans/'
     | '/_authenticated/_floor/floors/$floorId_/devices/new'
     | '/_authenticated/_floor/floors/$floorId_/plans/$versionId'
     | '/_authenticated/_floor/floors/$floorId_/plans/new'
@@ -565,6 +667,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_map/buildings/$buildingId_/floors/new'
     | '/_authenticated/_nav/devices/manufacturers/$manufacturerId_/edit'
     | '/_authenticated/_nav/devices/models/$modelId_/edit'
+    | '/_authenticated/_nav/network/subnets/$subnetId_/edit'
+    | '/_authenticated/_nav/network/vlans/$vlanId_/edit'
     | '/_authenticated/_floor/floors/$floorId_/plans/$versionId_/rooms'
   fileRoutesById: FileRoutesById
 }
@@ -827,6 +931,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNavDevicesTagsIndexRouteImport
       parentRoute: typeof AuthenticatedNavRoute
     }
+    '/_authenticated/_nav/network/subnets/': {
+      id: '/_authenticated/_nav/network/subnets/'
+      path: '/network/subnets'
+      fullPath: '/network/subnets/'
+      preLoaderRoute: typeof AuthenticatedNavNetworkSubnetsIndexRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
+    '/_authenticated/_nav/network/subnets/$subnetId': {
+      id: '/_authenticated/_nav/network/subnets/$subnetId'
+      path: '/network/subnets/$subnetId'
+      fullPath: '/network/subnets/$subnetId'
+      preLoaderRoute: typeof AuthenticatedNavNetworkSubnetsSubnetIdRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
+    '/_authenticated/_nav/network/subnets/new': {
+      id: '/_authenticated/_nav/network/subnets/new'
+      path: '/network/subnets/new'
+      fullPath: '/network/subnets/new'
+      preLoaderRoute: typeof AuthenticatedNavNetworkSubnetsNewRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
+    '/_authenticated/_nav/network/vlans/': {
+      id: '/_authenticated/_nav/network/vlans/'
+      path: '/network/vlans'
+      fullPath: '/network/vlans/'
+      preLoaderRoute: typeof AuthenticatedNavNetworkVlansIndexRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
+    '/_authenticated/_nav/network/vlans/$vlanId': {
+      id: '/_authenticated/_nav/network/vlans/$vlanId'
+      path: '/network/vlans/$vlanId'
+      fullPath: '/network/vlans/$vlanId'
+      preLoaderRoute: typeof AuthenticatedNavNetworkVlansVlanIdRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
+    '/_authenticated/_nav/network/vlans/new': {
+      id: '/_authenticated/_nav/network/vlans/new'
+      path: '/network/vlans/new'
+      fullPath: '/network/vlans/new'
+      preLoaderRoute: typeof AuthenticatedNavNetworkVlansNewRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
     '/_authenticated/_floor/floors/$floorId_/devices/new': {
       id: '/_authenticated/_floor/floors/$floorId_/devices/new'
       path: '/floors/$floorId/devices/new'
@@ -874,6 +1020,20 @@ declare module '@tanstack/react-router' {
       path: '/devices/models/$modelId/edit'
       fullPath: '/devices/models/$modelId/edit'
       preLoaderRoute: typeof AuthenticatedNavDevicesModelsModelIdEditRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
+    '/_authenticated/_nav/network/subnets/$subnetId_/edit': {
+      id: '/_authenticated/_nav/network/subnets/$subnetId_/edit'
+      path: '/network/subnets/$subnetId/edit'
+      fullPath: '/network/subnets/$subnetId/edit'
+      preLoaderRoute: typeof AuthenticatedNavNetworkSubnetsSubnetIdEditRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
+    '/_authenticated/_nav/network/vlans/$vlanId_/edit': {
+      id: '/_authenticated/_nav/network/vlans/$vlanId_/edit'
+      path: '/network/vlans/$vlanId/edit'
+      fullPath: '/network/vlans/$vlanId/edit'
+      preLoaderRoute: typeof AuthenticatedNavNetworkVlansVlanIdEditRouteImport
       parentRoute: typeof AuthenticatedNavRoute
     }
     '/_authenticated/_floor/floors/$floorId_/plans/$versionId_/rooms': {
@@ -1010,11 +1170,19 @@ interface AuthenticatedNavRouteChildren {
   AuthenticatedNavDevicesManufacturersNewRoute: typeof AuthenticatedNavDevicesManufacturersNewRoute
   AuthenticatedNavDevicesModelsModelIdRoute: typeof AuthenticatedNavDevicesModelsModelIdRoute
   AuthenticatedNavDevicesModelsNewRoute: typeof AuthenticatedNavDevicesModelsNewRoute
+  AuthenticatedNavNetworkSubnetsSubnetIdRoute: typeof AuthenticatedNavNetworkSubnetsSubnetIdRoute
+  AuthenticatedNavNetworkSubnetsNewRoute: typeof AuthenticatedNavNetworkSubnetsNewRoute
+  AuthenticatedNavNetworkVlansVlanIdRoute: typeof AuthenticatedNavNetworkVlansVlanIdRoute
+  AuthenticatedNavNetworkVlansNewRoute: typeof AuthenticatedNavNetworkVlansNewRoute
   AuthenticatedNavDevicesManufacturersIndexRoute: typeof AuthenticatedNavDevicesManufacturersIndexRoute
   AuthenticatedNavDevicesModelsIndexRoute: typeof AuthenticatedNavDevicesModelsIndexRoute
   AuthenticatedNavDevicesTagsIndexRoute: typeof AuthenticatedNavDevicesTagsIndexRoute
+  AuthenticatedNavNetworkSubnetsIndexRoute: typeof AuthenticatedNavNetworkSubnetsIndexRoute
+  AuthenticatedNavNetworkVlansIndexRoute: typeof AuthenticatedNavNetworkVlansIndexRoute
   AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute: typeof AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute
   AuthenticatedNavDevicesModelsModelIdEditRoute: typeof AuthenticatedNavDevicesModelsModelIdEditRoute
+  AuthenticatedNavNetworkSubnetsSubnetIdEditRoute: typeof AuthenticatedNavNetworkSubnetsSubnetIdEditRoute
+  AuthenticatedNavNetworkVlansVlanIdEditRoute: typeof AuthenticatedNavNetworkVlansVlanIdEditRoute
 }
 
 const AuthenticatedNavRouteChildren: AuthenticatedNavRouteChildren = {
@@ -1032,15 +1200,30 @@ const AuthenticatedNavRouteChildren: AuthenticatedNavRouteChildren = {
   AuthenticatedNavDevicesModelsModelIdRoute:
     AuthenticatedNavDevicesModelsModelIdRoute,
   AuthenticatedNavDevicesModelsNewRoute: AuthenticatedNavDevicesModelsNewRoute,
+  AuthenticatedNavNetworkSubnetsSubnetIdRoute:
+    AuthenticatedNavNetworkSubnetsSubnetIdRoute,
+  AuthenticatedNavNetworkSubnetsNewRoute:
+    AuthenticatedNavNetworkSubnetsNewRoute,
+  AuthenticatedNavNetworkVlansVlanIdRoute:
+    AuthenticatedNavNetworkVlansVlanIdRoute,
+  AuthenticatedNavNetworkVlansNewRoute: AuthenticatedNavNetworkVlansNewRoute,
   AuthenticatedNavDevicesManufacturersIndexRoute:
     AuthenticatedNavDevicesManufacturersIndexRoute,
   AuthenticatedNavDevicesModelsIndexRoute:
     AuthenticatedNavDevicesModelsIndexRoute,
   AuthenticatedNavDevicesTagsIndexRoute: AuthenticatedNavDevicesTagsIndexRoute,
+  AuthenticatedNavNetworkSubnetsIndexRoute:
+    AuthenticatedNavNetworkSubnetsIndexRoute,
+  AuthenticatedNavNetworkVlansIndexRoute:
+    AuthenticatedNavNetworkVlansIndexRoute,
   AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute:
     AuthenticatedNavDevicesManufacturersManufacturerIdEditRoute,
   AuthenticatedNavDevicesModelsModelIdEditRoute:
     AuthenticatedNavDevicesModelsModelIdEditRoute,
+  AuthenticatedNavNetworkSubnetsSubnetIdEditRoute:
+    AuthenticatedNavNetworkSubnetsSubnetIdEditRoute,
+  AuthenticatedNavNetworkVlansVlanIdEditRoute:
+    AuthenticatedNavNetworkVlansVlanIdEditRoute,
 }
 
 const AuthenticatedNavRouteWithChildren =

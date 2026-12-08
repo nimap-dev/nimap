@@ -93,23 +93,6 @@ export function formatDeviceModel(
     .join(' ')
 }
 
-const IPV4_OCTET = '(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)'
-const IPV4 = new RegExp(`^(${IPV4_OCTET}\\.){3}${IPV4_OCTET}$`)
-
-/** One IPv4 or IPv6 address, as the server accepts it. */
-export function isIpAddress(value: string): boolean {
-  if (IPV4.test(value)) return true
-  if (!value.includes(':') || value.includes('%')) return false
-
-  try {
-    // Only a valid IPv6 address parses as a bracketed URL host.
-    new URL(`http://[${value}]/`)
-    return true
-  } catch {
-    return false
-  }
-}
-
 const HOSTNAME_LABEL = '[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?'
 const HOSTNAME = new RegExp(
   `^${HOSTNAME_LABEL}(\\.${HOSTNAME_LABEL})*\\.?$`,

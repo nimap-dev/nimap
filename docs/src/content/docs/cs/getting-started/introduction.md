@@ -12,9 +12,8 @@ nimap dnes umí:
 - mapu lokalit a budov s jejich obrysy,
 - katalog výrobců a modelů zařízení,
 - evidenci zařízení s krátkými kódy, třeba `SW-001`,
+- VLAN a podsítě IPv4/IPv6 s obsazeností,
 - přílohy, stavy životního cyklu a uživatelské role,
 - přihlášení heslem nebo přes vašeho poskytovatele OpenID Connect.
-
-Na řadě jsou půdorysy, porty, VLAN a podsítě a kabelové trasy.
 
 Vlastní instanci zprovozníte podle [Instalace](../../admin/installation/). Jak s nimapem pracovat, popisuje [Uživatelská příručka](../../user/overview/).

@@ -6,6 +6,7 @@ package gen
 
 import (
 	"context"
+	"net/netip"
 
 	"github.com/google/uuid"
 )
@@ -23,6 +24,7 @@ type Querier interface {
 	CountFloorsInBuilding(ctx context.Context, buildingID uuid.UUID) (int64, error)
 	CountLocationChildren(ctx context.Context, id uuid.UUID) (int64, error)
 	CountRoomsOnFloor(ctx context.Context, floorID uuid.UUID) (int64, error)
+	CountSubnetsWithVLAN(ctx context.Context, vlanID *uuid.UUID) (int64, error)
 	CountUsersWithRole(ctx context.Context, roleID int16) (int64, error)
 	CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) (CreateAPIKeyRow, error)
 	CreateAsset(ctx context.Context, arg CreateAssetParams) (Asset, error)
@@ -40,9 +42,11 @@ type Querier interface {
 	CreateManufacturer(ctx context.Context, arg CreateManufacturerParams) (Manufacturer, error)
 	CreateRoom(ctx context.Context, arg CreateRoomParams) (uuid.UUID, error)
 	CreateRoomAssetAttachment(ctx context.Context, arg CreateRoomAssetAttachmentParams) error
+	CreateSubnet(ctx context.Context, arg CreateSubnetParams) (uuid.UUID, error)
 	CreateTag(ctx context.Context, arg CreateTagParams) (Tag, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	CreateUserIdentity(ctx context.Context, arg CreateUserIdentityParams) error
+	CreateVLAN(ctx context.Context, arg CreateVLANParams) (uuid.UUID, error)
 	DeleteAPIKey(ctx context.Context, arg DeleteAPIKeyParams) (int64, error)
 	DeleteAsset(ctx context.Context, id uuid.UUID) (string, error)
 	DeleteAssetAttachment(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
@@ -57,9 +61,12 @@ type Querier interface {
 	DeleteManufacturer(ctx context.Context, id uuid.UUID) (int64, error)
 	DeleteManufacturerTags(ctx context.Context, ownerID uuid.UUID) error
 	DeleteRoom(ctx context.Context, id uuid.UUID) (int64, error)
+	DeleteSubnet(ctx context.Context, id uuid.UUID) (int64, error)
+	DeleteSubnetReservedRanges(ctx context.Context, subnetID uuid.UUID) error
 	DeleteTag(ctx context.Context, id uuid.UUID) (int64, error)
 	DeleteUser(ctx context.Context, id uuid.UUID) (int64, error)
 	DeleteUserIdentity(ctx context.Context, arg DeleteUserIdentityParams) (int64, error)
+	DeleteVLAN(ctx context.Context, id uuid.UUID) (int64, error)
 	EndDevicePlacement(ctx context.Context, deviceID uuid.UUID) (int64, error)
 	FindRoomAtPoint(ctx context.Context, arg FindRoomAtPointParams) (uuid.UUID, error)
 	FindTagByName(ctx context.Context, arg FindTagByNameParams) (uuid.UUID, error)
@@ -74,6 +81,8 @@ type Querier interface {
 	GetLocation(ctx context.Context, id uuid.UUID) (GetLocationRow, error)
 	GetManufacturer(ctx context.Context, id uuid.UUID) (Manufacturer, error)
 	GetRoom(ctx context.Context, id uuid.UUID) (GetRoomRow, error)
+	GetSubnet(ctx context.Context, id uuid.UUID) (GetSubnetRow, error)
+	GetSubnetByPrefix(ctx context.Context, prefix netip.Prefix) (uuid.UUID, error)
 	GetUserByAPIKey(ctx context.Context, tokenHash []byte) (GetUserByAPIKeyRow, error)
 	GetUserByEmail(ctx context.Context, lower string) (GetUserByEmailRow, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (GetUserByIDRow, error)
@@ -82,9 +91,12 @@ type Querier interface {
 	GetUserPasswordHashByID(ctx context.Context, id uuid.UUID) (*string, error)
 	GetUserPreferences(ctx context.Context, id uuid.UUID) (GetUserPreferencesRow, error)
 	GetUserRoleID(ctx context.Context, id uuid.UUID) (int16, error)
+	GetVLAN(ctx context.Context, id uuid.UUID) (GetVLANRow, error)
 	InsertDeviceModelTags(ctx context.Context, arg InsertDeviceModelTagsParams) error
 	InsertDeviceTags(ctx context.Context, arg InsertDeviceTagsParams) error
 	InsertManufacturerTags(ctx context.Context, arg InsertManufacturerTagsParams) error
+	InsertSubnetReservedRange(ctx context.Context, arg InsertSubnetReservedRangeParams) error
+	ListAddressedDevices(ctx context.Context) ([]ListAddressedDevicesRow, error)
 	ListAllUserIdentities(ctx context.Context) ([]ListAllUserIdentitiesRow, error)
 	ListAssetStoragePaths(ctx context.Context) ([]string, error)
 	ListBuildingAssets(ctx context.Context, buildingID *uuid.UUID) ([]ListBuildingAssetsRow, error)
@@ -107,11 +119,14 @@ type Querier interface {
 	ListRoomAssets(ctx context.Context, roomID *uuid.UUID) ([]ListRoomAssetsRow, error)
 	ListRoomTypes(ctx context.Context) ([]RoomType, error)
 	ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoomsRow, error)
+	ListSubnetReservedRanges(ctx context.Context, subnetID *uuid.UUID) ([]SubnetReservedRange, error)
+	ListSubnets(ctx context.Context) ([]ListSubnetsRow, error)
 	ListTags(ctx context.Context, kind TagKind) ([]ListTagsRow, error)
 	ListUnreferencedAssets(ctx context.Context) ([]ListUnreferencedAssetsRow, error)
 	ListUserAPIKeys(ctx context.Context, userID uuid.UUID) ([]ListUserAPIKeysRow, error)
 	ListUserIdentities(ctx context.Context, userID uuid.UUID) ([]ListUserIdentitiesRow, error)
 	ListUsers(ctx context.Context) ([]ListUsersRow, error)
+	ListVLANs(ctx context.Context, statuses []string) ([]ListVLANsRow, error)
 	LockCurrentDevicePlacement(ctx context.Context, deviceID uuid.UUID) (LockCurrentDevicePlacementRow, error)
 	MoveDevicesOnFloor(ctx context.Context, arg MoveDevicesOnFloorParams) (int64, error)
 	MoveRoomsOnFloor(ctx context.Context, arg MoveRoomsOnFloorParams) (int64, error)
@@ -136,11 +151,15 @@ type Querier interface {
 	UpdateManufacturer(ctx context.Context, arg UpdateManufacturerParams) (Manufacturer, error)
 	UpdateRoom(ctx context.Context, arg UpdateRoomParams) (uuid.UUID, error)
 	UpdateRoomStatus(ctx context.Context, arg UpdateRoomStatusParams) (uuid.UUID, error)
+	UpdateSubnet(ctx context.Context, arg UpdateSubnetParams) (uuid.UUID, error)
+	UpdateSubnetStatus(ctx context.Context, arg UpdateSubnetStatusParams) (uuid.UUID, error)
 	UpdateTag(ctx context.Context, arg UpdateTagParams) (UpdateTagRow, error)
 	UpdateUserAccount(ctx context.Context, arg UpdateUserAccountParams) (UpdateUserAccountRow, error)
 	UpdateUserPasswordHash(ctx context.Context, arg UpdateUserPasswordHashParams) error
 	UpdateUserPreferences(ctx context.Context, arg UpdateUserPreferencesParams) (UpdateUserPreferencesRow, error)
 	UpdateUserRole(ctx context.Context, arg UpdateUserRoleParams) (UpdateUserRoleRow, error)
+	UpdateVLAN(ctx context.Context, arg UpdateVLANParams) (uuid.UUID, error)
+	UpdateVLANStatus(ctx context.Context, arg UpdateVLANStatusParams) (uuid.UUID, error)
 	UsernameExists(ctx context.Context, lower string) (bool, error)
 }
 

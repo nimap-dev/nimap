@@ -58,6 +58,8 @@ func NewAPI(router chi.Router, version string, pool *pgxpool.Pool, sessions *scs
 	RegisterDevices(api, q, pool)
 	RegisterDevicePlacements(api, q, pool)
 	RegisterManufacturers(api, q, pool)
+	RegisterVLANs(api, q)
+	RegisterSubnets(api, q, pool)
 	RegisterTags(api, q)
 	RegisterFloors(api, q)
 	RegisterRooms(api, q, pool)

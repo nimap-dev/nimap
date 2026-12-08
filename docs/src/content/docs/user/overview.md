@@ -18,6 +18,10 @@ The device inventory builds up from general to specific:
 
 Start with the manufacturer, then add the model, then the devices. A device that is not worth cataloguing can skip the model and name only its type.
 
+## Network
+
+[Subnets](../subnets/) record your IPv4 and IPv6 networks, nested by their prefixes, with their gateway, DHCP range, reserved ranges and how full they are. Each can sit on a [VLAN](../vlans/). A device's management IP is matched to its subnet on its own.
+
 ## Map, locations and buildings
 
 The map shows your locations and buildings. You can draw their outlines, search them, and attach files to them. This part of the guide is still being written.

@@ -17,7 +17,14 @@ SELECT
   r.name AS placement_room_name,
   r.number AS placement_room_number,
   COALESCE(ST_AsGeoJSON(p.position)::text, '')::text AS placement_position,
-  p.placed_at AS placement_placed_at
+  p.placed_at AS placement_placed_at,
+  sn.id AS subnet_id,
+  sn.prefix AS subnet_prefix,
+  sn.name AS subnet_name,
+  sv.id AS subnet_vlan_id,
+  sv.number AS subnet_vlan_number,
+  sv.name AS subnet_vlan_name,
+  sv.status AS subnet_vlan_status
 FROM devices d
 LEFT JOIN device_models dm ON dm.id = d.device_model_id
 LEFT JOIN manufacturers m ON m.id = dm.manufacturer_id
@@ -26,6 +33,14 @@ LEFT JOIN device_placements p ON p.device_id = d.id AND p.removed_at IS NULL
 LEFT JOIN floors f ON f.id = p.floor_id
 LEFT JOIN buildings b ON b.id = f.building_id
 LEFT JOIN rooms r ON r.id = p.room_id
+LEFT JOIN subnets sn ON sn.id = (
+  SELECT s.id
+  FROM subnets s
+  WHERE s.prefix >>= d.management_ip
+  ORDER BY masklen(s.prefix) DESC
+  LIMIT 1
+)
+LEFT JOIN vlans sv ON sv.id = sn.vlan_id
 WHERE d.id = sqlc.arg(id);
 
 -- name: ListDevices :many
@@ -47,7 +62,14 @@ SELECT
   r.name AS placement_room_name,
   r.number AS placement_room_number,
   COALESCE(ST_AsGeoJSON(p.position)::text, '')::text AS placement_position,
-  p.placed_at AS placement_placed_at
+  p.placed_at AS placement_placed_at,
+  sn.id AS subnet_id,
+  sn.prefix AS subnet_prefix,
+  sn.name AS subnet_name,
+  sv.id AS subnet_vlan_id,
+  sv.number AS subnet_vlan_number,
+  sv.name AS subnet_vlan_name,
+  sv.status AS subnet_vlan_status
 FROM devices d
 LEFT JOIN device_models dm ON dm.id = d.device_model_id
 LEFT JOIN manufacturers m ON m.id = dm.manufacturer_id
@@ -56,6 +78,14 @@ LEFT JOIN device_placements p ON p.device_id = d.id AND p.removed_at IS NULL
 LEFT JOIN floors f ON f.id = p.floor_id
 LEFT JOIN buildings b ON b.id = f.building_id
 LEFT JOIN rooms r ON r.id = p.room_id
+LEFT JOIN subnets sn ON sn.id = (
+  SELECT s.id
+  FROM subnets s
+  WHERE s.prefix >>= d.management_ip
+  ORDER BY masklen(s.prefix) DESC
+  LIMIT 1
+)
+LEFT JOIN vlans sv ON sv.id = sn.vlan_id
 WHERE d.status::text = ANY(sqlc.arg(statuses)::text[])
   AND (
     sqlc.narg(device_type_id)::uuid IS NULL

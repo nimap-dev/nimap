@@ -2,7 +2,7 @@
 title: API klíče
 description: Umožněte skriptům a dalším nástrojům volat API nimapu za vás.
 sidebar:
-  order: 5
+  order: 7
 ---
 
 API klíč umožní skriptu nebo jinému nástroji volat API nimapu bez přihlášení. Klíč patří jednomu uživateli a chová se přesně jako on: má stejnou roli, takže může číst a měnit to, co uživatel může číst a měnit ve webovém rozhraní.

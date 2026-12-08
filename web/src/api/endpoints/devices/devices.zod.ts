@@ -82,12 +82,23 @@ export const ListDevicesResponseItem = zod.object({
 }).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
+  "subnet": zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "prefix": zod.string()
+}).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
   "id": zod.string(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vlan": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "number": zod.int(),
+  "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
+}).optional().describe('The VLAN of that subnet')
 })
 export const ListDevicesResponse = zod.array(ListDevicesResponseItem)
 
@@ -176,12 +187,23 @@ export const CreateDeviceResponse = zod.object({
 }).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
+  "subnet": zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "prefix": zod.string()
+}).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
   "id": zod.string(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vlan": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "number": zod.int(),
+  "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
+}).optional().describe('The VLAN of that subnet')
 })
 
 /**
@@ -261,12 +283,23 @@ export const GetDeviceResponse = zod.object({
 }).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
+  "subnet": zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "prefix": zod.string()
+}).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
   "id": zod.string(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vlan": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "number": zod.int(),
+  "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
+}).optional().describe('The VLAN of that subnet')
 })
 
 /**
@@ -356,12 +389,23 @@ export const UpdateDeviceResponse = zod.object({
 }).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
+  "subnet": zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "prefix": zod.string()
+}).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
   "id": zod.string(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vlan": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "number": zod.int(),
+  "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
+}).optional().describe('The VLAN of that subnet')
 })
 
 /**
@@ -457,12 +501,23 @@ export const SetDevicePlacementResponse = zod.object({
 }).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
+  "subnet": zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "prefix": zod.string()
+}).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
   "id": zod.string(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vlan": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "number": zod.int(),
+  "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
+}).optional().describe('The VLAN of that subnet')
 })
 
 /**
@@ -574,11 +629,22 @@ export const UpdateDeviceStatusResponse = zod.object({
 }).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
+  "subnet": zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "prefix": zod.string()
+}).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
   "id": zod.string(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vlan": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "number": zod.int(),
+  "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
+}).optional().describe('The VLAN of that subnet')
 })
 
