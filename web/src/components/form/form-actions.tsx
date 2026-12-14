@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useBlocker } from '@tanstack/react-router'
 import {
   AlertDialog,
@@ -13,6 +13,7 @@ import {
 } from '#/components/ui/alert-dialog'
 import { Button } from '#/components/ui/button'
 import { useTranslation } from 'react-i18next'
+import { holdUpdate } from '#/lib/pwa'
 
 /**
  * The submit-and-cancel pair every write form ends with. It takes the flags
@@ -47,6 +48,8 @@ export function FormActions({
   // set isSubmitting, so a successful save is never held up.
   const guardRef = useRef(false)
   guardRef.current = dirty && !isSubmitting
+
+  useEffect(() => (dirty ? holdUpdate() : undefined), [dirty])
 
   const blocker = useBlocker({
     shouldBlockFn: () => guardRef.current,

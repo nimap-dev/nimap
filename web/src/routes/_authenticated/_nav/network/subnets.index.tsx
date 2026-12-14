@@ -254,7 +254,7 @@ function AllSubnets() {
 
   return (
     <Panel title={t('list.title')} action={newSubnet}>
-      <div className="grid gap-6">
+      <div className="flex flex-col gap-6">
         <DataTable
           columns={columns}
           data={rows}
@@ -275,7 +275,7 @@ function AllSubnets() {
         />
 
         {unassigned && unassigned.length > 0 && (
-          <div className="grid gap-1.5">
+          <div className="flex flex-col gap-1.5">
             <RelatedList
               title={t('unassigned.title')}
               count={unassigned.length}
