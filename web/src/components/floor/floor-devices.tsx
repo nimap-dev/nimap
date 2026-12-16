@@ -372,6 +372,11 @@ function DeviceCard({ device }: { device: DeviceResponse }) {
               t('placement.noRoom')
             )}
           </p>
+          {device.notes && (
+            <p className="mt-1 line-clamp-2 text-xs wrap-anywhere">
+              {device.notes}
+            </p>
+          )}
         </div>
         <Button
           variant="ghost"
