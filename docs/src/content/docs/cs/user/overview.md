@@ -18,6 +18,8 @@ Evidence zařízení jde od obecného ke konkrétnímu:
 
 Začněte výrobcem, pak přidejte model a nakonec zařízení. Zařízení, které nemá smysl katalogizovat, může model vynechat a mít jen typ.
 
+S vytištěnými [QR štítky](../qr-labels/) se od zařízení, před kterým stojíte, dostanete telefonem k jeho záznamu.
+
 ## Síť
 
 [Podsítě](../subnets/) evidují vaše sítě IPv4 a IPv6, vnořené podle prefixů, s bránou, DHCP rozsahem, rezervovanými bloky a obsazeností. Každá může být na [VLAN](../vlans/). Management IP zařízení se ke své podsíti přiřadí sama.

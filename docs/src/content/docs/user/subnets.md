@@ -2,7 +2,7 @@
 title: Subnets
 description: Keep track of your subnets, what they are for, what is on them and what is free.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 A subnet records an IPv4 or IPv6 network: what it is for, which VLAN it is on, its gateway and DHCP range, and which addresses are taken. nimap does not hand out addresses or manage DHCP or DNS. It only keeps the record.

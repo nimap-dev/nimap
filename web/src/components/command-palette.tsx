@@ -9,6 +9,7 @@ import {
   Map,
   Network,
   Plus,
+  ScanQrCode,
   Server,
   User,
   Users,
@@ -55,6 +56,7 @@ function useGroups(): { heading: string; entries: PaletteEntry[] }[] {
         { label: t('devices'), to: '/devices', icon: Server },
         { label: t('subnets'), to: '/network/subnets', icon: Network },
         { label: t('vlans'), to: '/network/vlans', icon: Waypoints },
+        { label: t('scan'), to: '/scan', icon: ScanQrCode },
         { label: t('account'), to: '/auth/account', icon: User },
         {
           label: t('users'),

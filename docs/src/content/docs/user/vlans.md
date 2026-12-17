@@ -2,7 +2,7 @@
 title: VLANs
 description: Record your VLANs with their ID, name and what they are for.
 sidebar:
-  order: 5
+  order: 6
 ---
 
 A VLAN in nimap is a record of its own, not just a number on a port. It says what the VLAN is for and which subnets run on it.

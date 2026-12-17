@@ -16,6 +16,7 @@ import { FilterSelect } from '#/components/filter-select'
 import { RelativeDate } from '#/components/formatted-date'
 import { LifecycleBadge } from '#/components/lifecycle-badge'
 import { Panel } from '#/components/panel'
+import { PrintLabelsDialog } from '#/components/print-labels-dialog'
 import { StatusFilter } from '#/components/status-filter'
 import { TagList } from '#/components/tag-badge'
 import { TagFilter } from '#/components/tag-filter'
@@ -30,7 +31,7 @@ import {
 import { keepPreviousData } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { createColumnHelper } from '@tanstack/react-table'
-import { Plus } from 'lucide-react'
+import { Plus, Printer } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
@@ -234,7 +235,7 @@ function useColumns() {
 }
 
 function AllDevices() {
-  const { t } = useTranslation('devices')
+  const { t } = useTranslation(['devices', 'labels'])
   const columns = useColumns()
   const canWrite = useCan('records:write')
   const navigate = useNavigate()
@@ -392,6 +393,20 @@ function AllDevices() {
             ? () => navigateSearch({ search: {}, replace: true })
             : undefined
         }
+        selection={{
+          getRowId: (device) => device.id,
+          actions: (selected) => (
+            <PrintLabelsDialog
+              deviceIds={selected.map((device) => device.id)}
+              trigger={
+                <Button size="sm">
+                  <Printer />
+                  {t('labels:print.action')}
+                </Button>
+              }
+            />
+          ),
+        }}
         onRowClick={(device) =>
           navigate({
             to: '/devices/$deviceId',

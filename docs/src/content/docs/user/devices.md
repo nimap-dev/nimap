@@ -29,6 +29,8 @@ When you create a device, leave **Code** empty and the next free code is assigne
 - Numbers are never reused. Deleting `SW-003` does not make it available again, so an old label cannot end up pointing at a different device.
 - Changing the device's model or type never changes its code, because the code may already be printed on a label. You can still edit the code by hand. It cannot be empty.
 
+To put the code on the device itself, print a [QR label](../qr-labels/).
+
 The prefixes are fixed:
 
 | Type | Prefix | Type | Prefix |
@@ -49,7 +51,7 @@ The prefixes are fixed:
 | Field | Meaning |
 |---|---|
 | Name | Required. What the device is called in nimap. |
-| Physical label | What is actually written on the device, if it differs from the name. |
+| Physical label | What is actually written on the device, if it differs from the name. Printing a QR label does not change it. |
 | Serial number, inventory number | Optional. |
 | Management IP | One IPv4 or IPv6 address the device is managed on. |
 | Hostname | The device's DNS name. It is stored in lowercase. |

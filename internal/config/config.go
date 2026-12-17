@@ -21,7 +21,7 @@ type Config struct {
 	Port        int    `doc:"Port to listen on" short:"p" default:"8080"`
 	Env         string `doc:"Runtime environment" default:"production" enum:"development,production"`
 	DatabaseURL string `doc:"PostgreSQL connection string" required:"true"`
-	BaseURL     string `doc:"Public URL nimap is reached at, e.g. https://nimap.example.com"`
+	BaseURL     string `doc:"Public URL nimap is reached at, e.g. https://nimap.example.com; needed for single sign-on and QR labels"`
 	MediaDir    string `doc:"Directory for photos and thumbnails" default:"./data/media"`
 	LogLevel    string `doc:"Log level" default:"info" enum:"debug,info,warn,error"`
 	LogFormat   string `doc:"Log output format" default:"text" enum:"text,json"`

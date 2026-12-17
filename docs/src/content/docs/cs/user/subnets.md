@@ -2,7 +2,7 @@
 title: Podsítě
 description: Mějte přehled o podsítích, k čemu slouží, co na nich je a co je volné.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 Podsíť eviduje síť IPv4 nebo IPv6: k čemu slouží, na které VLAN je, její bránu a DHCP rozsah a které adresy jsou obsazené. nimap adresy nepřiděluje a neřídí DHCP ani DNS. Jen je eviduje.

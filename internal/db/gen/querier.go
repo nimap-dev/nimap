@@ -101,6 +101,7 @@ type Querier interface {
 	ListAssetStoragePaths(ctx context.Context) ([]string, error)
 	ListBuildingAssets(ctx context.Context, buildingID *uuid.UUID) ([]ListBuildingAssetsRow, error)
 	ListBuildings(ctx context.Context, arg ListBuildingsParams) ([]ListBuildingsRow, error)
+	ListDeviceLabels(ctx context.Context, ids []uuid.UUID) ([]ListDeviceLabelsRow, error)
 	ListDeviceModelAssets(ctx context.Context, deviceModelID *uuid.UUID) ([]ListDeviceModelAssetsRow, error)
 	ListDeviceModelTags(ctx context.Context, ownerIds []uuid.UUID) ([]ListDeviceModelTagsRow, error)
 	ListDeviceModels(ctx context.Context, arg ListDeviceModelsParams) ([]ListDeviceModelsRow, error)

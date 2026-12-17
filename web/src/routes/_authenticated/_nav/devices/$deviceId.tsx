@@ -18,6 +18,7 @@ import { DevicePlacementSection } from '#/components/device-placement-section'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
+import { PrintLabelsDialog } from '#/components/print-labels-dialog'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { TagList } from '#/components/tag-badge'
 import { TabsContent } from '#/components/ui/tabs'
@@ -34,7 +35,7 @@ import {
 } from '#/lib/lifecycle'
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Map as MapIcon, Pencil, Trash2 } from 'lucide-react'
+import { Map as MapIcon, Pencil, Printer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
@@ -49,7 +50,7 @@ export const Route = createFileRoute('/_authenticated/_nav/devices/$deviceId')({
 })
 
 function ViewDevice() {
-  const { t } = useTranslation(['devices', 'common'])
+  const { t } = useTranslation(['devices', 'common', 'labels'])
   const lifecycleStatusLabels = useLifecycleStatusLabels()
   const { deviceId } = Route.useParams()
   const canWrite = useCan('records:write')
@@ -160,6 +161,19 @@ function ViewDevice() {
                   <MapIcon />
                 </Button>
               )}
+              <PrintLabelsDialog
+                deviceIds={[deviceId]}
+                trigger={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('labels:print.action')}
+                    title={t('labels:print.action')}
+                  >
+                    <Printer />
+                  </Button>
+                }
+              />
               {canWrite && (
                 <>
                   <Button

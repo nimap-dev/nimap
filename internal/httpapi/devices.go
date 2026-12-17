@@ -77,6 +77,7 @@ type GetDeviceInput struct {
 
 type ListDevicesInput struct {
 	Status         []apitypes.LifecycleStatus `query:"status" doc:"Lifecycle statuses to include. Defaults to planned and active."`
+	Code           string                     `query:"code" doc:"Only return the device with this short code, regardless of case."`
 	DeviceTypeID   uuid.UUID                  `query:"deviceTypeId" doc:"Only return devices of this type, whether it comes from their model or not."`
 	DeviceModelID  uuid.UUID                  `query:"deviceModelId" doc:"Only return devices of this model."`
 	ManufacturerID uuid.UUID                  `query:"manufacturerId" doc:"Only return devices whose model this manufacturer makes."`
@@ -189,7 +190,13 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 			placed = &value
 		}
 
+		var code *string
+		if value := strings.TrimSpace(in.Code); value != "" {
+			code = &value
+		}
+
 		rows, err := q.ListDevices(ctx, gen.ListDevicesParams{
+			Code:           code,
 			Statuses:       apitypes.LifecycleStatusStrings(in.Status),
 			DeviceTypeID:   utils.UUIDFilter(in.DeviceTypeID),
 			DeviceModelID:  utils.UUIDFilter(in.DeviceModelID),

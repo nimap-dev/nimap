@@ -62,6 +62,8 @@ nimap is in early development. The data model still changes and there are no rel
          SERVICE_LOG_LEVEL: info
          SERVICE_LOG_FORMAT: json
          SERVICE_AUTO_MIGRATE: true
+         # Public address, needed for QR labels and single sign-on
+         # SERVICE_BASE_URL: https://nimap.example.com
        ports:
          - "8080:8080"
        volumes:

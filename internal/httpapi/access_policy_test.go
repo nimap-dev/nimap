@@ -108,6 +108,7 @@ var wantPolicy = map[string]policy{
 	// devices
 	"get-device":           {permission: auth.ReadRecords},
 	"list-devices":         {permission: auth.ReadRecords},
+	"print-device-labels":  {permission: auth.ReadRecords},
 	"create-device":        {permission: auth.WriteRecords},
 	"update-device":        {permission: auth.WriteRecords},
 	"update-device-status": {permission: auth.WriteRecords},
@@ -214,7 +215,7 @@ func describe(p policy) string {
 }
 
 func operations(t *testing.T) map[string]*huma.Operation {
-	api := NewAPI(chi.NewMux(), "test", nil, nil, nil, nil)
+	api := NewAPI(chi.NewMux(), "test", nil, nil, nil, nil, "")
 	ops := map[string]*huma.Operation{}
 
 	for path, item := range api.OpenAPI().Paths {

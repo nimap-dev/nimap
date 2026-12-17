@@ -16,7 +16,7 @@ nimap is configured with environment variables, set in the `environment` section
 | [`SERVICE_AUTO_MIGRATE`](#service_auto_migrate) | `true` | Update the database schema on start |
 | [`SERVICE_LOG_LEVEL`](#service_log_level) | `info` | How much to log |
 | [`SERVICE_LOG_FORMAT`](#service_log_format) | `text` | Log format |
-| [`SERVICE_BASE_URL`](#service_base_url) | — | Public URL of the instance |
+| [`SERVICE_BASE_URL`](#service_base_url) | — | Public URL of the instance; needed for single sign-on and QR labels |
 | [`SERVICE_OIDC_ISSUER`](#service_oidc_issuer) | — | OIDC provider; empty disables single sign-on |
 | [`SERVICE_OIDC_CLIENT_ID`](#service_oidc_client_id) | — | OIDC client ID |
 | [`SERVICE_OIDC_CLIENT_SECRET`](#service_oidc_client_secret) | — | OIDC client secret |
@@ -69,11 +69,13 @@ When enabled, nimap brings the database schema up to date on every start, includ
 
 ## `SERVICE_BASE_URL`
 
-The address users open nimap at, for example `https://nimap.example.com`. Required when single sign-on is enabled, optional otherwise.
+The address users open nimap at, for example `https://nimap.example.com`. Required when single sign-on is enabled and for printing [QR labels](../../user/qr-labels/), optional otherwise.
 
 It has to be an absolute URL without a query or fragment. It has to use `https`, unless [`SERVICE_ENV`](#service_env) is `development`. A trailing slash does not matter. If nimap runs under a path, include it: `https://example.com/nimap`.
 
 The OIDC redirect URI is derived from it as `SERVICE_BASE_URL` + `/api/auth/oidc/callback`. Behind a reverse proxy use the public address, not the internal one.
+
+The same address is printed in the QR codes on device labels, so settle on it before you print them. If it changes later, a phone's camera app no longer opens the labels already in place, unless the old address redirects to the new one. The scanner inside nimap keeps reading them.
 
 ## Single sign-on
 

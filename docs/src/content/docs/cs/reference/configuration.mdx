@@ -16,7 +16,7 @@ nimap se konfiguruje proměnnými prostředí v sekci `environment` souboru `com
 | [`SERVICE_AUTO_MIGRATE`](#service_auto_migrate) | `true` | Aktualizace schématu databáze při startu |
 | [`SERVICE_LOG_LEVEL`](#service_log_level) | `info` | Podrobnost logování |
 | [`SERVICE_LOG_FORMAT`](#service_log_format) | `text` | Formát logů |
-| [`SERVICE_BASE_URL`](#service_base_url) | — | Veřejná adresa instance |
+| [`SERVICE_BASE_URL`](#service_base_url) | — | Veřejná adresa instance; potřebná pro jednotné přihlášení a QR štítky |
 | [`SERVICE_OIDC_ISSUER`](#service_oidc_issuer) | — | OIDC poskytovatel; prázdná vypíná jednotné přihlášení |
 | [`SERVICE_OIDC_CLIENT_ID`](#service_oidc_client_id) | — | Client ID u poskytovatele |
 | [`SERVICE_OIDC_CLIENT_SECRET`](#service_oidc_client_secret) | — | Client secret u poskytovatele |
@@ -69,11 +69,13 @@ Když je zapnutá, nimap při každém startu aktualizuje schéma databáze, i p
 
 ## `SERVICE_BASE_URL`
 
-Adresa, na které uživatelé nimap otevírají, například `https://nimap.example.com`. Povinná, když je zapnuté jednotné přihlášení, jinak volitelná.
+Adresa, na které uživatelé nimap otevírají, například `https://nimap.example.com`. Povinná, když je zapnuté jednotné přihlášení, a pro tisk [QR štítků](../../user/qr-labels/), jinak volitelná.
 
 Musí to být absolutní URL bez query a fragmentu. Musí používat `https`, pokud [`SERVICE_ENV`](#service_env) není `development`. Na koncovém lomítku nezáleží. Pokud nimap běží pod cestou, uveďte ji: `https://example.com/nimap`.
 
 Z ní se odvozuje redirect URI pro OIDC jako `SERVICE_BASE_URL` + `/api/auth/oidc/callback`. Za reverzní proxy uveďte veřejnou adresu, ne interní.
+
+Stejná adresa se tiskne do QR kódů na štítcích zařízení, proto si ji ujasněte dřív, než štítky vytisknete. Když se později změní, fotoaparát telefonu už nalepené štítky neotevře, pokud stará adresa nepřesměruje na novou. Skener v nimapu je přečte dál.
 
 ## Jednotné přihlášení
 

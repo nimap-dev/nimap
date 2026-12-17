@@ -2,7 +2,7 @@
 title: VLAN
 description: Evidujte VLAN s jejich ID, názvem a účelem.
 sidebar:
-  order: 5
+  order: 6
 ---
 
 VLAN je v nimapu samostatný záznam, ne jen číslo u portu. Říká, k čemu VLAN slouží a které podsítě na ní jsou.

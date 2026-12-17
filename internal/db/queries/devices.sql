@@ -88,6 +88,10 @@ LEFT JOIN subnets sn ON sn.id = (
 LEFT JOIN vlans sv ON sv.id = sn.vlan_id
 WHERE d.status::text = ANY(sqlc.arg(statuses)::text[])
   AND (
+    sqlc.narg(code)::text IS NULL
+    OR lower(d.code) = lower(sqlc.narg(code)::text)
+  )
+  AND (
     sqlc.narg(device_type_id)::uuid IS NULL
     OR dt.id = sqlc.narg(device_type_id)::uuid
   )
@@ -125,6 +129,11 @@ WHERE d.status::text = ANY(sqlc.arg(statuses)::text[])
     )
   )
 ORDER BY lower(d.code);
+
+-- name: ListDeviceLabels :many
+SELECT id, code, name
+FROM devices
+WHERE id = ANY(sqlc.arg(ids)::uuid[]);
 
 -- name: AllocateDeviceCode :one
 UPDATE device_types

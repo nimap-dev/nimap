@@ -18,6 +18,8 @@ The device inventory builds up from general to specific:
 
 Start with the manufacturer, then add the model, then the devices. A device that is not worth cataloguing can skip the model and name only its type.
 
+Print [QR labels](../qr-labels/) to get from a device in front of you to its record with a phone.
+
 ## Network
 
 [Subnets](../subnets/) record your IPv4 and IPv6 networks, nested by their prefixes, with their gateway, DHCP range, reserved ranges and how full they are. Each can sit on a [VLAN](../vlans/). A device's management IP is matched to its subnet on its own.

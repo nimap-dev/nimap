@@ -58,6 +58,10 @@ export default {
     nextPage: 'Další stránka',
     range: '{{from}}–{{to}}',
     pageSize: 'Na stránku',
+    selectAll: 'Vybrat vše',
+    selectRow: 'Vybrat řádek',
+    clearSelection: 'Zrušit výběr',
+    selected: 'Vybráno {{count}}',
   },
   meta: {
     created: 'Vytvořeno {{when}}',

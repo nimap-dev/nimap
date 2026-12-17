@@ -29,6 +29,7 @@ import type {
   DeviceResponse,
   ErrorModel,
   ListDevicesParams,
+  PrintDeviceLabelsRequest,
   SetDevicePlacementRequest,
   UpdateDeviceRequest,
   UpdateDeviceStatusRequest
@@ -87,7 +88,103 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type listDevicesResponse200 = {
+export type printDeviceLabelsResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type printDeviceLabelsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type printDeviceLabelsResponseSuccess = (printDeviceLabelsResponse200) & {
+  headers: Headers;
+};
+export type printDeviceLabelsResponseError = (printDeviceLabelsResponseDefault) & {
+  headers: Headers;
+};
+
+export type printDeviceLabelsResponse = (printDeviceLabelsResponseSuccess | printDeviceLabelsResponseError)
+
+export const getPrintDeviceLabelsUrl = () => {
+
+
+
+
+  return `/api/device-labels`
+}
+
+/**
+ * Each label has a QR code leading to the device, its name and its short code. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
+ * @summary Returns a PDF with QR labels for the given devices
+ */
+export const printDeviceLabels = async (printDeviceLabelsRequest: NonReadonly<PrintDeviceLabelsRequest>, options?: RequestInit): Promise<printDeviceLabelsResponse> => {
+
+  const res = await fetch(getPrintDeviceLabelsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(printDeviceLabelsRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.blob();
+  const data: printDeviceLabelsResponse['data'] = body as printDeviceLabelsResponse['data']
+  return { data, status: res.status, headers: res.headers } as printDeviceLabelsResponse
+}
+
+
+
+
+
+export const getPrintDeviceLabelsMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof printDeviceLabels>>, TError,{data: NonReadonly<PrintDeviceLabelsRequest>}, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof printDeviceLabels>>, TError,{data: NonReadonly<PrintDeviceLabelsRequest>}, TContext> => {
+
+const mutationKey = ['printDeviceLabels'];
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof printDeviceLabels>>, {data: NonReadonly<PrintDeviceLabelsRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  printDeviceLabels(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PrintDeviceLabelsMutationResult = NonNullable<Awaited<ReturnType<typeof printDeviceLabels>>>
+    export type PrintDeviceLabelsMutationBody = NonReadonly<PrintDeviceLabelsRequest>
+    export type PrintDeviceLabelsMutationError = ErrorModel
+
+    /**
+ * @summary Returns a PDF with QR labels for the given devices
+ */
+export const usePrintDeviceLabels = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof printDeviceLabels>>, TError,{data: NonReadonly<PrintDeviceLabelsRequest>}, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof printDeviceLabels>>,
+        TError,
+        {data: NonReadonly<PrintDeviceLabelsRequest>},
+        TContext
+      > => {
+      return useMutation(getPrintDeviceLabelsMutationOptions(options), queryClient);
+    }
+    export type listDevicesResponse200 = {
   data: DeviceResponse[]
   status: 200
 }

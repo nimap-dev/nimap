@@ -1,0 +1,51 @@
+export default {
+  print: {
+    action: 'Tisk QR štítků',
+    title: 'Tisk QR štítků',
+    description_one: 'PDF se štítkem pro {{count}} zařízení.',
+    description_few: 'PDF se štítky pro {{count}} zařízení.',
+    description_many: 'PDF se štítky pro {{count}} zařízení.',
+    description_other: 'PDF se štítky pro {{count}} zařízení.',
+    tooMany:
+      'Najednou jde vytisknout nejvýše {{max}} štítků. Vyberte méně zařízení.',
+    target: 'Tisknout na',
+    roll: 'Štítkovač',
+    sheet: 'Arch A4',
+    size: 'Rozměr štítku',
+    sizeOption: '{{width}} × {{height}} mm',
+    customSize: 'Vlastní rozměr',
+    width: 'Šířka (mm)',
+    height: 'Výška (mm)',
+    sizeRange:
+      'Zadejte šířku od {{minWidth}} do {{maxWidth}} mm a výšku od {{minHeight}} do {{maxHeight}} mm.',
+    sheetFormat: 'Arch',
+    sheetOption: '{{columns}} × {{rows}} etiket, {{width}} × {{height}} mm',
+    startAt: 'První etiketa',
+    startAtHint: 'U načatého archu vyberte, kde začít.',
+    position: 'Etiketa {{position}}',
+    scaleHint:
+      'Tiskněte ve skutečné velikosti, 100 %, bez přizpůsobení stránce.',
+    submit: 'Vytvořit PDF',
+    submitting: 'Vytvářím…',
+    failed: 'Štítky se nepodařilo vytvořit',
+    noAddress:
+      'Server nezná svou veřejnou adresu, takže by QR kódy nikam nevedly. Požádejte správce o nastavení SERVICE_BASE_URL.',
+    tooSmall: 'Štítek je na čitelný QR kód moc malý. Vyberte větší.',
+  },
+  scan: {
+    title: 'Skenovat QR štítek',
+    hint: 'Namiřte kameru na QR kód na zařízení.',
+    starting: 'Spouštím kameru…',
+    notLabel: 'Tenhle QR kód není štítek NIMAP.',
+    insecure: 'Kamera funguje jen přes HTTPS. Opište kód ze štítku.',
+    noCamera: 'Kamera nebyla nalezena. Opište kód ze štítku.',
+    blocked:
+      'Kameru se nepodařilo spustit. Povolte ji v prohlížeči pro tento web, nebo opište kód ze štítku.',
+    retry: 'Zkusit znovu',
+    code: 'Kód ze štítku',
+    codePlaceholder: 'SW-001',
+    open: 'Otevřít',
+    notFound: 'Zařízení s kódem {{code}} neexistuje.',
+    failed: 'Zařízení se nepodařilo vyhledat, zkuste to znovu.',
+  },
+}

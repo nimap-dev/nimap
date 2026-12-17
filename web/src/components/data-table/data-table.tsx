@@ -8,11 +8,13 @@ import type {
   ColumnVisibilityState,
   ColumnFiltersState,
   PaginationState,
+  RowSelectionState,
 } from '@tanstack/react-table'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -37,6 +39,7 @@ import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const PAGE_SIZES = [15, 30, 50, 100]
+const SELECT_COLUMN_WIDTH = '2.5rem'
 
 interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<DataTableFeatures, TData>[]
@@ -61,6 +64,15 @@ interface DataTableProps<TData extends RowData> {
    * status, a type), so the footer can say so and offer the way back.
    */
   onClearFilters?: () => void
+  /**
+   * Puts a checkbox on every row and shows what `actions` returns while any is
+   * ticked. Only rows that pass the current filters count as selected, so
+   * nothing out of sight is acted on; they come in the table's order.
+   */
+  selection?: {
+    getRowId: (row: TData) => string
+    actions: (selected: TData[]) => React.ReactNode
+  }
   className?: string
 }
 
@@ -73,6 +85,7 @@ export function DataTable<TData extends RowData>({
   search: controlledSearch,
   actions,
   onClearFilters,
+  selection,
   className,
 }: DataTableProps<TData>) {
   const { t } = useTranslation()
@@ -82,6 +95,7 @@ export function DataTable<TData extends RowData>({
     pageIndex: 0,
     pageSize: PAGE_SIZES[0],
   })
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const containerRef = useRef<HTMLDivElement>(null)
   const containerWidth = useElementWidth(containerRef)
   const columnVisibility = useMemo(
@@ -96,15 +110,18 @@ export function DataTable<TData extends RowData>({
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onPaginationChange: setPagination,
+    onRowSelectionChange: setRowSelection,
+    getRowId: selection?.getRowId,
     state: {
       sorting,
       columnFilters,
       pagination,
       columnVisibility,
+      rowSelection,
     },
   })
 
-  const minTableWidth = `calc(${table
+  const minTableWidth = `calc(${selection ? `${SELECT_COLUMN_WIDTH} + ` : ''}${table
     .getVisibleLeafColumns()
     .map(
       ({ columnDef: { meta } }) =>
@@ -120,7 +137,12 @@ export function DataTable<TData extends RowData>({
       onChange: (value: string) => column.setFilterValue(value),
     })
 
-  const shown = table.getPrePaginatedRowModel().rows.length
+  const shownRows = table.getPrePaginatedRowModel().rows
+  const shown = shownRows.length
+  const selectedRows = selection
+    ? shownRows.filter((row) => row.getIsSelected())
+    : []
+  const allSelected = shown > 0 && selectedRows.length === shown
   const firstShown = pagination.pageIndex * pagination.pageSize + 1
   const lastShown = Math.min(firstShown + pagination.pageSize - 1, shown)
   const clearFilters = onClearFilters && (
@@ -153,6 +175,19 @@ export function DataTable<TData extends RowData>({
           {actions}
         </div>
       )}
+      {selection && selectedRows.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 px-3 py-1.5 text-sm">
+          <span className="tabular-nums">
+            {t('table.selected', { count: selectedRows.length })}
+          </span>
+          <Button variant="ghost" size="sm" onClick={() => setRowSelection({})}>
+            {t('table.clearSelection')}
+          </Button>
+          <div className="ml-auto flex items-center gap-2">
+            {selection.actions(selectedRows.map((row) => row.original))}
+          </div>
+        </div>
+      )}
       <div
         ref={containerRef}
         className="overflow-hidden rounded-lg border bg-card"
@@ -161,6 +196,24 @@ export function DataTable<TData extends RowData>({
           <TableHeader className="bg-muted/40 text-xs text-muted-foreground">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
+                {selection && (
+                  <TableHead style={{ width: SELECT_COLUMN_WIDTH }}>
+                    <Checkbox
+                      aria-label={t('table.selectAll')}
+                      checked={allSelected}
+                      indeterminate={selectedRows.length > 0 && !allSelected}
+                      onCheckedChange={() =>
+                        setRowSelection(
+                          allSelected
+                            ? {}
+                            : Object.fromEntries(
+                                shownRows.map((row) => [row.id, true]),
+                              ),
+                        )
+                      }
+                    />
+                  </TableHead>
+                )}
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead
@@ -197,7 +250,7 @@ export function DataTable<TData extends RowData>({
                       // Links and buttons inside the row handle their own clicks.
                       if (
                         (event.target as HTMLElement).closest(
-                          "a, button, input, select, [role='button']",
+                          "a, button, input, select, [role='button'], [data-select-cell]",
                         )
                       ) {
                         return
@@ -206,6 +259,17 @@ export function DataTable<TData extends RowData>({
                     })
                   }
                 >
+                  {selection && (
+                    <TableCell data-select-cell className="cursor-default">
+                      <Checkbox
+                        aria-label={t('table.selectRow')}
+                        checked={row.getIsSelected()}
+                        onCheckedChange={(checked) =>
+                          row.toggleSelected(checked)
+                        }
+                      />
+                    </TableCell>
+                  )}
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
@@ -219,7 +283,7 @@ export function DataTable<TData extends RowData>({
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={columns.length + (selection ? 1 : 0)}
                   className="h-24 text-center text-muted-foreground"
                 >
                   {t('table.noResults')}

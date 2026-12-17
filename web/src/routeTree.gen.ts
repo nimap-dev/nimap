@@ -18,6 +18,7 @@ import { Route as AuthenticatedMapIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedMapBuildingsRouteImport } from './routes/_authenticated/_map/buildings'
 import { Route as AuthenticatedMapLocationsRouteImport } from './routes/_authenticated/_map/locations'
 import { Route as AuthenticatedNavAdminRouteImport } from './routes/_authenticated/_nav/admin'
+import { Route as AuthenticatedNavScanRouteImport } from './routes/_authenticated/_nav/scan'
 import { Route as AuthenticatedFloorFloorsFloorIdRouteImport } from './routes/_authenticated/_floor/floors.$floorId'
 import { Route as AuthenticatedFloorRoomsRoomIdRouteImport } from './routes/_authenticated/_floor/rooms.$roomId'
 import { Route as AuthenticatedMapBuildingsIndexRouteImport } from './routes/_authenticated/_map/buildings.index'
@@ -103,6 +104,11 @@ const AuthenticatedMapLocationsRoute =
 const AuthenticatedNavAdminRoute = AuthenticatedNavAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthenticatedNavRoute,
+} as any)
+const AuthenticatedNavScanRoute = AuthenticatedNavScanRouteImport.update({
+  id: '/scan',
+  path: '/scan',
   getParentRoute: () => AuthenticatedNavRoute,
 } as any)
 const AuthenticatedFloorFloorsFloorIdRoute =
@@ -370,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/buildings': typeof AuthenticatedMapBuildingsRouteWithChildren
   '/locations': typeof AuthenticatedMapLocationsRouteWithChildren
   '/admin': typeof AuthenticatedNavAdminRouteWithChildren
+  '/scan': typeof AuthenticatedNavScanRoute
   '/floors/$floorId': typeof AuthenticatedFloorFloorsFloorIdRoute
   '/rooms/$roomId': typeof AuthenticatedFloorRoomsRoomIdRoute
   '/buildings/$buildingId': typeof AuthenticatedMapBuildingsBuildingIdRoute
@@ -418,6 +425,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedMapIndexRoute
   '/auth/login': typeof AuthLoginRoute
   '/admin': typeof AuthenticatedNavAdminRouteWithChildren
+  '/scan': typeof AuthenticatedNavScanRoute
   '/floors/$floorId': typeof AuthenticatedFloorFloorsFloorIdRoute
   '/rooms/$roomId': typeof AuthenticatedFloorRoomsRoomIdRoute
   '/buildings/$buildingId': typeof AuthenticatedMapBuildingsBuildingIdRoute
@@ -472,6 +480,7 @@ export interface FileRoutesById {
   '/_authenticated/_map/buildings': typeof AuthenticatedMapBuildingsRouteWithChildren
   '/_authenticated/_map/locations': typeof AuthenticatedMapLocationsRouteWithChildren
   '/_authenticated/_nav/admin': typeof AuthenticatedNavAdminRouteWithChildren
+  '/_authenticated/_nav/scan': typeof AuthenticatedNavScanRoute
   '/_authenticated/_map/': typeof AuthenticatedMapIndexRoute
   '/_authenticated/_floor/floors/$floorId': typeof AuthenticatedFloorFloorsFloorIdRoute
   '/_authenticated/_floor/rooms/$roomId': typeof AuthenticatedFloorRoomsRoomIdRoute
@@ -525,6 +534,7 @@ export interface FileRouteTypes {
     | '/buildings'
     | '/locations'
     | '/admin'
+    | '/scan'
     | '/floors/$floorId'
     | '/rooms/$roomId'
     | '/buildings/$buildingId'
@@ -573,6 +583,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth/login'
     | '/admin'
+    | '/scan'
     | '/floors/$floorId'
     | '/rooms/$roomId'
     | '/buildings/$buildingId'
@@ -626,6 +637,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_map/buildings'
     | '/_authenticated/_map/locations'
     | '/_authenticated/_nav/admin'
+    | '/_authenticated/_nav/scan'
     | '/_authenticated/_map/'
     | '/_authenticated/_floor/floors/$floorId'
     | '/_authenticated/_floor/rooms/$roomId'
@@ -740,6 +752,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedNavAdminRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
+    '/_authenticated/_nav/scan': {
+      id: '/_authenticated/_nav/scan'
+      path: '/scan'
+      fullPath: '/scan'
+      preLoaderRoute: typeof AuthenticatedNavScanRouteImport
       parentRoute: typeof AuthenticatedNavRoute
     }
     '/_authenticated/_floor/floors/$floorId': {
@@ -1161,6 +1180,7 @@ const AuthenticatedNavAdminRouteWithChildren =
 
 interface AuthenticatedNavRouteChildren {
   AuthenticatedNavAdminRoute: typeof AuthenticatedNavAdminRouteWithChildren
+  AuthenticatedNavScanRoute: typeof AuthenticatedNavScanRoute
   AuthenticatedNavAuthAccountRoute: typeof AuthenticatedNavAuthAccountRoute
   AuthenticatedNavDevicesDeviceIdRoute: typeof AuthenticatedNavDevicesDeviceIdRoute
   AuthenticatedNavDevicesNewRoute: typeof AuthenticatedNavDevicesNewRoute
@@ -1187,6 +1207,7 @@ interface AuthenticatedNavRouteChildren {
 
 const AuthenticatedNavRouteChildren: AuthenticatedNavRouteChildren = {
   AuthenticatedNavAdminRoute: AuthenticatedNavAdminRouteWithChildren,
+  AuthenticatedNavScanRoute: AuthenticatedNavScanRoute,
   AuthenticatedNavAuthAccountRoute: AuthenticatedNavAuthAccountRoute,
   AuthenticatedNavDevicesDeviceIdRoute: AuthenticatedNavDevicesDeviceIdRoute,
   AuthenticatedNavDevicesNewRoute: AuthenticatedNavDevicesNewRoute,

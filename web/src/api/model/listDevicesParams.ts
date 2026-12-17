@@ -13,6 +13,10 @@ export type ListDevicesParams = {
  */
 status?: ListDevicesStatusItem[];
 /**
+ * Only return the device with this short code, regardless of case.
+ */
+code?: string;
+/**
  * Only return devices of this type, whether it comes from their model or not.
  */
 deviceTypeId?: string;

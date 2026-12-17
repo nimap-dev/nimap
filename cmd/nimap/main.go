@@ -100,8 +100,10 @@ func main() {
 			router.Group(func(r chi.Router) {
 				r.Use(sessions.LoadAndSave)
 				httpapi.RegisterOIDC(r, oidcProvider, pool, sessions)
-				httpapi.NewAPI(r, config.Version, pool, sessions, store, oidcProvider)
+				httpapi.NewAPI(r, config.Version, pool, sessions, store, oidcProvider, cfg.BaseURL)
 			})
+
+			httpapi.RegisterQRLinks(router, cfg.BaseURL)
 
 			// Must stay last: RegisterFrontend claims "/*" and answers anything
 			// unmatched with the SPA shell.

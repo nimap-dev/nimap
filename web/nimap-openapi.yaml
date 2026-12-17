@@ -1555,6 +1555,46 @@ components:
       required:
         - ids
       type: object
+    LabelSheet:
+      additionalProperties: false
+      properties:
+        format:
+          description: Columns x rows, then the width x height of one label in millimeters
+          enum:
+            - 3x8-70x37
+            - 3x7-63.5x38.1
+            - 2x7-99.1x38.1
+            - 4x10-48.5x25.4
+            - 5x13-38.1x21.2
+          type: string
+        startAt:
+          default: 1
+          description: Position of the first label, counted from 1 row by row, to finish a partly used sheet
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - format
+      type: object
+    LabelSize:
+      additionalProperties: false
+      properties:
+        height:
+          description: In millimeters
+          format: double
+          maximum: 100
+          minimum: 12
+          type: number
+        width:
+          description: In millimeters
+          format: double
+          maximum: 150
+          minimum: 20
+          type: number
+      required:
+        - width
+        - height
+      type: object
     LocationRef:
       additionalProperties: false
       properties:
@@ -1907,6 +1947,32 @@ components:
         - dateFormat
         - timeFormat
         - theme
+      type: object
+    PrintDeviceLabelsRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/PrintDeviceLabelsRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        deviceIds:
+          description: Printed in this order
+          items:
+            type: string
+          maxItems: 500
+          minItems: 1
+          type: array
+        label:
+          $ref: "#/components/schemas/LabelSize"
+          description: One page of this size per label, for a label printer. Give exactly one of label and sheet.
+        sheet:
+          $ref: "#/components/schemas/LabelSheet"
+          description: An A4 sheet of labels
+      required:
+        - deviceIds
       type: object
     ReservedRange:
       additionalProperties: false
@@ -4135,6 +4201,47 @@ paths:
       summary: Updates the building status of the building with provided id
       tags:
         - buildings
+  /api/device-labels:
+    post:
+      description: Each label has a QR code leading to the device, its name and its short code. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
+      operationId: print-device-labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrintDeviceLabelsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/pdf:
+              schema:
+                contentMediaType: application/octet-stream
+                format: binary
+                type: string
+          description: The labels
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Content-Disposition:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns a PDF with QR labels for the given devices
+      tags:
+        - devices
   /api/device-models:
     get:
       operationId: list-device-models
@@ -4401,6 +4508,13 @@ paths:
                 - archived
               type: string
             type: array
+        - description: Only return the device with this short code, regardless of case.
+          explode: false
+          in: query
+          name: code
+          schema:
+            description: Only return the device with this short code, regardless of case.
+            type: string
         - description: Only return devices of this type, whether it comes from their model or not.
           explode: false
           in: query

@@ -253,6 +253,38 @@ func (q *Queries) GetDevice(ctx context.Context, id uuid.UUID) (GetDeviceRow, er
 	return i, err
 }
 
+const listDeviceLabels = `-- name: ListDeviceLabels :many
+SELECT id, code, name
+FROM devices
+WHERE id = ANY($1::uuid[])
+`
+
+type ListDeviceLabelsRow struct {
+	ID   uuid.UUID
+	Code string
+	Name string
+}
+
+func (q *Queries) ListDeviceLabels(ctx context.Context, ids []uuid.UUID) ([]ListDeviceLabelsRow, error) {
+	rows, err := q.db.Query(ctx, listDeviceLabels, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListDeviceLabelsRow
+	for rows.Next() {
+		var i ListDeviceLabelsRow
+		if err := rows.Scan(&i.ID, &i.Code, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listDevices = `-- name: ListDevices :many
 SELECT
   d.id, d.code, d.name, d.physical_label, d.device_model_id, d.device_type_id, d.serial_number, d.inventory_number, d.management_ip, d.hostname, d.notes, d.status, d.created_at, d.updated_at,
@@ -298,40 +330,44 @@ LEFT JOIN subnets sn ON sn.id = (
 LEFT JOIN vlans sv ON sv.id = sn.vlan_id
 WHERE d.status::text = ANY($1::text[])
   AND (
-    $2::uuid IS NULL
-    OR dt.id = $2::uuid
+    $2::text IS NULL
+    OR lower(d.code) = lower($2::text)
   )
   AND (
     $3::uuid IS NULL
-    OR d.device_model_id = $3::uuid
+    OR dt.id = $3::uuid
   )
   AND (
     $4::uuid IS NULL
-    OR m.id = $4::uuid
+    OR d.device_model_id = $4::uuid
   )
   AND (
     $5::uuid IS NULL
-    OR p.floor_id = $5::uuid
+    OR m.id = $5::uuid
   )
   AND (
     $6::uuid IS NULL
-    OR p.room_id = $6::uuid
+    OR p.floor_id = $6::uuid
   )
   AND (
     $7::uuid IS NULL
-    OR f.building_id = $7::uuid
+    OR p.room_id = $7::uuid
   )
   AND (
-    $8::bool IS NULL
-    OR (p.id IS NOT NULL) = $8::bool
+    $8::uuid IS NULL
+    OR f.building_id = $8::uuid
   )
   AND (
-    $9::uuid[] IS NULL
+    $9::bool IS NULL
+    OR (p.id IS NOT NULL) = $9::bool
+  )
+  AND (
+    $10::uuid[] IS NULL
     OR EXISTS (
       SELECT 1
       FROM device_tags dtg
       WHERE dtg.device_id = d.id
-        AND dtg.tag_id = ANY($9::uuid[])
+        AND dtg.tag_id = ANY($10::uuid[])
     )
   )
 ORDER BY lower(d.code)
@@ -339,6 +375,7 @@ ORDER BY lower(d.code)
 
 type ListDevicesParams struct {
 	Statuses       []string
+	Code           *string
 	DeviceTypeID   *uuid.UUID
 	DeviceModelID  *uuid.UUID
 	ManufacturerID *uuid.UUID
@@ -380,6 +417,7 @@ type ListDevicesRow struct {
 func (q *Queries) ListDevices(ctx context.Context, arg ListDevicesParams) ([]ListDevicesRow, error) {
 	rows, err := q.db.Query(ctx, listDevices,
 		arg.Statuses,
+		arg.Code,
 		arg.DeviceTypeID,
 		arg.DeviceModelID,
 		arg.ManufacturerID,

@@ -9,6 +9,7 @@ import {
   Map,
   Network,
   Router,
+  ScanQrCode,
   Server,
   Tag,
   Waypoints,
@@ -101,6 +102,11 @@ const navMain = [
       },
     ],
   },
+  {
+    title: 'scan',
+    to: '/scan',
+    icon: ScanQrCode,
+  },
 ] as const
 
 /**
@@ -168,7 +174,7 @@ export function AppSidebarNav() {
       <SidebarContent className="flex-none md:flex-1">
         <SidebarGroup className="p-0 md:p-2">
           <SidebarGroupContent className="px-1.5 md:px-0">
-            <SidebarMenu className="flex-row gap-2 md:flex-col md:gap-0">
+            <SidebarMenu className="flex-row gap-1 md:flex-col md:gap-0">
               {navMain.map((item) => (
                 <SidebarMenuItem key={item.to}>
                   {'children' in item ? (
@@ -180,7 +186,7 @@ export function AppSidebarNav() {
                         render={
                           <SidebarMenuButton
                             isActive={isUnder(pathname, item.to, [])}
-                            className="size-14 justify-center p-0 max-md:[&_svg]:size-6 data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground md:h-8 md:w-full md:justify-start md:px-2"
+                            className="size-11 justify-center p-0 max-md:[&_svg]:size-6 data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground md:h-8 md:w-full md:justify-start md:px-2"
                           />
                         }
                       >
@@ -224,7 +230,7 @@ export function AppSidebarNav() {
                         children: t(item.title),
                         hidden: false,
                       }}
-                      className="size-14 justify-center p-0 max-md:[&_svg]:size-6 md:h-8 md:w-full md:justify-start md:px-2"
+                      className="size-11 justify-center p-0 max-md:[&_svg]:size-6 md:h-8 md:w-full md:justify-start md:px-2"
                       render={<Link to={item.to} />}
                     >
                       <item.icon />

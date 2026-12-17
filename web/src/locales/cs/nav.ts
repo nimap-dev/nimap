@@ -9,6 +9,7 @@ export default {
   network: 'Síť',
   subnets: 'Podsítě',
   vlans: 'VLAN',
+  scan: 'Skenovat',
   commandPalette: 'Paleta příkazů',
   account: 'Účet',
   manageUsers: 'Správa uživatelů',

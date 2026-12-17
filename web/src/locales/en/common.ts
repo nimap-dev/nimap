@@ -56,6 +56,10 @@ export default {
     nextPage: 'Next page',
     range: '{{from}}–{{to}}',
     pageSize: 'Per page',
+    selectAll: 'Select all',
+    selectRow: 'Select row',
+    clearSelection: 'Clear selection',
+    selected: '{{count}} selected',
   },
   /** The created/updated line under a record. */
   meta: {

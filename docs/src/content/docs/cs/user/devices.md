@@ -29,6 +29,8 @@ Když při vytváření necháte pole **Kód** prázdné, přidělí se při ulo
 - Čísla se nikdy znovu nepoužijí. Smazáním `SW-003` se kód neuvolní, takže starý štítek nikdy neukáže na jiné zařízení.
 - Změna modelu nebo typu kód nikdy nemění, protože kód už může být na štítku. Ručně ho upravit lze, prázdný ale být nemůže.
 
+Kód na samotné zařízení dostanete vytištěním [QR štítku](../qr-labels/).
+
 Prefixy jsou pevné:
 
 | Typ | Prefix | Typ | Prefix |
@@ -49,7 +51,7 @@ Prefixy jsou pevné:
 | Pole | Význam |
 |---|---|
 | Název | Povinný. Jak se zařízení jmenuje v nimapu. |
-| Fyzický štítek | Co je na zařízení skutečně napsané, pokud se liší od názvu. |
+| Fyzický štítek | Co je na zařízení skutečně napsané, pokud se liší od názvu. Tisk QR štítku toto pole nemění. |
 | Sériové a inventární číslo | Nepovinné. |
 | Management IP | Jedna adresa IPv4 nebo IPv6, na které se zařízení spravuje. |
 | Hostname | DNS jméno zařízení. Ukládá se malými písmeny. |

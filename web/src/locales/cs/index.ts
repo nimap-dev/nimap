@@ -19,6 +19,7 @@ import rooms from './rooms'
 import tags from './tags'
 import vlans from './vlans'
 import subnets from './subnets'
+import labels from './labels'
 
 export default {
   common,
@@ -40,4 +41,5 @@ export default {
   tags,
   vlans,
   subnets,
+  labels,
 } satisfies Translation<typeof en>

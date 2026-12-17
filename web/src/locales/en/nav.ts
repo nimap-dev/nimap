@@ -10,6 +10,7 @@ export default {
   network: 'Network',
   subnets: 'Subnets',
   vlans: 'VLANs',
+  scan: 'Scan',
   commandPalette: 'Command palette',
   account: 'Account',
   manageUsers: 'Manage users',
