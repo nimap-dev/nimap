@@ -50,7 +50,7 @@ matches AS (
     'device', d.id, d.name, d.code, coalesce(dm.display_name, dm.name), d.status::text,
     dt.icon, dt.color, NULL,
     b.id, b.name, f.id, f.name, r.id, r.name,
-    hit.field, hit.value,     hit.rank
+    hit.field, hit.value, hit.rank
   FROM devices d
   CROSS JOIN term
   LEFT JOIN device_models dm ON dm.id = d.device_model_id
