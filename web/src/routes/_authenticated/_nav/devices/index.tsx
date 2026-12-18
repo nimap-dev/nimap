@@ -1,9 +1,5 @@
-import { compareText } from '#/lib/utils'
-import { useListDeviceModels } from '#/api/device-models/device-models'
 import { useListDevices } from '#/api/devices/devices'
-import { useListDeviceTypes } from '#/api/device-types/device-types'
-import { useListManufacturers } from '#/api/manufacturers/manufacturers'
-import { DeviceResponseStatus, ListDeviceModelsStatusItem } from '#/api/model'
+import { DeviceResponseStatus } from '#/api/model'
 import type { DeviceResponse } from '#/api/model'
 import { DataTable } from '#/components/data-table/data-table'
 import { DataTableColumnHeader } from '#/components/data-table/data-table-column-header'
@@ -11,18 +7,16 @@ import { searchTexts } from '#/components/data-table/data-table-features'
 import type { DataTableFeatures } from '#/components/data-table/data-table-features'
 import { MutedCell } from '#/components/data-table/muted-cell'
 import { TableSkeleton } from '#/components/data-table/table-skeleton'
+import { DeviceFilters } from '#/components/device-filters'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
-import { FilterSelect } from '#/components/filter-select'
 import { RelativeDate } from '#/components/formatted-date'
 import { LifecycleBadge } from '#/components/lifecycle-badge'
 import { Panel } from '#/components/panel'
 import { PrintLabelsDialog } from '#/components/print-labels-dialog'
 import { StatusFilter } from '#/components/status-filter'
 import { TagList } from '#/components/tag-badge'
-import { TagFilter } from '#/components/tag-filter'
 import { Button } from '#/components/ui/button'
 import { useCan } from '#/lib/auth'
-import { formatModelFullName } from '#/lib/device-models'
 import { formatDeviceModel } from '#/lib/devices'
 import {
   DEFAULT_LIFECYCLE_STATUSES,
@@ -255,63 +249,6 @@ function AllDevices() {
     { status: statuses, deviceTypeId, deviceModelId, manufacturerId, tagId },
     { query: { placeholderData: keepPreviousData } },
   )
-  const { data: types } = useListDeviceTypes()
-  const { data: manufacturers } = useListManufacturers()
-  const { data: models } = useListDeviceModels({
-    status: Object.values(ListDeviceModelsStatusItem),
-    deviceTypeId,
-    manufacturerId,
-  })
-
-  const typeOptions =
-    types?.status === 200
-      ? types.data.map((type) => ({
-          value: type.id,
-          label: type.name,
-          icon: <DeviceTypeIcon type={type} />,
-        }))
-      : []
-  const manufacturerOptions =
-    manufacturers?.status === 200
-      ? manufacturers.data.map((manufacturer) => ({
-          value: manufacturer.id,
-          label: manufacturer.name,
-        }))
-      : []
-
-  const pickedModel =
-    models?.status === 200
-      ? models.data.find((model) => model.id === deviceModelId)
-      : undefined
-
-  function setTypeFilter(value: string | undefined) {
-    const keepsModel =
-      pickedModel && (!value || pickedModel.deviceType.id === value)
-    setFilter({
-      deviceTypeId: value,
-      deviceModelId: keepsModel ? deviceModelId : undefined,
-    })
-  }
-
-  function setManufacturerFilter(value: string | undefined) {
-    const keepsModel =
-      pickedModel && (!value || pickedModel.manufacturer.id === value)
-    setFilter({
-      manufacturerId: value,
-      deviceModelId: keepsModel ? deviceModelId : undefined,
-    })
-  }
-
-  const modelOptions =
-    models?.status === 200
-      ? models.data
-          .map((model) => ({
-            value: model.id,
-            label: formatModelFullName(model),
-          }))
-          .sort((a, b) => compareText(a.label, b.label))
-      : []
-
   const newDevice = canWrite && (
     <Button
       size="icon"
@@ -348,31 +285,9 @@ function AllDevices() {
         searchPlaceholder={t('list.search')}
         actions={
           <>
-            <FilterSelect
-              label={t('list.filterType')}
-              anyLabel={t('list.anyType')}
-              value={deviceTypeId}
-              onChange={setTypeFilter}
-              options={typeOptions}
-            />
-            <FilterSelect
-              label={t('list.filterManufacturer')}
-              anyLabel={t('list.anyManufacturer')}
-              value={manufacturerId}
-              onChange={setManufacturerFilter}
-              options={manufacturerOptions}
-            />
-            <FilterSelect
-              label={t('list.filterModel')}
-              anyLabel={t('list.anyModel')}
-              value={deviceModelId}
-              onChange={(value) => setFilter({ deviceModelId: value })}
-              options={modelOptions}
-            />
-            <TagFilter
-              kind="device"
-              value={tagId}
-              onChange={(value) => setFilter({ tagId: value })}
+            <DeviceFilters
+              value={{ deviceTypeId, deviceModelId, manufacturerId, tagId }}
+              onChange={setFilter}
             />
             <StatusFilter
               value={statuses}

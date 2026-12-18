@@ -48,6 +48,16 @@ export default {
   },
   map: {
     background: 'Podkladová mapa',
+    layers: 'Vrstvy',
+    layer: {
+      plan: 'Podklad půdorysu',
+      rooms: 'Místnosti',
+      devices: 'Zařízení',
+    },
+    filter: 'Filtr',
+    filterRoom: 'Filtrovat podle místnosti',
+    anyRoom: 'Všechny místnosti',
+    clearFilters: 'Zrušit filtry',
   },
   switcher: {
     label: 'Podlaží',

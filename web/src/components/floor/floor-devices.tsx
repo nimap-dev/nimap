@@ -1,3 +1,5 @@
+import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
+import { useFloorLayers } from '#/components/floor/floor-view'
 import {
   getListDeviceTypesQueryKey,
   useListDeviceTypes,
@@ -39,7 +41,6 @@ import { roomAt } from '#/lib/floor-plan'
 import type { LngLat } from '#/lib/floor-plan'
 import { usePlanEditor } from '#/lib/plan-editor'
 import { cn, containsFilter } from '#/lib/utils'
-import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, ExternalLink, MapPin, Move, Plus, X } from 'lucide-react'
 import type { Marker as MapLibreMarker } from 'maplibre-gl'
@@ -114,11 +115,21 @@ export function FloorDevices() {
   const [labels, setLabels] = useState(false)
   const [, setSettled] = useState(0)
 
+  const { isShown, filters } = useFloorLayers()
+
   const { data } = useListDevices(
-    { floorId: floorId ?? '', placement: 'placed' },
-    { query: { enabled: floorId !== undefined } },
+    { floorId: floorId ?? '', placement: 'placed', ...filters },
+    {
+      query: {
+        enabled: floorId !== undefined,
+        placeholderData: keepPreviousData,
+      },
+    },
   )
-  const listed = floorId && data?.status === 200 ? data.data : []
+  // With the layer off only the device asked for stays, so search still
+  // shows where it is.
+  const listed =
+    floorId && data?.status === 200 && isShown('devices') ? data.data : []
 
   // The list holds planned and active devices; one opened from elsewhere is
   // drawn whatever its status, so "show on plan" has something to show.

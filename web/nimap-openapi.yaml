@@ -2115,6 +2115,100 @@ components:
         - icon
         - sortOrder
       type: object
+    SearchPlace:
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+      type: object
+    SearchResult:
+      additionalProperties: false
+      properties:
+        building:
+          $ref: "#/components/schemas/SearchPlace"
+          description: "Where the record is: a device's current building, a floor's or room's building"
+        code:
+          description: A device's short code, a room's number or a VLAN's ID
+          type: string
+        color:
+          description: The device type's or tag's color
+          type: string
+        detail:
+          description: "A short second line: a device's model, a building's location, a model's manufacturer or a subnet's name"
+          type: string
+        floor:
+          $ref: "#/components/schemas/SearchPlace"
+        icon:
+          description: The device or room type's icon
+          type: string
+        id:
+          type: string
+        kind:
+          enum:
+            - device
+            - location
+            - building
+            - floor
+            - room
+            - deviceModel
+            - manufacturer
+            - vlan
+            - subnet
+            - tag
+          type: string
+        matchedField:
+          description: Which field matched; contains means the subnet holds the searched address
+          enum:
+            - name
+            - code
+            - ip
+            - serialNumber
+            - inventoryNumber
+            - physicalLabel
+            - hostname
+            - model
+            - manufacturer
+            - address
+            - number
+            - partNumber
+            - prefix
+            - contains
+          type: string
+        matchedValue:
+          description: That field's value
+          type: string
+        room:
+          $ref: "#/components/schemas/SearchPlace"
+        status:
+          description: Absent for records without a lifecycle, such as manufacturers and tags
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+        tagKind:
+          description: What a tag is for
+          enum:
+            - device
+            - device_model
+            - manufacturer
+          type: string
+        title:
+          description: The record's name; a subnet's prefix
+          type: string
+      required:
+        - kind
+        - id
+        - title
+        - matchedField
+        - matchedValue
+      type: object
     SetDevicePlacementRequest:
       additionalProperties: false
       properties:
@@ -5887,6 +5981,65 @@ paths:
       summary: Updates the status of the room with the provided id
       tags:
         - rooms
+  /api/search:
+    get:
+      description: Searches devices, locations, buildings, floors, rooms, models, manufacturers, VLANs, subnets and tags. Exact matches come first, then matches at the start of a field, then anywhere in it. A full IP address also finds the most specific subnet that holds it.
+      operationId: search
+      parameters:
+        - description: Text to look for, regardless of case and diacritics. Shorter than two characters finds nothing.
+          explode: false
+          in: query
+          name: q
+          schema:
+            description: Text to look for, regardless of case and diacritics. Shorter than two characters finds nothing.
+            maxLength: 200
+            type: string
+        - description: Lifecycle statuses to include. Defaults to planned and active. Records without a lifecycle are always included.
+          explode: false
+          in: query
+          name: status
+          schema:
+            description: Lifecycle statuses to include. Defaults to planned and active. Records without a lifecycle are always included.
+            items:
+              enum:
+                - planned
+                - active
+                - decommissioned
+                - archived
+              type: string
+            type: array
+        - description: The most results of each kind
+          explode: false
+          in: query
+          name: limit
+          schema:
+            default: 10
+            description: The most results of each kind
+            format: int32
+            maximum: 50
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/SearchResult"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Finds records by name, code, address, serial or inventory number and the like
+      tags:
+        - search
   /api/subnets:
     get:
       operationId: list-subnets

@@ -1,3 +1,4 @@
+import { useMapLayers } from '#/components/map/map-layers'
 import { useGetBuilding, useListBuildings } from '#/api/buildings/buildings'
 import type { listBuildingsResponse } from '#/api/buildings/buildings'
 import { useMemo } from 'react'
@@ -28,6 +29,8 @@ function toFeatures(data: listBuildingsResponse) {
 }
 
 export function BuildingsSource() {
+  const { isShown } = useMapLayers()
+  const visibility = isShown('buildings') ? 'visible' : 'none'
   const colors = useMapColors()
   const matchRoute = useMatchRoute()
   const viewed = matchRoute({ to: '/buildings/$buildingId' })
@@ -75,6 +78,7 @@ export function BuildingsSource() {
       <Layer
         id="buildings"
         type="fill"
+        layout={{ visibility }}
         paint={{
           'fill-color': [
             'match',
@@ -95,6 +99,7 @@ export function BuildingsSource() {
         type="symbol"
         minzoom={15}
         layout={{
+          visibility,
           'text-field': ['get', 'name'],
           'text-font': ['Noto Sans Bold'],
           'text-size': 11,

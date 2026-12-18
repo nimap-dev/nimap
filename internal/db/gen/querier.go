@@ -132,6 +132,7 @@ type Querier interface {
 	MoveDevicesOnFloor(ctx context.Context, arg MoveDevicesOnFloorParams) (int64, error)
 	MoveRoomsOnFloor(ctx context.Context, arg MoveRoomsOnFloorParams) (int64, error)
 	PrepareRoomOutlines(ctx context.Context, arg PrepareRoomOutlinesParams) ([]PrepareRoomOutlinesRow, error)
+	Search(ctx context.Context, arg SearchParams) ([]SearchRow, error)
 	SuggestLocationForFootprint(ctx context.Context, footprint string) (SuggestLocationForFootprintRow, error)
 	TouchAPIKey(ctx context.Context, id uuid.UUID) error
 	TouchUserIdentity(ctx context.Context, arg TouchUserIdentityParams) error

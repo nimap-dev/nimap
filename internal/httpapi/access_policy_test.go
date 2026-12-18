@@ -149,6 +149,9 @@ var wantPolicy = map[string]policy{
 	"create-tag": {permission: auth.WriteRecords},
 	"update-tag": {permission: auth.WriteRecords},
 	"delete-tag": {permission: auth.WriteRecords},
+
+	// search
+	"search": {permission: auth.ReadRecords},
 }
 
 func TestEveryOperationIsGuarded(t *testing.T) {

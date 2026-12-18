@@ -1,18 +1,31 @@
 import { AppSidebarNav, MapPanel } from '#/components/app-sidebar'
 import { FloorMap } from '#/components/floor/floor-map'
 import { DevicePlacementProvider } from '#/components/floor/device-placement'
-import { FloorViewProvider } from '#/components/floor/floor-view'
+import {
+  FloorViewProvider,
+  floorViewSearchSchema,
+  RETAINED_FLOOR_VIEW_PARAMS,
+} from '#/components/floor/floor-view'
 import { Button } from '#/components/ui/button'
 import { SidebarInset } from '#/components/ui/sidebar'
 import { MapProvider } from '#/lib/map'
 import { PlanEditorProvider } from '#/lib/plan-editor'
 import { cn } from '#/lib/utils'
-import { createFileRoute, Outlet, useMatchRoute } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Outlet,
+  retainSearchParams,
+  useMatchRoute,
+} from '@tanstack/react-router'
 import { PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export const Route = createFileRoute('/_authenticated/_floor')({
+  validateSearch: floorViewSearchSchema,
+  search: {
+    middlewares: [retainSearchParams([...RETAINED_FLOOR_VIEW_PARAMS])],
+  },
   component: RouteComponent,
 })
 

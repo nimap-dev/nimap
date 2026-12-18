@@ -48,6 +48,16 @@ export default {
   },
   map: {
     background: 'Background map',
+    layers: 'Layers',
+    layer: {
+      plan: 'Floor plan',
+      rooms: 'Rooms',
+      devices: 'Devices',
+    },
+    filter: 'Filter',
+    filterRoom: 'Filter by room',
+    anyRoom: 'All rooms',
+    clearFilters: 'Clear filters',
   },
   switcher: {
     label: 'Floors',

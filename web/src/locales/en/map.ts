@@ -1,5 +1,10 @@
 /** The world map: its search box and the side panel toggle. */
 export default {
+  layers: {
+    label: 'Layers',
+    buildings: 'Buildings',
+    locations: 'Location areas',
+  },
   panel: {
     collapse: 'Collapse panel',
     expand: 'Expand panel',

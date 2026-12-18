@@ -8,7 +8,7 @@ import type { ExpressionSpecification } from 'maplibre-gl'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Layer, Source } from 'react-map-gl/maplibre'
-import { useFloorView } from './floor-view'
+import { useFloorLayers, useFloorView } from './floor-view'
 
 const SELECTED: ExpressionSpecification = ['==', ['get', 'selected'], true]
 
@@ -136,6 +136,8 @@ export function FloorSource() {
   const colors = useMapColors()
   const { floorId, buildingId, selectedRoomId, editedRoomId } = useViewedFloor()
   const footprint = useViewedFootprint(buildingId)
+  const { isShown } = useFloorLayers()
+  const roomsVisibility = isShown('rooms') ? 'visible' : 'none'
 
   const { data: roomsData } = useListRooms(
     { floorId: floorId ?? '' },
@@ -196,6 +198,7 @@ export function FloorSource() {
         <Layer
           id="floor-rooms"
           type="fill"
+          layout={{ visibility: roomsVisibility }}
           paint={{
             'fill-color': colors.room,
             'fill-opacity': ['case', SELECTED, 0.45, 0.18],
@@ -204,6 +207,7 @@ export function FloorSource() {
         <Layer
           id="floor-rooms-outline"
           type="line"
+          layout={{ visibility: roomsVisibility }}
           paint={{
             'line-color': colors.room,
             'line-width': ['case', SELECTED, 2.5, 1.25],
@@ -214,6 +218,7 @@ export function FloorSource() {
           type="symbol"
           minzoom={17}
           layout={{
+            visibility: roomsVisibility,
             'text-field': ['get', 'name'],
             'text-font': ['Noto Sans Bold'],
             'text-size': 11,

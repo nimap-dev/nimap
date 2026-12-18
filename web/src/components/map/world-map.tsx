@@ -1,3 +1,4 @@
+import { MapLayersMenu } from '#/components/map/map-layers'
 import { useListBuildings } from '#/api/buildings/buildings'
 import { useListLocations } from '#/api/locations/locations'
 import { multiPolygonBounds, useWorldMap } from '#/lib/map'
@@ -216,6 +217,7 @@ export function WorldMap() {
       <LocationsSource />
       <BuildingsSource />
       <MapSearch />
+      <MapLayersMenu />
 
       {point && (
         <Marker

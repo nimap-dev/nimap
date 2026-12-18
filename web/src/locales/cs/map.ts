@@ -1,4 +1,9 @@
 export default {
+  layers: {
+    label: 'Vrstvy',
+    buildings: 'Budovy',
+    locations: 'Oblasti lokací',
+  },
   panel: {
     collapse: 'Sbalit panel',
     expand: 'Rozbalit panel',

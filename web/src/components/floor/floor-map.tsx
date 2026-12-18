@@ -1,3 +1,8 @@
+import {
+  FloorFilterBar,
+  FloorFilterToggle,
+  FloorLayersMenu,
+} from '#/components/floor/floor-layers'
 import { useGetDevice } from '#/api/devices/devices'
 import { useListFloorPlanVersions } from '#/api/floor-plans/floor-plans'
 import { MAP_STYLES } from '#/components/map/world-map'
@@ -69,6 +74,7 @@ export function FloorMap() {
   const navigate = useNavigate()
   const drawRef = useRef<TerraDraw | null>(null)
   const [hovering, setHovering] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const canWrite = useCan('records:write')
   const { mode: placement, setMode: setPlacement } = useDevicePlacement()
   const placementClick = usePlacementClick()
@@ -346,43 +352,53 @@ export function FloorMap() {
 
       {/* Nothing to switch or place on while no floor is found. */}
       {buildingId && (
-        <div className="absolute top-2.5 left-2.5 z-10 flex gap-1.5">
-          <Button
-            variant={basemap ? 'default' : 'outline'}
-            size="sm"
-            aria-pressed={basemap}
-            onClick={() => setBasemap(!basemap)}
-            className={cn(
-              'shadow-sm',
-              !basemap && 'bg-background dark:bg-background',
-            )}
-          >
-            <MapIcon />
-            {t('map.background')}
-          </Button>
-
-          {canPlace && (
+        <div className="pointer-events-none absolute top-2.5 right-24 left-2.5 z-10 flex flex-col items-start gap-1.5 *:pointer-events-auto">
+          <div className="flex flex-wrap gap-1.5">
             <Button
-              variant={placement.kind === 'idle' ? 'outline' : 'default'}
+              variant={basemap ? 'default' : 'outline'}
               size="sm"
-              aria-pressed={placement.kind !== 'idle'}
-              title={t('devices:placement.addHint')}
-              onClick={() =>
-                setPlacement(
-                  placement.kind === 'idle'
-                    ? { kind: 'picking' }
-                    : { kind: 'idle' },
-                )
-              }
+              aria-pressed={basemap}
+              onClick={() => setBasemap(!basemap)}
               className={cn(
                 'shadow-sm',
-                placement.kind === 'idle' && 'bg-background dark:bg-background',
+                !basemap && 'bg-background dark:bg-background',
               )}
             >
-              <Plus />
-              {t('devices:placement.add')}
+              <MapIcon />
+              {t('map.background')}
             </Button>
-          )}
+
+            <FloorLayersMenu />
+            <FloorFilterToggle
+              open={filtersOpen}
+              onOpenChange={setFiltersOpen}
+            />
+
+            {canPlace && (
+              <Button
+                variant={placement.kind === 'idle' ? 'outline' : 'default'}
+                size="sm"
+                aria-pressed={placement.kind !== 'idle'}
+                title={t('devices:placement.addHint')}
+                onClick={() =>
+                  setPlacement(
+                    placement.kind === 'idle'
+                      ? { kind: 'picking' }
+                      : { kind: 'idle' },
+                  )
+                }
+                className={cn(
+                  'shadow-sm',
+                  placement.kind === 'idle' &&
+                    'bg-background dark:bg-background',
+                )}
+              >
+                <Plus />
+                {t('devices:placement.add')}
+              </Button>
+            )}
+          </div>
+          {filtersOpen && <FloorFilterBar />}
         </div>
       )}
 

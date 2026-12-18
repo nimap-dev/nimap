@@ -1,6 +1,7 @@
 import { useListBuildings } from '#/api/buildings/buildings'
 import { useListLocations } from '#/api/locations/locations'
 import { Input } from '#/components/ui/input'
+import { useDebounced } from '#/hooks/use-debounced'
 import { formatAddress } from '#/lib/address'
 import type { Bounds } from '#/lib/map'
 import { multiPolygonBounds, useWorldMap } from '#/lib/map'
@@ -15,7 +16,7 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { useId, useMemo, useRef, useState, useEffect } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { Marker } from 'react-map-gl/maplibre'
 import { useTranslation } from 'react-i18next'
 
@@ -102,17 +103,6 @@ async function searchPlaces(
       bounds: box && ([box[2], box[0], box[3], box[1]] as Bounds),
     }
   })
-}
-
-function useDebounced(value: string, delay: number) {
-  const [debounced, setDebounced] = useState(value)
-
-  useEffect(() => {
-    const timeout = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(timeout)
-  }, [value, delay])
-
-  return debounced
 }
 
 /**

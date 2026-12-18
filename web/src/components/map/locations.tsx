@@ -1,3 +1,4 @@
+import { useMapLayers } from '#/components/map/map-layers'
 import { useGetLocation, useListLocations } from '#/api/locations/locations'
 import type { listLocationsResponse } from '#/api/locations/locations'
 import { useMatchRoute } from '@tanstack/react-router'
@@ -40,6 +41,8 @@ function toFeatures(
 }
 
 export function LocationsSource() {
+  const { isShown } = useMapLayers()
+  const visibility = isShown('locations') ? 'visible' : 'none'
   const matchRoute = useMatchRoute()
   const colors = useMapColors()
   const viewed = matchRoute({ to: '/locations/$locationId' })
@@ -88,11 +91,13 @@ export function LocationsSource() {
       <Layer
         id="locations-fill"
         type="fill"
+        layout={{ visibility }}
         paint={{ 'fill-color': colors.location, 'fill-opacity': 0.05 }}
       />
       <Layer
         id="locations-outline"
         type="line"
+        layout={{ visibility }}
         paint={{
           'line-color': colors.location,
           // Width is the only thing marking the location you opened.
@@ -103,6 +108,7 @@ export function LocationsSource() {
         id="locations-label"
         type="symbol"
         layout={{
+          visibility,
           'symbol-placement': 'line',
           'text-field': ['get', 'name'],
           'text-font': ['Noto Sans Bold'],

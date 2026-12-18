@@ -10,6 +10,7 @@ import {
   Network,
   Router,
   ScanQrCode,
+  Search,
   Server,
   Tag,
   Waypoints,
@@ -166,15 +167,24 @@ export function AppSidebarNav() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-        <CommandPalette
-          open={commandPaletteOpen}
-          onOpenChange={setCommandPaletteOpen}
-        />
       </SidebarHeader>
+      <CommandPalette
+        open={commandPaletteOpen}
+        onOpenChange={setCommandPaletteOpen}
+      />
       <SidebarContent className="flex-none md:flex-1">
         <SidebarGroup className="p-0 md:p-2">
           <SidebarGroupContent className="px-1.5 md:px-0">
             <SidebarMenu className="flex-row gap-1 md:flex-col md:gap-0">
+              <SidebarMenuItem className="md:hidden">
+                <SidebarMenuButton
+                  className="size-11 justify-center p-0 [&_svg]:size-6"
+                  onClick={() => setCommandPaletteOpen(true)}
+                >
+                  <Search />
+                  <span className="sr-only">{t('palette.search')}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {navMain.map((item) => (
                 <SidebarMenuItem key={item.to}>
                   {'children' in item ? (

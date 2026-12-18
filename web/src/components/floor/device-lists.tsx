@@ -1,3 +1,4 @@
+import { useFloorLayers } from '#/components/floor/floor-view'
 import { useListDevices } from '#/api/devices/devices'
 import type { DeviceResponse, RoomResponse } from '#/api/model'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
@@ -100,7 +101,8 @@ export function FloorDeviceList({ floorId }: { floorId: string }) {
   const canWrite = useCan('records:write')
   const { setMode } = useDevicePlacement()
 
-  const { data } = useListDevices({ floorId, placement: 'placed' })
+  const { filters, filterCount, setFilters } = useFloorLayers()
+  const { data } = useListDevices({ floorId, placement: 'placed', ...filters })
   const devices = data?.status === 200 ? data.data : []
 
   const { data: unplacedData } = useListDevices(
@@ -111,10 +113,34 @@ export function FloorDeviceList({ floorId }: { floorId: string }) {
 
   return (
     <>
+      {filterCount > 0 && (
+        <p className="flex items-center justify-between gap-2 rounded-lg border border-dashed px-3 py-1.5 text-xs text-muted-foreground">
+          {t('placement.filtered', { count: filterCount })}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              setFilters({
+                deviceTypeId: undefined,
+                deviceModelId: undefined,
+                manufacturerId: undefined,
+                tagId: undefined,
+                roomId: undefined,
+              })
+            }
+          >
+            {t('placement.clearFilters')}
+          </Button>
+        </p>
+      )}
       <RelatedList
         count={devices.length}
         title={t('list.title')}
-        empty={t('placement.noneOnFloor')}
+        empty={
+          filterCount > 0
+            ? t('placement.noneMatching')
+            : t('placement.noneOnFloor')
+        }
         action={
           canWrite && (
             <div className="flex gap-1">

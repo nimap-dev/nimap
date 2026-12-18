@@ -1,15 +1,23 @@
+import { mapViewSearchSchema } from '#/components/map/map-layers'
 import { AppSidebarNav, MapPanel } from '#/components/app-sidebar'
 import { WorldMap } from '#/components/map/world-map'
 import { Button } from '#/components/ui/button'
 import { SidebarInset } from '#/components/ui/sidebar'
 import { cn } from '#/lib/utils'
 import { MapProvider } from '#/lib/map'
-import { createFileRoute, Outlet, useMatchRoute } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Outlet,
+  retainSearchParams,
+  useMatchRoute,
+} from '@tanstack/react-router'
 import { PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export const Route = createFileRoute('/_authenticated/_map')({
+  validateSearch: mapViewSearchSchema,
+  search: { middlewares: [retainSearchParams(['hide'])] },
   component: RouteComponent,
 })
 

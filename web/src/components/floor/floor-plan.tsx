@@ -1,3 +1,4 @@
+import { useFloorLayers } from '#/components/floor/floor-view'
 import { useListFloorPlanVersions } from '#/api/floor-plans/floor-plans'
 import { useMapColors } from '#/components/map/colors'
 import {
@@ -38,6 +39,7 @@ const CHECKED: ExpressionSpecification = ['==', ['get', 'checked'], true]
 export function FloorPlanSource() {
   const { floorId } = useViewedFloor()
   const editor = usePlanEditor()
+  const { isShown } = useFloorLayers()
 
   const { data } = useListFloorPlanVersions(floorId ?? '', {
     query: { enabled: floorId !== undefined },
@@ -94,6 +96,9 @@ export function FloorPlanSource() {
           <Layer
             id="floor-plan-active"
             type="raster"
+            layout={{
+              visibility: editor || isShown('plan') ? 'visible' : 'none',
+            }}
             beforeId={editedCorners ? EDITED_LAYER : FLOOR_OVERLAY_LAYER}
             paint={{
               'raster-opacity': editor ? 0.35 : 1,
