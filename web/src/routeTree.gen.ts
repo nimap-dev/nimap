@@ -39,6 +39,7 @@ import { Route as AuthenticatedNavAdminUsersIndexRouteImport } from './routes/_a
 import { Route as AuthenticatedNavAdminUsersUserIdRouteImport } from './routes/_authenticated/_nav/admin.users.$userId'
 import { Route as AuthenticatedNavAdminUsersNewRouteImport } from './routes/_authenticated/_nav/admin.users.new'
 import { Route as AuthenticatedNavDevicesDeviceIdEditRouteImport } from './routes/_authenticated/_nav/devices/$deviceId_.edit'
+import { Route as AuthenticatedNavDevicesLogicalLocationsIndexRouteImport } from './routes/_authenticated/_nav/devices/logical-locations.index'
 import { Route as AuthenticatedNavDevicesManufacturersIndexRouteImport } from './routes/_authenticated/_nav/devices/manufacturers.index'
 import { Route as AuthenticatedNavDevicesManufacturersManufacturerIdRouteImport } from './routes/_authenticated/_nav/devices/manufacturers.$manufacturerId'
 import { Route as AuthenticatedNavDevicesManufacturersNewRouteImport } from './routes/_authenticated/_nav/devices/manufacturers.new'
@@ -231,6 +232,12 @@ const AuthenticatedNavDevicesDeviceIdEditRoute =
     path: '/devices/$deviceId/edit',
     getParentRoute: () => AuthenticatedNavRoute,
   } as any)
+const AuthenticatedNavDevicesLogicalLocationsIndexRoute =
+  AuthenticatedNavDevicesLogicalLocationsIndexRouteImport.update({
+    id: '/devices/logical-locations/',
+    path: '/devices/logical-locations/',
+    getParentRoute: () => AuthenticatedNavRoute,
+  } as any)
 const AuthenticatedNavDevicesManufacturersIndexRoute =
   AuthenticatedNavDevicesManufacturersIndexRouteImport.update({
     id: '/devices/manufacturers/',
@@ -405,6 +412,7 @@ export interface FileRoutesByFullPath {
   '/network/vlans/$vlanId': typeof AuthenticatedNavNetworkVlansVlanIdRoute
   '/network/vlans/new': typeof AuthenticatedNavNetworkVlansNewRoute
   '/admin/users/': typeof AuthenticatedNavAdminUsersIndexRoute
+  '/devices/logical-locations/': typeof AuthenticatedNavDevicesLogicalLocationsIndexRoute
   '/devices/manufacturers/': typeof AuthenticatedNavDevicesManufacturersIndexRoute
   '/devices/models/': typeof AuthenticatedNavDevicesModelsIndexRoute
   '/devices/tags/': typeof AuthenticatedNavDevicesTagsIndexRoute
@@ -454,6 +462,7 @@ export interface FileRoutesByTo {
   '/network/vlans/$vlanId': typeof AuthenticatedNavNetworkVlansVlanIdRoute
   '/network/vlans/new': typeof AuthenticatedNavNetworkVlansNewRoute
   '/admin/users': typeof AuthenticatedNavAdminUsersIndexRoute
+  '/devices/logical-locations': typeof AuthenticatedNavDevicesLogicalLocationsIndexRoute
   '/devices/manufacturers': typeof AuthenticatedNavDevicesManufacturersIndexRoute
   '/devices/models': typeof AuthenticatedNavDevicesModelsIndexRoute
   '/devices/tags': typeof AuthenticatedNavDevicesTagsIndexRoute
@@ -510,6 +519,7 @@ export interface FileRoutesById {
   '/_authenticated/_nav/network/vlans/$vlanId': typeof AuthenticatedNavNetworkVlansVlanIdRoute
   '/_authenticated/_nav/network/vlans/new': typeof AuthenticatedNavNetworkVlansNewRoute
   '/_authenticated/_nav/admin/users/': typeof AuthenticatedNavAdminUsersIndexRoute
+  '/_authenticated/_nav/devices/logical-locations/': typeof AuthenticatedNavDevicesLogicalLocationsIndexRoute
   '/_authenticated/_nav/devices/manufacturers/': typeof AuthenticatedNavDevicesManufacturersIndexRoute
   '/_authenticated/_nav/devices/models/': typeof AuthenticatedNavDevicesModelsIndexRoute
   '/_authenticated/_nav/devices/tags/': typeof AuthenticatedNavDevicesTagsIndexRoute
@@ -563,6 +573,7 @@ export interface FileRouteTypes {
     | '/network/vlans/$vlanId'
     | '/network/vlans/new'
     | '/admin/users/'
+    | '/devices/logical-locations/'
     | '/devices/manufacturers/'
     | '/devices/models/'
     | '/devices/tags/'
@@ -612,6 +623,7 @@ export interface FileRouteTypes {
     | '/network/vlans/$vlanId'
     | '/network/vlans/new'
     | '/admin/users'
+    | '/devices/logical-locations'
     | '/devices/manufacturers'
     | '/devices/models'
     | '/devices/tags'
@@ -667,6 +679,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_nav/network/vlans/$vlanId'
     | '/_authenticated/_nav/network/vlans/new'
     | '/_authenticated/_nav/admin/users/'
+    | '/_authenticated/_nav/devices/logical-locations/'
     | '/_authenticated/_nav/devices/manufacturers/'
     | '/_authenticated/_nav/devices/models/'
     | '/_authenticated/_nav/devices/tags/'
@@ -899,6 +912,13 @@ declare module '@tanstack/react-router' {
       path: '/devices/$deviceId/edit'
       fullPath: '/devices/$deviceId/edit'
       preLoaderRoute: typeof AuthenticatedNavDevicesDeviceIdEditRouteImport
+      parentRoute: typeof AuthenticatedNavRoute
+    }
+    '/_authenticated/_nav/devices/logical-locations/': {
+      id: '/_authenticated/_nav/devices/logical-locations/'
+      path: '/devices/logical-locations'
+      fullPath: '/devices/logical-locations/'
+      preLoaderRoute: typeof AuthenticatedNavDevicesLogicalLocationsIndexRouteImport
       parentRoute: typeof AuthenticatedNavRoute
     }
     '/_authenticated/_nav/devices/manufacturers/': {
@@ -1194,6 +1214,7 @@ interface AuthenticatedNavRouteChildren {
   AuthenticatedNavNetworkSubnetsNewRoute: typeof AuthenticatedNavNetworkSubnetsNewRoute
   AuthenticatedNavNetworkVlansVlanIdRoute: typeof AuthenticatedNavNetworkVlansVlanIdRoute
   AuthenticatedNavNetworkVlansNewRoute: typeof AuthenticatedNavNetworkVlansNewRoute
+  AuthenticatedNavDevicesLogicalLocationsIndexRoute: typeof AuthenticatedNavDevicesLogicalLocationsIndexRoute
   AuthenticatedNavDevicesManufacturersIndexRoute: typeof AuthenticatedNavDevicesManufacturersIndexRoute
   AuthenticatedNavDevicesModelsIndexRoute: typeof AuthenticatedNavDevicesModelsIndexRoute
   AuthenticatedNavDevicesTagsIndexRoute: typeof AuthenticatedNavDevicesTagsIndexRoute
@@ -1228,6 +1249,8 @@ const AuthenticatedNavRouteChildren: AuthenticatedNavRouteChildren = {
   AuthenticatedNavNetworkVlansVlanIdRoute:
     AuthenticatedNavNetworkVlansVlanIdRoute,
   AuthenticatedNavNetworkVlansNewRoute: AuthenticatedNavNetworkVlansNewRoute,
+  AuthenticatedNavDevicesLogicalLocationsIndexRoute:
+    AuthenticatedNavDevicesLogicalLocationsIndexRoute,
   AuthenticatedNavDevicesManufacturersIndexRoute:
     AuthenticatedNavDevicesManufacturersIndexRoute,
   AuthenticatedNavDevicesModelsIndexRoute:

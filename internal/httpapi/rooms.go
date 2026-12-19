@@ -101,7 +101,8 @@ type UpdateRoomInput struct {
 }
 
 type UpdateRoomStatusRequest struct {
-	Status apitypes.LifecycleStatus `json:"status"`
+	Status  apitypes.LifecycleStatus `json:"status"`
+	Devices *DecommissionDevices     `json:"devices,omitempty" doc:"What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any"`
 }
 
 type UpdateRoomStatusInput struct {
@@ -363,19 +364,25 @@ func RegisterRooms(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		Tags:        []string{"rooms"},
 		Metadata:    map[string]any{requirePermissionMetaKey: auth.WriteRecords},
 	}, func(ctx context.Context, in *UpdateRoomStatusInput) (*RoomOutput, error) {
-		id, err := q.UpdateRoomStatus(ctx, gen.UpdateRoomStatusParams{
-			ID:     in.ID,
-			Status: gen.LifecycleStatus(in.Body.Status),
-		})
-		if err != nil {
+		err := changeSpaceStatus(ctx, q, pool, "room", in.ID, in.Body.Status, in.Body.Devices, func(qtx *gen.Queries) error {
+			_, err := qtx.UpdateRoomStatus(ctx, gen.UpdateRoomStatusParams{
+				ID:     in.ID,
+				Status: gen.LifecycleStatus(in.Body.Status),
+			})
 			if errors.Is(err, pgx.ErrNoRows) {
-				return nil, huma.Error404NotFound("room not found")
+				return huma.Error404NotFound("room not found")
+			}
+			if err != nil {
+				return huma.Error500InternalServerError("room status update failed")
 			}
 
-			return nil, huma.Error500InternalServerError("room status update failed")
+			return nil
+		})
+		if err != nil {
+			return nil, err
 		}
 
-		body, err := getRoomResponse(ctx, q, id)
+		body, err := getRoomResponse(ctx, q, in.ID)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("room status update failed")
 		}

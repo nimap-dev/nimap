@@ -152,6 +152,19 @@ var wantPolicy = map[string]policy{
 
 	// search
 	"search": {permission: auth.ReadRecords},
+
+	// logical locations
+	"list-logical-locations":           {permission: auth.ReadRecords},
+	"create-logical-location":          {permission: auth.WriteRecords},
+	"update-logical-location":          {permission: auth.WriteRecords},
+	"update-logical-location-status":   {permission: auth.WriteRecords},
+	"set-default-logical-location":     {permission: auth.WriteRecords},
+	"delete-logical-location":          {permission: auth.WriteRecords},
+	"move-device-to-logical-location":  {permission: auth.WriteRecords},
+	"move-devices-to-logical-location": {permission: auth.WriteRecords},
+
+	// impact
+	"get-space-impact": {permission: auth.ReadRecords},
 }
 
 func TestEveryOperationIsGuarded(t *testing.T) {

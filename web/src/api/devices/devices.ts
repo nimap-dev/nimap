@@ -29,6 +29,8 @@ import type {
   DeviceResponse,
   ErrorModel,
   ListDevicesParams,
+  MoveDeviceToLogicalLocationRequest,
+  MoveDevicesToLogicalLocationInputBody,
   PrintDeviceLabelsRequest,
   SetDevicePlacementRequest,
   UpdateDeviceRequest,
@@ -414,6 +416,103 @@ export const useCreateDevice = <TError = ErrorModel,
       > => {
       return useMutation(getCreateDeviceMutationOptions(options), queryClient);
     }
+    export type moveDevicesToLogicalLocationResponse204 = {
+  data: void
+  status: 204
+}
+
+export type moveDevicesToLogicalLocationResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type moveDevicesToLogicalLocationResponseSuccess = (moveDevicesToLogicalLocationResponse204) & {
+  headers: Headers;
+};
+export type moveDevicesToLogicalLocationResponseError = (moveDevicesToLogicalLocationResponseDefault) & {
+  headers: Headers;
+};
+
+export type moveDevicesToLogicalLocationResponse = (moveDevicesToLogicalLocationResponseSuccess | moveDevicesToLogicalLocationResponseError)
+
+export const getMoveDevicesToLogicalLocationUrl = () => {
+
+
+
+
+  return `/api/devices/logical-location`
+}
+
+/**
+ * All of the devices move or none of them do.
+ * @summary Moves several devices to a logical location at once
+ */
+export const moveDevicesToLogicalLocation = async (moveDevicesToLogicalLocationInputBody: NonReadonly<MoveDevicesToLogicalLocationInputBody>, options?: RequestInit): Promise<moveDevicesToLogicalLocationResponse> => {
+
+  const res = await fetch(getMoveDevicesToLogicalLocationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(moveDevicesToLogicalLocationInputBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: moveDevicesToLogicalLocationResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as moveDevicesToLogicalLocationResponse
+}
+
+
+
+
+
+export const getMoveDevicesToLogicalLocationMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveDevicesToLogicalLocation>>, TError,{data: NonReadonly<MoveDevicesToLogicalLocationInputBody>}, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof moveDevicesToLogicalLocation>>, TError,{data: NonReadonly<MoveDevicesToLogicalLocationInputBody>}, TContext> => {
+
+const mutationKey = ['moveDevicesToLogicalLocation'];
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof moveDevicesToLogicalLocation>>, {data: NonReadonly<MoveDevicesToLogicalLocationInputBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  moveDevicesToLogicalLocation(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MoveDevicesToLogicalLocationMutationResult = NonNullable<Awaited<ReturnType<typeof moveDevicesToLogicalLocation>>>
+    export type MoveDevicesToLogicalLocationMutationBody = NonReadonly<MoveDevicesToLogicalLocationInputBody>
+    export type MoveDevicesToLogicalLocationMutationError = ErrorModel
+
+    /**
+ * @summary Moves several devices to a logical location at once
+ */
+export const useMoveDevicesToLogicalLocation = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveDevicesToLogicalLocation>>, TError,{data: NonReadonly<MoveDevicesToLogicalLocationInputBody>}, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof moveDevicesToLogicalLocation>>,
+        TError,
+        {data: NonReadonly<MoveDevicesToLogicalLocationInputBody>},
+        TContext
+      > => {
+      return useMutation(getMoveDevicesToLogicalLocationMutationOptions(options), queryClient);
+    }
     export type deleteDeviceResponse204 = {
   data: void
   status: 204
@@ -734,6 +833,104 @@ export const useUpdateDevice = <TError = ErrorModel,
       > => {
       return useMutation(getUpdateDeviceMutationOptions(options), queryClient);
     }
+    export type moveDeviceToLogicalLocationResponse200 = {
+  data: DeviceResponse
+  status: 200
+}
+
+export type moveDeviceToLogicalLocationResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type moveDeviceToLogicalLocationResponseSuccess = (moveDeviceToLogicalLocationResponse200) & {
+  headers: Headers;
+};
+export type moveDeviceToLogicalLocationResponseError = (moveDeviceToLogicalLocationResponseDefault) & {
+  headers: Headers;
+};
+
+export type moveDeviceToLogicalLocationResponse = (moveDeviceToLogicalLocationResponseSuccess | moveDeviceToLogicalLocationResponseError)
+
+export const getMoveDeviceToLogicalLocationUrl = (id: string,) => {
+
+
+
+
+  return `/api/devices/${id}/logical-location`
+}
+
+/**
+ * Ends where the device is now, on a floor or in another logical location, so the move stays in its history. Only an active logical location takes devices.
+ * @summary Moves the device to a logical location, such as storage or service
+ */
+export const moveDeviceToLogicalLocation = async (id: string,
+    moveDeviceToLogicalLocationRequest: NonReadonly<MoveDeviceToLogicalLocationRequest>, options?: RequestInit): Promise<moveDeviceToLogicalLocationResponse> => {
+
+  const res = await fetch(getMoveDeviceToLogicalLocationUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(moveDeviceToLogicalLocationRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: moveDeviceToLogicalLocationResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as moveDeviceToLogicalLocationResponse
+}
+
+
+
+
+
+export const getMoveDeviceToLogicalLocationMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveDeviceToLogicalLocation>>, TError,{id: string;data: NonReadonly<MoveDeviceToLogicalLocationRequest>}, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof moveDeviceToLogicalLocation>>, TError,{id: string;data: NonReadonly<MoveDeviceToLogicalLocationRequest>}, TContext> => {
+
+const mutationKey = ['moveDeviceToLogicalLocation'];
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof moveDeviceToLogicalLocation>>, {id: string;data: NonReadonly<MoveDeviceToLogicalLocationRequest>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  moveDeviceToLogicalLocation(id,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MoveDeviceToLogicalLocationMutationResult = NonNullable<Awaited<ReturnType<typeof moveDeviceToLogicalLocation>>>
+    export type MoveDeviceToLogicalLocationMutationBody = NonReadonly<MoveDeviceToLogicalLocationRequest>
+    export type MoveDeviceToLogicalLocationMutationError = ErrorModel
+
+    /**
+ * @summary Moves the device to a logical location, such as storage or service
+ */
+export const useMoveDeviceToLogicalLocation = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveDeviceToLogicalLocation>>, TError,{id: string;data: NonReadonly<MoveDeviceToLogicalLocationRequest>}, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof moveDeviceToLogicalLocation>>,
+        TError,
+        {id: string;data: NonReadonly<MoveDeviceToLogicalLocationRequest>},
+        TContext
+      > => {
+      return useMutation(getMoveDeviceToLogicalLocationMutationOptions(options), queryClient);
+    }
     export type removeDevicePlacementResponse204 = {
   data: void
   status: 204
@@ -762,8 +959,8 @@ export const getRemoveDevicePlacementUrl = (id: string,) => {
 }
 
 /**
- * Ends the current placement only. The device, its data and its placement history stay.
- * @summary Removes the device from the map
+ * Ends the current placement only, leaving the device with no known place. The device, its data and its placement history stay.
+ * @summary Takes the device off the map or out of its logical location
  */
 export const removeDevicePlacement = async (id: string, options?: RequestInit): Promise<removeDevicePlacementResponse> => {
 
@@ -819,7 +1016,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type RemoveDevicePlacementMutationError = ErrorModel
 
     /**
- * @summary Removes the device from the map
+ * @summary Takes the device off the map or out of its logical location
  */
 export const useRemoveDevicePlacement = <TError = ErrorModel,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeDevicePlacement>>, TError,{id: string}, TContext>, fetch?: RequestInit}
@@ -957,7 +1154,7 @@ export const getListDevicePlacementsUrl = (id: string,) => {
 }
 
 /**
- * Each entry is a stay on one floor and in one room. Moving the position within them changes the entry rather than adding one.
+ * Each entry is a stay on one floor and in one room, or in one logical location. Moving the position within a floor and room changes the entry rather than adding one.
  * @summary Returns where the device has been, newest first
  */
 export const listDevicePlacements = async (id: string, options?: RequestInit): Promise<listDevicePlacementsResponse> => {

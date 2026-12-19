@@ -29,7 +29,7 @@ func (q *Queries) CountCurrentPlacementsInRoom(ctx context.Context, roomID *uuid
 const countCurrentPlacementsOnFloor = `-- name: CountCurrentPlacementsOnFloor :one
 SELECT count(*)
 FROM device_placements
-WHERE floor_id = $1
+WHERE floor_id = $1::uuid
   AND removed_at IS NULL
 `
 
@@ -49,7 +49,7 @@ INSERT INTO device_placements (
 )
 VALUES (
   $1,
-  $2,
+  $2::uuid,
   $3,
   ST_GeomFromGeoJSON($4::text)
 )
@@ -75,6 +75,34 @@ func (q *Queries) CreateDevicePlacement(ctx context.Context, arg CreateDevicePla
 	return id, err
 }
 
+const createLogicalPlacements = `-- name: CreateLogicalPlacements :execrows
+INSERT INTO device_placements (
+  device_id,
+  logical_location_id
+)
+SELECT ids.device_id, $1
+FROM unnest($2::uuid[]) AS ids(device_id)
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM device_placements p
+  WHERE p.device_id = ids.device_id
+    AND p.removed_at IS NULL
+)
+`
+
+type CreateLogicalPlacementsParams struct {
+	LogicalLocationID *uuid.UUID
+	DeviceIds         []uuid.UUID
+}
+
+func (q *Queries) CreateLogicalPlacements(ctx context.Context, arg CreateLogicalPlacementsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, createLogicalPlacements, arg.LogicalLocationID, arg.DeviceIds)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const endDevicePlacement = `-- name: EndDevicePlacement :execrows
 UPDATE device_placements
 SET removed_at = now()
@@ -90,10 +118,31 @@ func (q *Queries) EndDevicePlacement(ctx context.Context, deviceID uuid.UUID) (i
 	return result.RowsAffected(), nil
 }
 
+const endDevicePlacements = `-- name: EndDevicePlacements :execrows
+UPDATE device_placements
+SET removed_at = now()
+WHERE device_id = ANY($1::uuid[])
+  AND removed_at IS NULL
+  AND logical_location_id IS DISTINCT FROM $2::uuid
+`
+
+type EndDevicePlacementsParams struct {
+	DeviceIds             []uuid.UUID
+	KeepLogicalLocationID *uuid.UUID
+}
+
+func (q *Queries) EndDevicePlacements(ctx context.Context, arg EndDevicePlacementsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, endDevicePlacements, arg.DeviceIds, arg.KeepLogicalLocationID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const findRoomAtPoint = `-- name: FindRoomAtPoint :one
 SELECT id
 FROM rooms
-WHERE floor_id = $1
+WHERE floor_id = $1::uuid
   AND status = 'active'
   AND outline IS NOT NULL
   AND ST_Covers(outline, ST_GeomFromGeoJSON($2::text))
@@ -125,29 +174,36 @@ SELECT
   r.name AS room_name,
   r.number AS room_number,
   COALESCE(ST_AsGeoJSON(p.position)::text, '')::text AS position,
+  l.id AS logical_location_id,
+  l.code AS logical_location_code,
+  l.name AS logical_location_name,
   p.placed_at,
   p.removed_at
 FROM device_placements p
-JOIN floors f ON f.id = p.floor_id
-JOIN buildings b ON b.id = f.building_id
+LEFT JOIN floors f ON f.id = p.floor_id
+LEFT JOIN buildings b ON b.id = f.building_id
 LEFT JOIN rooms r ON r.id = p.room_id
+LEFT JOIN logical_locations l ON l.id = p.logical_location_id
 WHERE p.device_id = $1
 ORDER BY p.placed_at DESC
 `
 
 type ListDevicePlacementsRow struct {
-	ID           uuid.UUID
-	FloorID      uuid.UUID
-	FloorName    string
-	FloorNumber  int16
-	BuildingID   uuid.UUID
-	BuildingName string
-	RoomID       *uuid.UUID
-	RoomName     *string
-	RoomNumber   *string
-	Position     string
-	PlacedAt     time.Time
-	RemovedAt    *time.Time
+	ID                  uuid.UUID
+	FloorID             *uuid.UUID
+	FloorName           *string
+	FloorNumber         *int16
+	BuildingID          *uuid.UUID
+	BuildingName        *string
+	RoomID              *uuid.UUID
+	RoomName            *string
+	RoomNumber          *string
+	Position            string
+	LogicalLocationID   *uuid.UUID
+	LogicalLocationCode *string
+	LogicalLocationName *string
+	PlacedAt            time.Time
+	RemovedAt           *time.Time
 }
 
 func (q *Queries) ListDevicePlacements(ctx context.Context, deviceID uuid.UUID) ([]ListDevicePlacementsRow, error) {
@@ -170,6 +226,9 @@ func (q *Queries) ListDevicePlacements(ctx context.Context, deviceID uuid.UUID) 
 			&i.RoomName,
 			&i.RoomNumber,
 			&i.Position,
+			&i.LogicalLocationID,
+			&i.LogicalLocationCode,
+			&i.LogicalLocationName,
 			&i.PlacedAt,
 			&i.RemovedAt,
 		); err != nil {
@@ -193,7 +252,7 @@ FOR UPDATE
 
 type LockCurrentDevicePlacementRow struct {
 	ID      uuid.UUID
-	FloorID uuid.UUID
+	FloorID *uuid.UUID
 	RoomID  *uuid.UUID
 }
 
@@ -216,7 +275,7 @@ SET
     ),
     4326
   )
-WHERE floor_id = $7
+WHERE floor_id = $7::uuid
   AND position IS NOT NULL
 `
 

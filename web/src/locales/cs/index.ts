@@ -20,6 +20,7 @@ import tags from './tags'
 import vlans from './vlans'
 import subnets from './subnets'
 import labels from './labels'
+import logicalLocations from './logicalLocations'
 
 export default {
   common,
@@ -42,4 +43,5 @@ export default {
   vlans,
   subnets,
   labels,
+  logicalLocations,
 } satisfies Translation<typeof en>

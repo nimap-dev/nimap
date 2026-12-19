@@ -5,6 +5,7 @@ export default {
   devices: 'Zařízení',
   manufacturers: 'Výrobci',
   deviceModels: 'Modely zařízení',
+  logicalLocations: 'Logická umístění',
   tags: 'Štítky',
   network: 'Síť',
   subnets: 'Podsítě',

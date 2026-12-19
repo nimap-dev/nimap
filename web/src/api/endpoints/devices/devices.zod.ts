@@ -49,7 +49,8 @@ export const ListDevicesQueryParams = zod.object({
   "floorId": zod.string().optional().describe('Only return devices placed on this floor.'),
   "roomId": zod.string().optional().describe('Only return devices placed in this room.'),
   "buildingId": zod.string().optional().describe('Only return devices placed in this building.'),
-  "placement": zod.enum(['placed', 'unplaced']).optional().describe('Only return devices that are placed somewhere, or only those that are not.'),
+  "placement": zod.array(zod.enum(['floor', 'logical', 'none'])).optional().describe('Only return devices that are on a floor, in a logical location, or with no known place; any of those given.'),
+  "logicalLocationId": zod.array(zod.string()).optional().describe('Only return devices in one of these logical locations.'),
   "tagId": zod.array(zod.string()).optional().describe('Only return devices with at least one of these tags.')
 })
 
@@ -75,6 +76,11 @@ export const ListDevicesResponseItem = zod.object({
   "hostname": zod.string().optional(),
   "id": zod.string(),
   "inventoryNumber": zod.string().optional(),
+  "logicalLocation": zod.object({
+  "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
+  "id": zod.string(),
+  "name": zod.string()
+}).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
   "id": zod.string(),
@@ -110,7 +116,7 @@ export const ListDevicesResponseItem = zod.object({
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
-}).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
+}).optional().describe('Where on a floor the device is now; missing for a device in a logical location or with no known place'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
@@ -180,6 +186,11 @@ export const CreateDeviceResponse = zod.object({
   "hostname": zod.string().optional(),
   "id": zod.string(),
   "inventoryNumber": zod.string().optional(),
+  "logicalLocation": zod.object({
+  "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
+  "id": zod.string(),
+  "name": zod.string()
+}).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
   "id": zod.string(),
@@ -215,7 +226,7 @@ export const CreateDeviceResponse = zod.object({
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
-}).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
+}).optional().describe('Where on a floor the device is now; missing for a device in a logical location or with no known place'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
@@ -236,6 +247,21 @@ export const CreateDeviceResponse = zod.object({
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional().describe('The VLAN of that subnet')
 })
+
+/**
+ * All of the devices move or none of them do.
+ * @summary Moves several devices to a logical location at once
+ */
+export const moveDevicesToLogicalLocationBodyDeviceIdsMax = 500;
+
+
+
+export const MoveDevicesToLogicalLocationBody = zod.object({
+  "deviceIds": zod.array(zod.string()).min(1).max(moveDevicesToLogicalLocationBodyDeviceIdsMax),
+  "logicalLocationId": zod.string()
+})
+
+export const MoveDevicesToLogicalLocationResponse = zod.void()
 
 /**
  * Its code is not handed out again.
@@ -276,6 +302,11 @@ export const GetDeviceResponse = zod.object({
   "hostname": zod.string().optional(),
   "id": zod.string(),
   "inventoryNumber": zod.string().optional(),
+  "logicalLocation": zod.object({
+  "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
+  "id": zod.string(),
+  "name": zod.string()
+}).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
   "id": zod.string(),
@@ -311,7 +342,7 @@ export const GetDeviceResponse = zod.object({
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
-}).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
+}).optional().describe('Where on a floor the device is now; missing for a device in a logical location or with no known place'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
@@ -382,6 +413,11 @@ export const UpdateDeviceResponse = zod.object({
   "hostname": zod.string().optional(),
   "id": zod.string(),
   "inventoryNumber": zod.string().optional(),
+  "logicalLocation": zod.object({
+  "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
+  "id": zod.string(),
+  "name": zod.string()
+}).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
   "id": zod.string(),
@@ -417,7 +453,7 @@ export const UpdateDeviceResponse = zod.object({
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
-}).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
+}).optional().describe('Where on a floor the device is now; missing for a device in a logical location or with no known place'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
@@ -440,8 +476,104 @@ export const UpdateDeviceResponse = zod.object({
 })
 
 /**
- * Ends the current placement only. The device, its data and its placement history stay.
- * @summary Removes the device from the map
+ * Ends where the device is now, on a floor or in another logical location, so the move stays in its history. Only an active logical location takes devices.
+ * @summary Moves the device to a logical location, such as storage or service
+ */
+export const MoveDeviceToLogicalLocationParams = zod.object({
+  "id": zod.string()
+})
+
+export const MoveDeviceToLogicalLocationBody = zod.object({
+  "logicalLocationId": zod.string()
+})
+
+export const moveDeviceToLogicalLocationResponsePlacementPositionCoordinatesMin = 2;
+export const moveDeviceToLogicalLocationResponsePlacementPositionCoordinatesMax = 3;
+
+
+
+export const MoveDeviceToLogicalLocationResponse = zod.object({
+  "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
+  "code": zod.string().describe('Short code such as SW-001, unique regardless of case'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "deviceType": zod.object({
+  "code": zod.string(),
+  "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
+  "color": zod.string(),
+  "icon": zod.string().describe('A lucide icon name'),
+  "id": zod.string(),
+  "name": zod.string(),
+  "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
+  "sortOrder": zod.int()
+}).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
+  "hostname": zod.string().optional(),
+  "id": zod.string(),
+  "inventoryNumber": zod.string().optional(),
+  "logicalLocation": zod.object({
+  "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
+  "id": zod.string(),
+  "name": zod.string()
+}).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
+  "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
+  "manufacturer": zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+}).optional().describe('The model\'s manufacturer; a device without a model has none'),
+  "model": zod.object({
+  "displayName": zod.string().optional(),
+  "id": zod.string(),
+  "name": zod.string(),
+  "partNumber": zod.string().optional(),
+  "variant": zod.string().optional()
+}).optional(),
+  "name": zod.string(),
+  "notes": zod.string().optional(),
+  "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
+  "placement": zod.object({
+  "building": zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+}),
+  "floor": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "number": zod.int()
+}),
+  "placedAt": zod.iso.datetime({"offset":true}).describe('When the device was put on this floor or in this room'),
+  "position": zod.object({
+  "coordinates": zod.array(zod.number()).min(moveDeviceToLogicalLocationResponsePlacementPositionCoordinatesMin).max(moveDeviceToLogicalLocationResponsePlacementPositionCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
+  "type": zod.enum(['Point']).describe('GeoJSON geometry type')
+}).optional().describe('Where on the floor, in [longitude, latitude]; a device can be in a room without an exact position'),
+  "room": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "number": zod.string().optional()
+}).optional().describe('The room the device is in; a device can be on a floor without being in a room')
+}).optional().describe('Where on a floor the device is now; missing for a device in a logical location or with no known place'),
+  "serialNumber": zod.string().optional(),
+  "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
+  "subnet": zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "prefix": zod.string()
+}).optional().describe('The smallest subnet its management IP falls in'),
+  "tags": zod.array(zod.object({
+  "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
+  "id": zod.string(),
+  "name": zod.string()
+})).describe('The device\'s tags, by name'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vlan": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "number": zod.int(),
+  "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
+}).optional().describe('The VLAN of that subnet')
+})
+
+/**
+ * Ends the current placement only, leaving the device with no known place. The device, its data and its placement history stay.
+ * @summary Takes the device off the map or out of its logical location
  */
 export const RemoveDevicePlacementParams = zod.object({
   "id": zod.string()
@@ -494,6 +626,11 @@ export const SetDevicePlacementResponse = zod.object({
   "hostname": zod.string().optional(),
   "id": zod.string(),
   "inventoryNumber": zod.string().optional(),
+  "logicalLocation": zod.object({
+  "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
+  "id": zod.string(),
+  "name": zod.string()
+}).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
   "id": zod.string(),
@@ -529,7 +666,7 @@ export const SetDevicePlacementResponse = zod.object({
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
-}).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
+}).optional().describe('Where on a floor the device is now; missing for a device in a logical location or with no known place'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
@@ -552,7 +689,7 @@ export const SetDevicePlacementResponse = zod.object({
 })
 
 /**
- * Each entry is a stay on one floor and in one room. Moving the position within them changes the entry rather than adding one.
+ * Each entry is a stay on one floor and in one room, or in one logical location. Moving the position within a floor and room changes the entry rather than adding one.
  * @summary Returns where the device has been, newest first
  */
 export const ListDevicePlacementsParams = zod.object({
@@ -568,13 +705,18 @@ export const ListDevicePlacementsResponseItem = zod.object({
   "building": zod.object({
   "id": zod.string(),
   "name": zod.string()
-}),
+}).optional(),
   "floor": zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "number": zod.int()
-}),
+}).optional().describe('Set for a stay on a floor; missing for a stay in a logical location'),
   "id": zod.string(),
+  "logicalLocation": zod.object({
+  "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
+  "id": zod.string(),
+  "name": zod.string()
+}).optional().describe('Set for a stay in a logical location, such as storage'),
   "placedAt": zod.iso.datetime({"offset":true}),
   "position": zod.object({
   "coordinates": zod.array(zod.number()).min(listDevicePlacementsResponsePositionCoordinatesMin).max(listDevicePlacementsResponsePositionCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
@@ -622,6 +764,11 @@ export const UpdateDeviceStatusResponse = zod.object({
   "hostname": zod.string().optional(),
   "id": zod.string(),
   "inventoryNumber": zod.string().optional(),
+  "logicalLocation": zod.object({
+  "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
+  "id": zod.string(),
+  "name": zod.string()
+}).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
   "id": zod.string(),
@@ -657,7 +804,7 @@ export const UpdateDeviceStatusResponse = zod.object({
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
-}).optional().describe('Where the device is now; a device that is not placed anywhere has none'),
+}).optional().describe('Where on a floor the device is now; missing for a device in a logical location or with no known place'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({

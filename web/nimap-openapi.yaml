@@ -846,6 +846,20 @@ components:
         - prefix
         - createdAt
       type: object
+    DecommissionDevices:
+      additionalProperties: false
+      properties:
+        action:
+          enum:
+            - move
+            - decommission
+          type: string
+        logicalLocationId:
+          description: Where the devices go; required with the move action
+          type: string
+      required:
+        - action
+      type: object
     DeviceModelRef:
       additionalProperties: false
       properties:
@@ -992,8 +1006,12 @@ components:
           $ref: "#/components/schemas/BuildingRef"
         floor:
           $ref: "#/components/schemas/FloorRef"
+          description: Set for a stay on a floor; missing for a stay in a logical location
         id:
           type: string
+        logicalLocation:
+          $ref: "#/components/schemas/LogicalLocationRef"
+          description: Set for a stay in a logical location, such as storage
         placedAt:
           format: date-time
           type: string
@@ -1008,8 +1026,6 @@ components:
           $ref: "#/components/schemas/RoomRef"
       required:
         - id
-        - floor
-        - building
         - placedAt
       type: object
     DevicePlacementResponse:
@@ -1059,6 +1075,9 @@ components:
           type: string
         inventoryNumber:
           type: string
+        logicalLocation:
+          $ref: "#/components/schemas/LogicalLocationRef"
+          description: The logical location the device is in now, such as storage; missing for a device on a floor or with no known place
         managementIp:
           description: The address the device is managed on, IPv4 or IPv6
           type: string
@@ -1076,7 +1095,7 @@ components:
           type: string
         placement:
           $ref: "#/components/schemas/DevicePlacementResponse"
-          description: Where the device is now; a device that is not placed anywhere has none
+          description: Where on a floor the device is now; missing for a device in a logical location or with no known place
         serialNumber:
           type: string
         status:
@@ -1653,6 +1672,83 @@ components:
         - createdAt
         - updatedAt
       type: object
+    LogicalLocationRef:
+      additionalProperties: false
+      properties:
+        code:
+          description: Set on the places nimap starts with, until they are renamed; clients translate the name by it
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+      type: object
+    LogicalLocationRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/LogicalLocationRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        name:
+          maxLength: 100
+          minLength: 1
+          type: string
+      required:
+        - name
+      type: object
+    LogicalLocationResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/LogicalLocationResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        code:
+          description: Set on the places nimap starts with, until they are renamed; clients translate the name by it
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        deviceCount:
+          description: Devices that are in this place now
+          format: int64
+          type: integer
+        id:
+          type: string
+        isDefault:
+          description: The place offered first when devices leave the map; exactly one place is the default
+          type: boolean
+        name:
+          type: string
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - name
+        - status
+        - isDefault
+        - deviceCount
+        - createdAt
+        - updatedAt
+      type: object
     LoginInputBody:
       additionalProperties: false
       properties:
@@ -1766,6 +1862,43 @@ components:
         - tags
         - createdAt
         - updatedAt
+      type: object
+    MoveDeviceToLogicalLocationRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/MoveDeviceToLogicalLocationRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        logicalLocationId:
+          type: string
+      required:
+        - logicalLocationId
+      type: object
+    MoveDevicesToLogicalLocationInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/MoveDevicesToLogicalLocationInputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        deviceIds:
+          items:
+            type: string
+          maxItems: 500
+          minItems: 1
+          type: array
+        logicalLocationId:
+          type: string
+      required:
+        - deviceIds
+        - logicalLocationId
       type: object
     MultiPolygon:
       additionalProperties: false
@@ -2233,6 +2366,43 @@ components:
       required:
         - floorId
       type: object
+    SpaceImpactResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SpaceImpactResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        buildings:
+          description: Planned and active buildings inside it
+          format: int64
+          type: integer
+        devices:
+          description: Planned and active devices placed inside it now
+          format: int64
+          type: integer
+        floors:
+          description: Planned and active floors inside it
+          format: int64
+          type: integer
+        locations:
+          description: Planned and active locations inside it
+          format: int64
+          type: integer
+        rooms:
+          description: Planned and active rooms inside it
+          format: int64
+          type: integer
+      required:
+        - locations
+        - buildings
+        - floors
+        - rooms
+        - devices
+      type: object
     SubnetAddress:
       additionalProperties: false
       properties:
@@ -2604,6 +2774,9 @@ components:
           format: uri
           readOnly: true
           type: string
+        devices:
+          $ref: "#/components/schemas/DecommissionDevices"
+          description: What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any
         status:
           enum:
             - planned
@@ -2878,6 +3051,9 @@ components:
           format: uri
           readOnly: true
           type: string
+        devices:
+          $ref: "#/components/schemas/DecommissionDevices"
+          description: What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any
         status:
           enum:
             - planned
@@ -2924,6 +3100,29 @@ components:
           description: A URL to the JSON Schema for this object.
           examples:
             - https://example.com/schemas/UpdateLocationStatusRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        devices:
+          $ref: "#/components/schemas/DecommissionDevices"
+          description: What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any
+        status:
+          enum:
+            - planned
+            - active
+            - decommissioned
+            - archived
+          type: string
+      required:
+        - status
+      type: object
+    UpdateLogicalLocationStatusInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/UpdateLogicalLocationStatusInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -2999,6 +3198,9 @@ components:
           format: uri
           readOnly: true
           type: string
+        devices:
+          $ref: "#/components/schemas/DecommissionDevices"
+          description: What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any
         status:
           enum:
             - planned
@@ -4651,16 +4853,28 @@ paths:
           schema:
             description: Only return devices placed in this building.
             type: string
-        - description: Only return devices that are placed somewhere, or only those that are not.
+        - description: Only return devices that are on a floor, in a logical location, or with no known place; any of those given.
           explode: false
           in: query
           name: placement
           schema:
-            description: Only return devices that are placed somewhere, or only those that are not.
-            enum:
-              - placed
-              - unplaced
-            type: string
+            description: Only return devices that are on a floor, in a logical location, or with no known place; any of those given.
+            items:
+              enum:
+                - floor
+                - logical
+                - none
+              type: string
+            type: array
+        - description: Only return devices in one of these logical locations.
+          explode: false
+          in: query
+          name: logicalLocationId
+          schema:
+            description: Only return devices in one of these logical locations.
+            items:
+              type: string
+            type: array
         - description: Only return devices with at least one of these tags.
           explode: false
           in: query
@@ -4717,6 +4931,31 @@ paths:
         - session: []
         - apiKey: []
       summary: Creates a device
+      tags:
+        - devices
+  /api/devices/logical-location:
+    post:
+      description: All of the devices move or none of them do.
+      operationId: move-devices-to-logical-location
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveDevicesToLogicalLocationInputBody"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Moves several devices to a logical location at once
       tags:
         - devices
   /api/devices/{id}:
@@ -4804,9 +5043,44 @@ paths:
       summary: Updates the device with the provided id
       tags:
         - devices
+  /api/devices/{id}/logical-location:
+    put:
+      description: Ends where the device is now, on a floor or in another logical location, so the move stays in its history. Only an active logical location takes devices.
+      operationId: move-device-to-logical-location
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveDeviceToLogicalLocationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Moves the device to a logical location, such as storage or service
+      tags:
+        - devices
   /api/devices/{id}/placement:
     delete:
-      description: Ends the current placement only. The device, its data and its placement history stay.
+      description: Ends the current placement only, leaving the device with no known place. The device, its data and its placement history stay.
       operationId: remove-device-placement
       parameters:
         - in: path
@@ -4826,7 +5100,7 @@ paths:
       security:
         - session: []
         - apiKey: []
-      summary: Removes the device from the map
+      summary: Takes the device off the map or out of its logical location
       tags:
         - devices
     put:
@@ -4865,7 +5139,7 @@ paths:
         - devices
   /api/devices/{id}/placements:
     get:
-      description: Each entry is a stay on one floor and in one room. Moving the position within them changes the entry rather than adding one.
+      description: Each entry is a stay on one floor and in one room, or in one logical location. Moving the position within a floor and room changes the entry rather than adding one.
       operationId: list-device-placements
       parameters:
         - in: path
@@ -5219,6 +5493,47 @@ paths:
       summary: Updates the status of the floor with the provided id
       tags:
         - floors
+  /api/impact:
+    get:
+      description: "The spaces counted take the same status along with it. The devices counted need a decision in the status change: move them to a logical location, or decommission them too."
+      operationId: get-space-impact
+      parameters:
+        - explode: false
+          in: query
+          name: kind
+          required: true
+          schema:
+            enum:
+              - location
+              - building
+              - floor
+              - room
+            type: string
+        - explode: false
+          in: query
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpaceImpactResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns what decommissioning a location, building, floor or room would affect
+      tags:
+        - lifecycle
   /api/locations:
     get:
       operationId: list-locations
@@ -5431,6 +5746,181 @@ paths:
       summary: Updates the location status of the location with provided id
       tags:
         - locations
+  /api/logical-locations:
+    get:
+      description: The default place comes first, then the rest by name. Decommissioned places are included.
+      operationId: list-logical-locations
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/LogicalLocationResponse"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns the places a device can be in without being on a floor, such as storage or service
+      tags:
+        - logical-locations
+    post:
+      operationId: create-logical-location
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogicalLocationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogicalLocationResponse"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Creates a logical location
+      tags:
+        - logical-locations
+  /api/logical-locations/{id}:
+    delete:
+      description: Refused for the default place and for a place any device has ever been in; decommission it instead.
+      operationId: delete-logical-location
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Deletes the logical location with the provided id
+      tags:
+        - logical-locations
+    put:
+      description: A new name drops the code, so clients show the name as written instead of translating it.
+      operationId: update-logical-location
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogicalLocationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogicalLocationResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Renames the logical location with the provided id
+      tags:
+        - logical-locations
+  /api/logical-locations/{id}/default:
+    put:
+      description: The place that was the default stops being it. Only an active place can be the default.
+      operationId: set-default-logical-location
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogicalLocationResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Makes the logical location with the provided id the default
+      tags:
+        - logical-locations
+  /api/logical-locations/{id}/status:
+    patch:
+      description: The default place stays active; make another place the default first. Devices already in a decommissioned place stay there, but no more can be moved in.
+      operationId: update-logical-location-status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLogicalLocationStatusInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogicalLocationResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Updates the status of the logical location with the provided id
+      tags:
+        - logical-locations
   /api/manufacturers:
     get:
       operationId: list-manufacturers

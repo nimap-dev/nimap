@@ -18,6 +18,9 @@ SELECT
   r.number AS placement_room_number,
   COALESCE(ST_AsGeoJSON(p.position)::text, '')::text AS placement_position,
   p.placed_at AS placement_placed_at,
+  l.id AS logical_location_id,
+  l.code AS logical_location_code,
+  l.name AS logical_location_name,
   sn.id AS subnet_id,
   sn.prefix AS subnet_prefix,
   sn.name AS subnet_name,
@@ -33,6 +36,7 @@ LEFT JOIN device_placements p ON p.device_id = d.id AND p.removed_at IS NULL
 LEFT JOIN floors f ON f.id = p.floor_id
 LEFT JOIN buildings b ON b.id = f.building_id
 LEFT JOIN rooms r ON r.id = p.room_id
+LEFT JOIN logical_locations l ON l.id = p.logical_location_id
 LEFT JOIN subnets sn ON sn.id = (
   SELECT s.id
   FROM subnets s
@@ -63,6 +67,9 @@ SELECT
   r.number AS placement_room_number,
   COALESCE(ST_AsGeoJSON(p.position)::text, '')::text AS placement_position,
   p.placed_at AS placement_placed_at,
+  l.id AS logical_location_id,
+  l.code AS logical_location_code,
+  l.name AS logical_location_name,
   sn.id AS subnet_id,
   sn.prefix AS subnet_prefix,
   sn.name AS subnet_name,
@@ -78,6 +85,7 @@ LEFT JOIN device_placements p ON p.device_id = d.id AND p.removed_at IS NULL
 LEFT JOIN floors f ON f.id = p.floor_id
 LEFT JOIN buildings b ON b.id = f.building_id
 LEFT JOIN rooms r ON r.id = p.room_id
+LEFT JOIN logical_locations l ON l.id = p.logical_location_id
 LEFT JOIN subnets sn ON sn.id = (
   SELECT s.id
   FROM subnets s
@@ -116,8 +124,18 @@ WHERE d.status::text = ANY(sqlc.arg(statuses)::text[])
     OR f.building_id = sqlc.narg(building_id)::uuid
   )
   AND (
-    sqlc.narg(placed)::bool IS NULL
-    OR (p.id IS NOT NULL) = sqlc.narg(placed)::bool
+    (
+      sqlc.narg(placements)::text[] IS NULL
+      AND sqlc.narg(logical_location_ids)::uuid[] IS NULL
+    )
+    OR (
+      CASE
+        WHEN p.floor_id IS NOT NULL THEN 'floor'
+        WHEN p.logical_location_id IS NOT NULL THEN 'logical'
+        ELSE 'none'
+      END
+    ) = ANY(sqlc.narg(placements)::text[])
+    OR p.logical_location_id = ANY(sqlc.narg(logical_location_ids)::uuid[])
   )
   AND (
     sqlc.narg(tag_ids)::uuid[] IS NULL

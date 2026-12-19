@@ -50,7 +50,8 @@ type DeviceResponse struct {
 	Notes           *string                  `json:"notes,omitempty"`
 	Status          apitypes.LifecycleStatus `json:"status"`
 	Tags            []TagRef                 `json:"tags" doc:"The device's tags, by name"`
-	Placement       *DevicePlacementResponse `json:"placement,omitempty" doc:"Where the device is now; a device that is not placed anywhere has none"`
+	Placement       *DevicePlacementResponse `json:"placement,omitempty" doc:"Where on a floor the device is now; missing for a device in a logical location or with no known place"`
+	LogicalLocation *LogicalLocationRef      `json:"logicalLocation,omitempty" doc:"The logical location the device is in now, such as storage; missing for a device on a floor or with no known place"`
 	Subnet          *SubnetRef               `json:"subnet,omitempty" doc:"The smallest subnet its management IP falls in"`
 	VLAN            *VLANRef                 `json:"vlan,omitempty" doc:"The VLAN of that subnet"`
 	CreatedAt       time.Time                `json:"createdAt"`
@@ -76,16 +77,17 @@ type GetDeviceInput struct {
 }
 
 type ListDevicesInput struct {
-	Status         []apitypes.LifecycleStatus `query:"status" doc:"Lifecycle statuses to include. Defaults to planned and active."`
-	Code           string                     `query:"code" doc:"Only return the device with this short code, regardless of case."`
-	DeviceTypeID   uuid.UUID                  `query:"deviceTypeId" doc:"Only return devices of this type, whether it comes from their model or not."`
-	DeviceModelID  uuid.UUID                  `query:"deviceModelId" doc:"Only return devices of this model."`
-	ManufacturerID uuid.UUID                  `query:"manufacturerId" doc:"Only return devices whose model this manufacturer makes."`
-	FloorID        uuid.UUID                  `query:"floorId" doc:"Only return devices placed on this floor."`
-	RoomID         uuid.UUID                  `query:"roomId" doc:"Only return devices placed in this room."`
-	BuildingID     uuid.UUID                  `query:"buildingId" doc:"Only return devices placed in this building."`
-	Placement      string                     `query:"placement" enum:"placed,unplaced" doc:"Only return devices that are placed somewhere, or only those that are not."`
-	TagID          []uuid.UUID                `query:"tagId" doc:"Only return devices with at least one of these tags."`
+	Status            []apitypes.LifecycleStatus `query:"status" doc:"Lifecycle statuses to include. Defaults to planned and active."`
+	Code              string                     `query:"code" doc:"Only return the device with this short code, regardless of case."`
+	DeviceTypeID      uuid.UUID                  `query:"deviceTypeId" doc:"Only return devices of this type, whether it comes from their model or not."`
+	DeviceModelID     uuid.UUID                  `query:"deviceModelId" doc:"Only return devices of this model."`
+	ManufacturerID    uuid.UUID                  `query:"manufacturerId" doc:"Only return devices whose model this manufacturer makes."`
+	FloorID           uuid.UUID                  `query:"floorId" doc:"Only return devices placed on this floor."`
+	RoomID            uuid.UUID                  `query:"roomId" doc:"Only return devices placed in this room."`
+	BuildingID        uuid.UUID                  `query:"buildingId" doc:"Only return devices placed in this building."`
+	Placement         []string                   `query:"placement" enum:"floor,logical,none" doc:"Only return devices that are on a floor, in a logical location, or with no known place; any of those given."`
+	LogicalLocationID []uuid.UUID                `query:"logicalLocationId" doc:"Only return devices in one of these logical locations. Together with placement, a device matching either is returned."`
+	TagID             []uuid.UUID                `query:"tagId" doc:"Only return devices with at least one of these tags."`
 }
 
 type CreateDeviceRequest struct {
@@ -184,28 +186,23 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		Tags:        []string{"devices"},
 		Metadata:    map[string]any{requirePermissionMetaKey: auth.ReadRecords},
 	}, func(ctx context.Context, in *ListDevicesInput) (*ListDevicesOutput, error) {
-		var placed *bool
-		if in.Placement != "" {
-			value := in.Placement == "placed"
-			placed = &value
-		}
-
 		var code *string
 		if value := strings.TrimSpace(in.Code); value != "" {
 			code = &value
 		}
 
 		rows, err := q.ListDevices(ctx, gen.ListDevicesParams{
-			Code:           code,
-			Statuses:       apitypes.LifecycleStatusStrings(in.Status),
-			DeviceTypeID:   utils.UUIDFilter(in.DeviceTypeID),
-			DeviceModelID:  utils.UUIDFilter(in.DeviceModelID),
-			ManufacturerID: utils.UUIDFilter(in.ManufacturerID),
-			FloorID:        utils.UUIDFilter(in.FloorID),
-			RoomID:         utils.UUIDFilter(in.RoomID),
-			BuildingID:     utils.UUIDFilter(in.BuildingID),
-			Placed:         placed,
-			TagIds:         in.TagID,
+			Code:               code,
+			Statuses:           apitypes.LifecycleStatusStrings(in.Status),
+			DeviceTypeID:       utils.UUIDFilter(in.DeviceTypeID),
+			DeviceModelID:      utils.UUIDFilter(in.DeviceModelID),
+			ManufacturerID:     utils.UUIDFilter(in.ManufacturerID),
+			FloorID:            utils.UUIDFilter(in.FloorID),
+			RoomID:             utils.UUIDFilter(in.RoomID),
+			BuildingID:         utils.UUIDFilter(in.BuildingID),
+			Placements:         in.Placement,
+			LogicalLocationIds: in.LogicalLocationID,
+			TagIds:             in.TagID,
 		})
 		if err != nil {
 			return nil, huma.Error500InternalServerError("device list failed")
@@ -710,6 +707,15 @@ func deviceResponse(row gen.GetDeviceRow) (DeviceResponse, error) {
 		}
 	}
 
+	var logicalLocation *LogicalLocationRef
+	if row.LogicalLocationID != nil {
+		logicalLocation = &LogicalLocationRef{
+			ID:   *row.LogicalLocationID,
+			Code: row.LogicalLocationCode,
+			Name: *row.LogicalLocationName,
+		}
+	}
+
 	var subnet *SubnetRef
 	if row.SubnetID != nil && row.SubnetPrefix != nil {
 		subnet = &SubnetRef{
@@ -744,6 +750,7 @@ func deviceResponse(row gen.GetDeviceRow) (DeviceResponse, error) {
 		Notes:           d.Notes,
 		Status:          apitypes.LifecycleStatus(d.Status),
 		Placement:       placement,
+		LogicalLocation: logicalLocation,
 		Subnet:          subnet,
 		VLAN:            vlan,
 		CreatedAt:       d.CreatedAt,

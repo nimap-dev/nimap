@@ -3,9 +3,11 @@ import { useListDevicePlacements } from '#/api/devices/devices'
 import { useListFloors } from '#/api/floors/floors'
 import type { DeviceResponse } from '#/api/model'
 import { Detail, DetailEmpty, DetailList } from '#/components/detail-list'
-import { roomLabel, usePlaceDevice } from '#/components/floor/device-placement'
-import { ConfirmDialog } from '#/components/confirm-dialog'
-import { AlertDialog } from '#/components/ui/alert-dialog'
+import { roomLabel } from '#/components/floor/device-placement'
+import {
+  LogicalLocationLabel,
+  MoveDevicesDialog,
+} from '#/components/logical-location'
 import { Button } from '#/components/ui/button'
 import {
   Dialog,
@@ -24,10 +26,9 @@ import {
   SelectValue,
 } from '#/components/ui/select'
 import { useCan } from '#/lib/auth'
-import { formatDeviceName } from '#/lib/devices'
 import { formatAbsoluteDate, useDateTimePreferences } from '#/lib/format-date'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { History, MapPin } from 'lucide-react'
+import { ArrowRightLeft, History, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -39,12 +40,12 @@ const linkClass = 'truncate hover:text-foreground hover:underline'
  * so moving to another building is always a step of its own.
  */
 export function DevicePlacementSection({ device }: { device: DeviceResponse }) {
-  const { t } = useTranslation(['devices', 'common'])
+  const { t } = useTranslation(['devices', 'logicalLocations', 'common'])
   const canWrite = useCan('records:write')
-  const { remove, pending } = usePlaceDevice()
   const [choosing, setChoosing] = useState(false)
-  const [confirming, setConfirming] = useState(false)
+  const [moving, setMoving] = useState<'offMap' | 'logical' | null>(null)
   const placement = device.placement
+  const logicalLocation = device.logicalLocation
 
   return (
     <>
@@ -61,12 +62,20 @@ export function DevicePlacementSection({ device }: { device: DeviceResponse }) {
                 <MapPin />
                 {placement ? t('placement.moveFloor') : t('placement.place')}
               </Button>
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={() => setMoving('logical')}
+              >
+                <ArrowRightLeft />
+                {t('logicalLocations:move.action')}
+              </Button>
               {placement && (
                 <Button
                   variant="ghost"
                   size="xs"
                   className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  onClick={() => setConfirming(true)}
+                  onClick={() => setMoving('offMap')}
                 >
                   {t('placement.remove')}
                 </Button>
@@ -115,6 +124,10 @@ export function DevicePlacementSection({ device }: { device: DeviceResponse }) {
               </Detail>
             )}
           </>
+        ) : logicalLocation ? (
+          <Detail label={t('placement.logicalLocation')}>
+            <LogicalLocationLabel location={logicalLocation} />
+          </Detail>
         ) : (
           <Detail label={t('placement.floor')}>
             <DetailEmpty>{t('placement.notPlacedAnywhere')}</DetailEmpty>
@@ -128,17 +141,14 @@ export function DevicePlacementSection({ device }: { device: DeviceResponse }) {
         <FloorPicker device={device} onClose={() => setChoosing(false)} />
       )}
 
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <ConfirmDialog
-          title={t('placement.removeTitle', { name: formatDeviceName(device) })}
-          description={t('placement.removeDescription')}
-          confirm={t('placement.remove')}
-          pending={pending}
-          onConfirm={async () => {
-            if (await remove(device)) setConfirming(false)
-          }}
+      {moving && (
+        <MoveDevicesDialog
+          devices={[device]}
+          offMap={moving === 'offMap'}
+          allowNowhere={moving === 'offMap' || logicalLocation !== undefined}
+          onClose={() => setMoving(null)}
         />
-      </AlertDialog>
+      )}
     </>
   )
 }
@@ -278,14 +288,19 @@ function PlacementHistory({ deviceId }: { deviceId: string }) {
         {stays.map((stay) => (
           <li key={stay.id} className="grid gap-0.5 px-3 py-2 text-sm">
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
-              <Link
-                to="/floors/$floorId"
-                params={{ floorId: stay.floor.id }}
-                search={{ tab: 'devices' }}
-                className="hover:underline"
-              >
-                {`${stay.building.name} › ${stay.floor.name}`}
-              </Link>
+              {stay.floor && stay.building && (
+                <Link
+                  to="/floors/$floorId"
+                  params={{ floorId: stay.floor.id }}
+                  search={{ tab: 'devices' }}
+                  className="hover:underline"
+                >
+                  {`${stay.building.name} › ${stay.floor.name}`}
+                </Link>
+              )}
+              {stay.logicalLocation && (
+                <LogicalLocationLabel location={stay.logicalLocation} />
+              )}
               {stay.room && (
                 <>
                   <span className="text-muted-foreground">›</span>

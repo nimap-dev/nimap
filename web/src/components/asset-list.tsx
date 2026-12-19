@@ -446,3 +446,11 @@ function AssetTypeIcon({
 
   return <Icon className={className} />
 }
+
+/** Said in a record's delete confirmation: how many files go with it. */
+export function DetachedFilesNote({ count }: { count: number | undefined }) {
+  const { t } = useTranslation('assets')
+  if (!count) return null
+
+  return <> {t('detachOnDelete', { count })}</>
+}

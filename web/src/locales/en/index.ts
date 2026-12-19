@@ -18,6 +18,7 @@ import tags from './tags'
 import vlans from './vlans'
 import subnets from './subnets'
 import labels from './labels'
+import logicalLocations from './logicalLocations'
 
 /** English, the source language: every other language mirrors its keys. */
 export default {
@@ -41,4 +42,5 @@ export default {
   vlans,
   subnets,
   labels,
+  logicalLocations,
 }

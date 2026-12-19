@@ -10,6 +10,10 @@ export default {
   stillThere: 'Soubor {{name}} stále existuje',
   removed: 'Soubor {{name}} byl odebrán',
   removeNamed: 'Odebrat {{name}}',
+  detachOnDelete_one: 'Odebere se i {{count}} připojený soubor.',
+  detachOnDelete_few: 'Odeberou se i {{count}} připojené soubory.',
+  detachOnDelete_many: 'Odebere se i {{count}} připojeného souboru.',
+  detachOnDelete_other: 'Odebere se i {{count}} připojených souborů.',
   remove: {
     title: 'Odebrat tento soubor?',
     description:

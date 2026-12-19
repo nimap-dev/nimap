@@ -6,13 +6,17 @@
  */
 import type { BuildingRef } from './buildingRef.ts';
 import type { FloorRef } from './floorRef.ts';
+import type { LogicalLocationRef } from './logicalLocationRef.ts';
 import type { Point } from './point.ts';
 import type { RoomRef } from './roomRef.ts';
 
 export interface DevicePlacementHistoryResponse {
-  building: BuildingRef;
-  floor: FloorRef;
+  building?: BuildingRef;
+  /** Set for a stay on a floor; missing for a stay in a logical location */
+  floor?: FloorRef;
   id: string;
+  /** Set for a stay in a logical location, such as storage */
+  logicalLocation?: LogicalLocationRef;
   placedAt: string;
   /** The last position the device had while placed here */
   position?: Point;

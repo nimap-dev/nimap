@@ -1,6 +1,6 @@
 import type { HTTPStatusCodes } from '#/api/buildings/buildings'
 import { BuildingResponseStatus } from '#/api/model'
-import type { ErrorModel } from '#/api/model'
+import type { DecommissionDevices, ErrorModel } from '#/api/model'
 import { toast } from '#/components/ui/toast'
 import { useQueryClient } from '@tanstack/react-query'
 import type { QueryKey } from '@tanstack/react-query'
@@ -97,7 +97,7 @@ export function useLifecycleStatusChange({
   mutation: {
     mutateAsync: (variables: {
       id: string
-      data: { status: LifecycleStatus }
+      data: { status: LifecycleStatus; devices?: DecommissionDevices }
     }) => Promise<
       | { status: 200 }
       | { status: Exclude<HTTPStatusCodes, 200>; data: ErrorModel }
@@ -110,9 +110,13 @@ export function useLifecycleStatusChange({
   const lifecycleStatusLabels = useLifecycleStatusLabels()
   const queryClient = useQueryClient()
 
-  return async function changeStatus(status: LifecycleStatus, name: string) {
+  return async function changeStatus(
+    status: LifecycleStatus,
+    name: string,
+    devices?: DecommissionDevices,
+  ) {
     try {
-      const res = await mutation.mutateAsync({ id, data: { status } })
+      const res = await mutation.mutateAsync({ id, data: { status, devices } })
 
       if (res.status !== 200) {
         toast.add({

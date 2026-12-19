@@ -4,10 +4,13 @@
  * nimap API
  * OpenAPI spec version: dev
  */
+import type { DecommissionDevices } from './decommissionDevices.ts';
 import type { UpdateFloorStatusRequestStatus } from './updateFloorStatusRequestStatus.ts';
 
 export interface UpdateFloorStatusRequest {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
+  /** What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any */
+  devices?: DecommissionDevices;
   status: UpdateFloorStatusRequestStatus;
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -50,7 +51,8 @@ func (r *UpdateBuildingRequest) Resolve(huma.Context) []error {
 }
 
 type UpdateBuildingStatusRequest struct {
-	Status apitypes.LifecycleStatus `json:"status"`
+	Status  apitypes.LifecycleStatus `json:"status"`
+	Devices *DecommissionDevices     `json:"devices,omitempty" doc:"What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any"`
 }
 
 type UpdateBuildingInput struct {
@@ -107,7 +109,7 @@ type UpdateBuildingOutput struct {
 	Body BuildingResponse
 }
 
-func RegisterBuildings(api huma.API, q *gen.Queries) {
+func RegisterBuildings(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 	huma.Register(api, huma.Operation{
 		OperationID: "get-building",
 		Method:      http.MethodGet,
@@ -303,21 +305,24 @@ func RegisterBuildings(api huma.API, q *gen.Queries) {
 		ctx context.Context,
 		in *UpdateBuildingStatusInput,
 	) (*UpdateBuildingOutput, error) {
-		building, err := q.UpdateBuildingStatus(
-			ctx,
-			gen.UpdateBuildingStatusParams{
+		var building gen.UpdateBuildingStatusRow
+		err := changeSpaceStatus(ctx, q, pool, "building", in.ID, in.Body.Status, in.Body.Devices, func(qtx *gen.Queries) error {
+			var err error
+			building, err = qtx.UpdateBuildingStatus(ctx, gen.UpdateBuildingStatusParams{
 				ID:     in.ID,
 				Status: gen.LifecycleStatus(in.Body.Status),
-			},
-		)
-		if err != nil {
+			})
 			if errors.Is(err, pgx.ErrNoRows) {
-				return nil, huma.Error404NotFound("building not found")
+				return huma.Error404NotFound("building not found")
+			}
+			if err != nil {
+				return huma.Error500InternalServerError("building status update failed")
 			}
 
-			return nil, huma.Error500InternalServerError(
-				"building status update failed",
-			)
+			return nil
+		})
+		if err != nil {
+			return nil, err
 		}
 
 		body, err := buildingResponse(gen.GetBuildingRow(building))

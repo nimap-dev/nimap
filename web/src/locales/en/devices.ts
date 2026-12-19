@@ -88,6 +88,7 @@ export default {
     updated: 'Device updated',
   },
   placement: {
+    logicalLocation: 'Logical location',
     showOnPlan: 'Show on plan',
     history: 'Placement history',
     current: 'now',

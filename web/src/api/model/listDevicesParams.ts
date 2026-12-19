@@ -4,7 +4,7 @@
  * nimap API
  * OpenAPI spec version: dev
  */
-import type { ListDevicesPlacement } from './listDevicesPlacement.ts';
+import type { ListDevicesPlacementItem } from './listDevicesPlacementItem.ts';
 import type { ListDevicesStatusItem } from './listDevicesStatusItem.ts';
 
 export type ListDevicesParams = {
@@ -41,9 +41,13 @@ roomId?: string;
  */
 buildingId?: string;
 /**
- * Only return devices that are placed somewhere, or only those that are not.
+ * Only return devices that are on a floor, in a logical location, or with no known place; any of those given.
  */
-placement?: ListDevicesPlacement;
+placement?: ListDevicesPlacementItem[];
+/**
+ * Only return devices in one of these logical locations.
+ */
+logicalLocationId?: string[];
 /**
  * Only return devices with at least one of these tags.
  */

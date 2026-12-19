@@ -7,7 +7,7 @@ import {
 } from '#/api/device-models/device-models'
 import { useListAssets } from '#/api/assets/assets'
 import { useListDevices } from '#/api/devices/devices'
-import { AssetList } from '#/components/asset-list'
+import { AssetList, DetachedFilesNote } from '#/components/asset-list'
 import {
   Detail,
   DetailEmpty,
@@ -426,9 +426,14 @@ function ViewDeviceModel() {
       <ConfirmDialog
         icon={<Trash2 />}
         title={t('delete.title', { name: fullName })}
-        description={t('delete.description', {
-          decommissioned: lifecycleStatusLabels.decommissioned,
-        })}
+        description={
+          <>
+            {t('delete.description', {
+              decommissioned: lifecycleStatusLabels.decommissioned,
+            })}
+            <DetachedFilesNote count={assets?.length} />
+          </>
+        }
         confirm={
           deleteDeviceModel.isPending
             ? t('common:actions.deleting')

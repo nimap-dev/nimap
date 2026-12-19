@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -78,7 +79,8 @@ type UpdateFloorInput struct {
 }
 
 type UpdateFloorStatusRequest struct {
-	Status apitypes.LifecycleStatus `json:"status"`
+	Status  apitypes.LifecycleStatus `json:"status"`
+	Devices *DecommissionDevices     `json:"devices,omitempty" doc:"What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any"`
 }
 
 type UpdateFloorStatusInput struct {
@@ -98,7 +100,7 @@ type ListFloorsOutput struct {
 	Body []FloorResponse
 }
 
-func RegisterFloors(api huma.API, q *gen.Queries) {
+func RegisterFloors(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 	huma.Register(api, huma.Operation{
 		OperationID: "get-floor",
 		Method:      http.MethodGet,
@@ -217,19 +219,25 @@ func RegisterFloors(api huma.API, q *gen.Queries) {
 		Tags:        []string{"floors"},
 		Metadata:    map[string]any{requirePermissionMetaKey: auth.WriteRecords},
 	}, func(ctx context.Context, in *UpdateFloorStatusInput) (*FloorOutput, error) {
-		id, err := q.UpdateFloorStatus(ctx, gen.UpdateFloorStatusParams{
-			ID:     in.ID,
-			Status: gen.LifecycleStatus(in.Body.Status),
-		})
-		if err != nil {
+		err := changeSpaceStatus(ctx, q, pool, "floor", in.ID, in.Body.Status, in.Body.Devices, func(qtx *gen.Queries) error {
+			_, err := qtx.UpdateFloorStatus(ctx, gen.UpdateFloorStatusParams{
+				ID:     in.ID,
+				Status: gen.LifecycleStatus(in.Body.Status),
+			})
 			if errors.Is(err, pgx.ErrNoRows) {
-				return nil, huma.Error404NotFound("floor not found")
+				return huma.Error404NotFound("floor not found")
+			}
+			if err != nil {
+				return huma.Error500InternalServerError("floor status update failed")
 			}
 
-			return nil, huma.Error500InternalServerError("floor status update failed")
+			return nil
+		})
+		if err != nil {
+			return nil, err
 		}
 
-		body, err := getFloorResponse(ctx, q, id)
+		body, err := getFloorResponse(ctx, q, in.ID)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("floor status update failed")
 		}

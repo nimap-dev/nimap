@@ -13,6 +13,7 @@ import {
   Search,
   Server,
   Tag,
+  Warehouse,
   Waypoints,
 } from 'lucide-react'
 
@@ -83,6 +84,11 @@ const navMain = [
         title: 'tags',
         to: '/devices/tags',
         icon: Tag,
+      },
+      {
+        title: 'logicalLocations',
+        to: '/devices/logical-locations',
+        icon: Warehouse,
       },
     ],
   },

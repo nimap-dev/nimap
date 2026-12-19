@@ -13,8 +13,7 @@ import {
 import type { DeviceResponse } from '#/api/model'
 import { useListRooms } from '#/api/rooms/rooms'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
-import { ConfirmDialog } from '#/components/confirm-dialog'
-import { AlertDialog } from '#/components/ui/alert-dialog'
+import { MoveDevicesDialog } from '#/components/logical-location'
 import { Button } from '#/components/ui/button'
 import {
   Command,
@@ -118,7 +117,7 @@ export function FloorDevices() {
   const { isShown, filters } = useFloorLayers()
 
   const { data } = useListDevices(
-    { floorId: floorId ?? '', placement: 'placed', ...filters },
+    { floorId: floorId ?? '', placement: ['floor'], ...filters },
     {
       query: {
         enabled: floorId !== undefined,
@@ -352,7 +351,6 @@ function Card({
 function DeviceCard({ device }: { device: DeviceResponse }) {
   const { t } = useTranslation(['devices', 'common'])
   const { setMode } = useDevicePlacement()
-  const { remove, pending } = usePlaceDevice()
   const canWrite = useCan('records:write')
   const [confirming, setConfirming] = useState(false)
   const room = device.placement?.room
@@ -432,20 +430,14 @@ function DeviceCard({ device }: { device: DeviceResponse }) {
         )}
       </div>
 
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <ConfirmDialog
-          title={t('placement.removeTitle', { name: formatDeviceName(device) })}
-          description={t('placement.removeDescription')}
-          confirm={t('placement.remove')}
-          pending={pending}
-          onConfirm={async () => {
-            if (await remove(device)) {
-              setConfirming(false)
-              setMode({ kind: 'idle' })
-            }
-          }}
+      {confirming && (
+        <MoveDevicesDialog
+          devices={[device]}
+          offMap
+          onClose={() => setConfirming(false)}
+          onMoved={() => setMode({ kind: 'idle' })}
         />
-      </AlertDialog>
+      )}
     </Card>
   )
 }
@@ -466,7 +458,9 @@ function Chooser({ floorId, point }: { floorId: string; point: LngLat }) {
     () => roomAt(rooms, point)?.id ?? NO_ROOM,
   )
 
-  const { data: unplacedData } = useListDevices({ placement: 'unplaced' })
+  const { data: unplacedData } = useListDevices({
+    placement: ['none', 'logical'],
+  })
   const unplaced = unplacedData?.status === 200 ? unplacedData.data : []
 
   // The click that opened the popover leaves the focus on the map, after any

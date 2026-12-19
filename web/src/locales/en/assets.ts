@@ -11,6 +11,8 @@ export default {
   stillThere: '{{name}} is still there',
   removed: '{{name}} was removed',
   removeNamed: 'Remove {{name}}',
+  detachOnDelete_one: 'Its attached file will be removed with it.',
+  detachOnDelete_other: 'Its {{count}} attached files will be removed with it.',
   remove: {
     title: 'Remove this file?',
     description:

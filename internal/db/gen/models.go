@@ -953,13 +953,14 @@ type DeviceModelTag struct {
 }
 
 type DevicePlacement struct {
-	ID        uuid.UUID
-	DeviceID  uuid.UUID
-	FloorID   uuid.UUID
-	RoomID    *uuid.UUID
-	Position  interface{}
-	PlacedAt  time.Time
-	RemovedAt *time.Time
+	ID                uuid.UUID
+	DeviceID          uuid.UUID
+	FloorID           *uuid.UUID
+	RoomID            *uuid.UUID
+	Position          interface{}
+	PlacedAt          time.Time
+	RemovedAt         *time.Time
+	LogicalLocationID *uuid.UUID
 }
 
 type DeviceTag struct {
@@ -1027,6 +1028,16 @@ type Location struct {
 	Notes               *string
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
+}
+
+type LogicalLocation struct {
+	ID        uuid.UUID
+	Code      *string
+	Name      string
+	Status    LifecycleStatus
+	IsDefault bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 type Manufacturer struct {

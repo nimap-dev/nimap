@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -50,7 +51,8 @@ func (r *UpdateLocationRequest) Resolve(huma.Context) []error {
 }
 
 type UpdateLocationStatusRequest struct {
-	Status apitypes.LifecycleStatus `json:"status"`
+	Status  apitypes.LifecycleStatus `json:"status"`
+	Devices *DecommissionDevices     `json:"devices,omitempty" doc:"What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any"`
 }
 
 type SuggestLocationRequest struct {
@@ -126,7 +128,7 @@ type SuggestLocationOutput struct {
 	Body SuggestLocationResponse
 }
 
-func RegisterLocations(api huma.API, q *gen.Queries) {
+func RegisterLocations(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 	huma.Register(api, huma.Operation{
 		OperationID: "get-location",
 		Method:      http.MethodGet,
@@ -335,21 +337,24 @@ func RegisterLocations(api huma.API, q *gen.Queries) {
 		ctx context.Context,
 		in *UpdateLocationStatusInput,
 	) (*UpdateLocationOutput, error) {
-		location, err := q.UpdateLocationStatus(
-			ctx,
-			gen.UpdateLocationStatusParams{
+		var location gen.UpdateLocationStatusRow
+		err := changeSpaceStatus(ctx, q, pool, "location", in.ID, in.Body.Status, in.Body.Devices, func(qtx *gen.Queries) error {
+			var err error
+			location, err = qtx.UpdateLocationStatus(ctx, gen.UpdateLocationStatusParams{
 				ID:     in.ID,
 				Status: gen.LifecycleStatus(in.Body.Status),
-			},
-		)
-		if err != nil {
+			})
 			if errors.Is(err, pgx.ErrNoRows) {
-				return nil, huma.Error404NotFound("location not found")
+				return huma.Error404NotFound("location not found")
+			}
+			if err != nil {
+				return huma.Error500InternalServerError("location status update failed")
 			}
 
-			return nil, huma.Error500InternalServerError(
-				"location status update failed",
-			)
+			return nil
+		})
+		if err != nil {
+			return nil, err
 		}
 
 		body, err := locationResponse(gen.GetLocationRow(location))

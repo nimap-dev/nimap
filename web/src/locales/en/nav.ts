@@ -6,6 +6,7 @@ export default {
   devices: 'Devices',
   manufacturers: 'Manufacturers',
   deviceModels: 'Device models',
+  logicalLocations: 'Logical locations',
   tags: 'Tags',
   network: 'Network',
   subnets: 'Subnets',

@@ -8,6 +8,7 @@ import type { DeviceModelRef } from './deviceModelRef.ts';
 import type { DevicePlacementResponse } from './devicePlacementResponse.ts';
 import type { DeviceResponseStatus } from './deviceResponseStatus.ts';
 import type { DeviceTypeResponse } from './deviceTypeResponse.ts';
+import type { LogicalLocationRef } from './logicalLocationRef.ts';
 import type { ManufacturerRef } from './manufacturerRef.ts';
 import type { SubnetRef } from './subnetRef.ts';
 import type { TagRef } from './tagRef.ts';
@@ -24,6 +25,8 @@ export interface DeviceResponse {
   hostname?: string;
   id: string;
   inventoryNumber?: string;
+  /** The logical location the device is in now, such as storage; missing for a device on a floor or with no known place */
+  logicalLocation?: LogicalLocationRef;
   /** The address the device is managed on, IPv4 or IPv6 */
   managementIp?: string;
   /** The model's manufacturer; a device without a model has none */
@@ -33,7 +36,7 @@ export interface DeviceResponse {
   notes?: string;
   /** What is actually written on the device */
   physicalLabel?: string;
-  /** Where the device is now; a device that is not placed anywhere has none */
+  /** Where on a floor the device is now; missing for a device in a logical location or with no known place */
   placement?: DevicePlacementResponse;
   serialNumber?: string;
   status: DeviceResponseStatus;

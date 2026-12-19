@@ -144,6 +144,9 @@ SELECT
   r.number AS placement_room_number,
   COALESCE(ST_AsGeoJSON(p.position)::text, '')::text AS placement_position,
   p.placed_at AS placement_placed_at,
+  l.id AS logical_location_id,
+  l.code AS logical_location_code,
+  l.name AS logical_location_name,
   sn.id AS subnet_id,
   sn.prefix AS subnet_prefix,
   sn.name AS subnet_name,
@@ -159,6 +162,7 @@ LEFT JOIN device_placements p ON p.device_id = d.id AND p.removed_at IS NULL
 LEFT JOIN floors f ON f.id = p.floor_id
 LEFT JOIN buildings b ON b.id = f.building_id
 LEFT JOIN rooms r ON r.id = p.room_id
+LEFT JOIN logical_locations l ON l.id = p.logical_location_id
 LEFT JOIN subnets sn ON sn.id = (
   SELECT s.id
   FROM subnets s
@@ -189,6 +193,9 @@ type GetDeviceRow struct {
 	PlacementRoomNumber   *string
 	PlacementPosition     string
 	PlacementPlacedAt     *time.Time
+	LogicalLocationID     *uuid.UUID
+	LogicalLocationCode   *string
+	LogicalLocationName   *string
 	SubnetID              *uuid.UUID
 	SubnetPrefix          *netip.Prefix
 	SubnetName            *string
@@ -242,6 +249,9 @@ func (q *Queries) GetDevice(ctx context.Context, id uuid.UUID) (GetDeviceRow, er
 		&i.PlacementRoomNumber,
 		&i.PlacementPosition,
 		&i.PlacementPlacedAt,
+		&i.LogicalLocationID,
+		&i.LogicalLocationCode,
+		&i.LogicalLocationName,
 		&i.SubnetID,
 		&i.SubnetPrefix,
 		&i.SubnetName,
@@ -305,6 +315,9 @@ SELECT
   r.number AS placement_room_number,
   COALESCE(ST_AsGeoJSON(p.position)::text, '')::text AS placement_position,
   p.placed_at AS placement_placed_at,
+  l.id AS logical_location_id,
+  l.code AS logical_location_code,
+  l.name AS logical_location_name,
   sn.id AS subnet_id,
   sn.prefix AS subnet_prefix,
   sn.name AS subnet_name,
@@ -320,6 +333,7 @@ LEFT JOIN device_placements p ON p.device_id = d.id AND p.removed_at IS NULL
 LEFT JOIN floors f ON f.id = p.floor_id
 LEFT JOIN buildings b ON b.id = f.building_id
 LEFT JOIN rooms r ON r.id = p.room_id
+LEFT JOIN logical_locations l ON l.id = p.logical_location_id
 LEFT JOIN subnets sn ON sn.id = (
   SELECT s.id
   FROM subnets s
@@ -358,32 +372,43 @@ WHERE d.status::text = ANY($1::text[])
     OR f.building_id = $8::uuid
   )
   AND (
-    $9::bool IS NULL
-    OR (p.id IS NOT NULL) = $9::bool
+    (
+      $9::text[] IS NULL
+      AND $10::uuid[] IS NULL
+    )
+    OR (
+      CASE
+        WHEN p.floor_id IS NOT NULL THEN 'floor'
+        WHEN p.logical_location_id IS NOT NULL THEN 'logical'
+        ELSE 'none'
+      END
+    ) = ANY($9::text[])
+    OR p.logical_location_id = ANY($10::uuid[])
   )
   AND (
-    $10::uuid[] IS NULL
+    $11::uuid[] IS NULL
     OR EXISTS (
       SELECT 1
       FROM device_tags dtg
       WHERE dtg.device_id = d.id
-        AND dtg.tag_id = ANY($10::uuid[])
+        AND dtg.tag_id = ANY($11::uuid[])
     )
   )
 ORDER BY lower(d.code)
 `
 
 type ListDevicesParams struct {
-	Statuses       []string
-	Code           *string
-	DeviceTypeID   *uuid.UUID
-	DeviceModelID  *uuid.UUID
-	ManufacturerID *uuid.UUID
-	FloorID        *uuid.UUID
-	RoomID         *uuid.UUID
-	BuildingID     *uuid.UUID
-	Placed         *bool
-	TagIds         []uuid.UUID
+	Statuses           []string
+	Code               *string
+	DeviceTypeID       *uuid.UUID
+	DeviceModelID      *uuid.UUID
+	ManufacturerID     *uuid.UUID
+	FloorID            *uuid.UUID
+	RoomID             *uuid.UUID
+	BuildingID         *uuid.UUID
+	Placements         []string
+	LogicalLocationIds []uuid.UUID
+	TagIds             []uuid.UUID
 }
 
 type ListDevicesRow struct {
@@ -405,6 +430,9 @@ type ListDevicesRow struct {
 	PlacementRoomNumber   *string
 	PlacementPosition     string
 	PlacementPlacedAt     *time.Time
+	LogicalLocationID     *uuid.UUID
+	LogicalLocationCode   *string
+	LogicalLocationName   *string
 	SubnetID              *uuid.UUID
 	SubnetPrefix          *netip.Prefix
 	SubnetName            *string
@@ -424,7 +452,8 @@ func (q *Queries) ListDevices(ctx context.Context, arg ListDevicesParams) ([]Lis
 		arg.FloorID,
 		arg.RoomID,
 		arg.BuildingID,
-		arg.Placed,
+		arg.Placements,
+		arg.LogicalLocationIds,
 		arg.TagIds,
 	)
 	if err != nil {
@@ -475,6 +504,9 @@ func (q *Queries) ListDevices(ctx context.Context, arg ListDevicesParams) ([]Lis
 			&i.PlacementRoomNumber,
 			&i.PlacementPosition,
 			&i.PlacementPlacedAt,
+			&i.LogicalLocationID,
+			&i.LogicalLocationCode,
+			&i.LogicalLocationName,
 			&i.SubnetID,
 			&i.SubnetPrefix,
 			&i.SubnetName,

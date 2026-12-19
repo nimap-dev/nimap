@@ -87,6 +87,7 @@ export default {
     updated: 'Zařízení upraveno',
   },
   placement: {
+    logicalLocation: 'Logické umístění',
     showOnPlan: 'Zobrazit v plánu',
     history: 'Historie umístění',
     current: 'nyní',

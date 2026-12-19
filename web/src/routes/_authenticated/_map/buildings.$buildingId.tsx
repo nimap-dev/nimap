@@ -8,7 +8,7 @@ import {
 } from '#/api/buildings/buildings'
 import { useListFloors } from '#/api/floors/floors'
 import { useGetLocation } from '#/api/locations/locations'
-import { AssetList } from '#/components/asset-list'
+import { AssetList, DetachedFilesNote } from '#/components/asset-list'
 import {
   Detail,
   DetailEmpty,
@@ -18,7 +18,9 @@ import {
   DetailNote,
 } from '#/components/detail-list'
 import { LifecycleBadge } from '#/components/lifecycle-badge'
+import type { LifecycleStatus } from '#/lib/lifecycle'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
+import { isRetiring, RetireSpaceDialog } from '#/components/retire-space-dialog'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -71,6 +73,7 @@ function ViewBuilding() {
   const queryClient = useQueryClient()
   const { flyTo } = useWorldMap()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [retiring, setRetiring] = useState<LifecycleStatus | null>(null)
   const { tab = 'overview' } = Route.useSearch()
   const navigate = Route.useNavigate()
   const { data: assetsData } = useListAssets({
@@ -194,13 +197,29 @@ function ViewBuilding() {
             </>
           }
           summary={
-            <LifecycleStatusSelect
-              value={building.status}
-              onValueChange={(status) => changeStatus(status, name)}
-              readOnly={!canWrite}
-              disabled={updateStatus.isPending}
-              aria-label={t('detail.status')}
-            />
+            <>
+              <LifecycleStatusSelect
+                value={building.status}
+                onValueChange={(status) =>
+                  isRetiring(status)
+                    ? setRetiring(status)
+                    : changeStatus(status, name)
+                }
+                readOnly={!canWrite}
+                disabled={updateStatus.isPending}
+                aria-label={t('detail.status')}
+              />
+              {retiring && (
+                <RetireSpaceDialog
+                  kind="building"
+                  id={buildingId}
+                  name={name}
+                  status={retiring}
+                  onConfirm={(devices) => changeStatus(retiring, name, devices)}
+                  onClose={() => setRetiring(null)}
+                />
+              )}
+            </>
           }
           tabs={
             <RecordTabsList>
@@ -307,9 +326,14 @@ function ViewBuilding() {
       <ConfirmDialog
         icon={<Trash2 />}
         title={t('delete.title', { name })}
-        description={t('delete.description', {
-          decommissioned: lifecycleStatusLabels.decommissioned,
-        })}
+        description={
+          <>
+            {t('delete.description', {
+              decommissioned: lifecycleStatusLabels.decommissioned,
+            })}
+            <DetachedFilesNote count={assets?.length} />
+          </>
+        }
         confirm={
           deleteBuilding.isPending
             ? t('common:actions.deleting')

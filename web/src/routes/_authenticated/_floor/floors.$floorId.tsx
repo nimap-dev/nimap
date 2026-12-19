@@ -7,7 +7,7 @@ import {
   useUpdateFloorStatus,
 } from '#/api/floors/floors'
 import { useListRooms } from '#/api/rooms/rooms'
-import { AssetList } from '#/components/asset-list'
+import { AssetList, DetachedFilesNote } from '#/components/asset-list'
 import { useGetDevice } from '#/api/devices/devices'
 import { FloorDeviceList } from '#/components/floor/device-lists'
 import { useDevicePlacement } from '#/components/floor/device-placement'
@@ -20,7 +20,9 @@ import {
   DetailMeta,
 } from '#/components/detail-list'
 import { LifecycleBadge } from '#/components/lifecycle-badge'
+import type { LifecycleStatus } from '#/lib/lifecycle'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
+import { isRetiring, RetireSpaceDialog } from '#/components/retire-space-dialog'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -71,6 +73,7 @@ function ViewFloor() {
   const queryClient = useQueryClient()
   const { frame } = useFloorView()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [retiring, setRetiring] = useState<LifecycleStatus | null>(null)
   const { tab = 'rooms', place, show } = Route.useSearch()
   const navigate = Route.useNavigate()
   const { setMode } = useDevicePlacement()
@@ -229,13 +232,29 @@ function ViewFloor() {
             </>
           }
           summary={
-            <LifecycleStatusSelect
-              value={floor.status}
-              onValueChange={(status) => changeStatus(status, name)}
-              readOnly={!canWrite}
-              disabled={updateStatus.isPending}
-              aria-label={t('detail.status')}
-            />
+            <>
+              <LifecycleStatusSelect
+                value={floor.status}
+                onValueChange={(status) =>
+                  isRetiring(status)
+                    ? setRetiring(status)
+                    : changeStatus(status, name)
+                }
+                readOnly={!canWrite}
+                disabled={updateStatus.isPending}
+                aria-label={t('detail.status')}
+              />
+              {retiring && (
+                <RetireSpaceDialog
+                  kind="floor"
+                  id={floorId}
+                  name={name}
+                  status={retiring}
+                  onConfirm={(devices) => changeStatus(retiring, name, devices)}
+                  onClose={() => setRetiring(null)}
+                />
+              )}
+            </>
           }
           tabs={
             <RecordTabsList>
@@ -358,9 +377,14 @@ function ViewFloor() {
       <ConfirmDialog
         icon={<Trash2 />}
         title={t('delete.title', { name })}
-        description={t('delete.description', {
-          decommissioned: lifecycleStatusLabels.decommissioned,
-        })}
+        description={
+          <>
+            {t('delete.description', {
+              decommissioned: lifecycleStatusLabels.decommissioned,
+            })}
+            <DetachedFilesNote count={assets?.length} />
+          </>
+        }
         confirm={
           deleteFloor.isPending
             ? t('common:actions.deleting')

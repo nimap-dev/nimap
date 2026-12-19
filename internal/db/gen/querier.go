@@ -15,6 +15,7 @@ type Querier interface {
 	ActivateFloorPlanVersion(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
 	AllocateDeviceCode(ctx context.Context, arg AllocateDeviceCodeParams) (string, error)
 	ArchiveActiveFloorPlanVersion(ctx context.Context, floorID uuid.UUID) (int64, error)
+	ClearDefaultLogicalLocation(ctx context.Context) error
 	CountBuildingsInLocation(ctx context.Context, locationID uuid.UUID) (int64, error)
 	CountCurrentPlacementsInRoom(ctx context.Context, roomID *uuid.UUID) (int64, error)
 	CountCurrentPlacementsOnFloor(ctx context.Context, floorID uuid.UUID) (int64, error)
@@ -39,6 +40,8 @@ type Querier interface {
 	CreateFloorPlanVersion(ctx context.Context, arg CreateFloorPlanVersionParams) (uuid.UUID, error)
 	CreateLocation(ctx context.Context, arg CreateLocationParams) (CreateLocationRow, error)
 	CreateLocationAssetAttachment(ctx context.Context, arg CreateLocationAssetAttachmentParams) error
+	CreateLogicalLocation(ctx context.Context, name string) (uuid.UUID, error)
+	CreateLogicalPlacements(ctx context.Context, arg CreateLogicalPlacementsParams) (int64, error)
 	CreateManufacturer(ctx context.Context, arg CreateManufacturerParams) (Manufacturer, error)
 	CreateRoom(ctx context.Context, arg CreateRoomParams) (uuid.UUID, error)
 	CreateRoomAssetAttachment(ctx context.Context, arg CreateRoomAssetAttachmentParams) error
@@ -58,6 +61,7 @@ type Querier interface {
 	DeleteFloor(ctx context.Context, id uuid.UUID) (int64, error)
 	DeleteFloorPlanVersion(ctx context.Context, id uuid.UUID) (DeleteFloorPlanVersionRow, error)
 	DeleteLocation(ctx context.Context, id uuid.UUID) (int64, error)
+	DeleteLogicalLocation(ctx context.Context, id uuid.UUID) (int64, error)
 	DeleteManufacturer(ctx context.Context, id uuid.UUID) (int64, error)
 	DeleteManufacturerTags(ctx context.Context, ownerID uuid.UUID) error
 	DeleteRoom(ctx context.Context, id uuid.UUID) (int64, error)
@@ -68,6 +72,7 @@ type Querier interface {
 	DeleteUserIdentity(ctx context.Context, arg DeleteUserIdentityParams) (int64, error)
 	DeleteVLAN(ctx context.Context, id uuid.UUID) (int64, error)
 	EndDevicePlacement(ctx context.Context, deviceID uuid.UUID) (int64, error)
+	EndDevicePlacements(ctx context.Context, arg EndDevicePlacementsParams) (int64, error)
 	FindRoomAtPoint(ctx context.Context, arg FindRoomAtPointParams) (uuid.UUID, error)
 	FindTagByName(ctx context.Context, arg FindTagByNameParams) (uuid.UUID, error)
 	GetActiveFloorPlanVersion(ctx context.Context, floorID uuid.UUID) (GetActiveFloorPlanVersionRow, error)
@@ -79,8 +84,11 @@ type Querier interface {
 	GetFloorBuildingExtent(ctx context.Context, floorID uuid.UUID) (GetFloorBuildingExtentRow, error)
 	GetFloorPlanVersion(ctx context.Context, id uuid.UUID) (GetFloorPlanVersionRow, error)
 	GetLocation(ctx context.Context, id uuid.UUID) (GetLocationRow, error)
+	GetLogicalLocation(ctx context.Context, id uuid.UUID) (GetLogicalLocationRow, error)
+	GetLogicalLocationStatus(ctx context.Context, id uuid.UUID) (LifecycleStatus, error)
 	GetManufacturer(ctx context.Context, id uuid.UUID) (Manufacturer, error)
 	GetRoom(ctx context.Context, id uuid.UUID) (GetRoomRow, error)
+	GetSpaceImpact(ctx context.Context, arg GetSpaceImpactParams) (GetSpaceImpactRow, error)
 	GetSubnet(ctx context.Context, id uuid.UUID) (GetSubnetRow, error)
 	GetSubnetByPrefix(ctx context.Context, prefix netip.Prefix) (uuid.UUID, error)
 	GetUserByAPIKey(ctx context.Context, tokenHash []byte) (GetUserByAPIKeyRow, error)
@@ -115,6 +123,7 @@ type Querier interface {
 	ListImageAssets(ctx context.Context) ([]ListImageAssetsRow, error)
 	ListLocationAssets(ctx context.Context, locationID *uuid.UUID) ([]ListLocationAssetsRow, error)
 	ListLocations(ctx context.Context, statuses []string) ([]ListLocationsRow, error)
+	ListLogicalLocations(ctx context.Context) ([]ListLogicalLocationsRow, error)
 	ListManufacturerTags(ctx context.Context, ownerIds []uuid.UUID) ([]ListManufacturerTagsRow, error)
 	ListManufacturers(ctx context.Context, tagIds []uuid.UUID) ([]Manufacturer, error)
 	ListRoomAssets(ctx context.Context, roomID *uuid.UUID) ([]ListRoomAssetsRow, error)
@@ -133,6 +142,12 @@ type Querier interface {
 	MoveRoomsOnFloor(ctx context.Context, arg MoveRoomsOnFloorParams) (int64, error)
 	PrepareRoomOutlines(ctx context.Context, arg PrepareRoomOutlinesParams) ([]PrepareRoomOutlinesRow, error)
 	Search(ctx context.Context, arg SearchParams) ([]SearchRow, error)
+	SetBuildingsStatus(ctx context.Context, arg SetBuildingsStatusParams) error
+	SetDefaultLogicalLocation(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
+	SetDevicesStatus(ctx context.Context, arg SetDevicesStatusParams) error
+	SetFloorsStatus(ctx context.Context, arg SetFloorsStatusParams) error
+	SetLocationsStatus(ctx context.Context, arg SetLocationsStatusParams) error
+	SetRoomsStatus(ctx context.Context, arg SetRoomsStatusParams) error
 	SuggestLocationForFootprint(ctx context.Context, footprint string) (SuggestLocationForFootprintRow, error)
 	TouchAPIKey(ctx context.Context, id uuid.UUID) error
 	TouchUserIdentity(ctx context.Context, arg TouchUserIdentityParams) error
@@ -150,6 +165,8 @@ type Querier interface {
 	UpdateFloorStatus(ctx context.Context, arg UpdateFloorStatusParams) (uuid.UUID, error)
 	UpdateLocation(ctx context.Context, arg UpdateLocationParams) (UpdateLocationRow, error)
 	UpdateLocationStatus(ctx context.Context, arg UpdateLocationStatusParams) (UpdateLocationStatusRow, error)
+	UpdateLogicalLocation(ctx context.Context, arg UpdateLogicalLocationParams) (uuid.UUID, error)
+	UpdateLogicalLocationStatus(ctx context.Context, arg UpdateLogicalLocationStatusParams) (uuid.UUID, error)
 	UpdateManufacturer(ctx context.Context, arg UpdateManufacturerParams) (Manufacturer, error)
 	UpdateRoom(ctx context.Context, arg UpdateRoomParams) (uuid.UUID, error)
 	UpdateRoomStatus(ctx context.Context, arg UpdateRoomStatusParams) (uuid.UUID, error)

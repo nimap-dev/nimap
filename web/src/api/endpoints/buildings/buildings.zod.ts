@@ -225,6 +225,10 @@ export const UpdateBuildingStatusParams = zod.object({
 })
 
 export const UpdateBuildingStatusBody = zod.object({
+  "devices": zod.object({
+  "action": zod.enum(['move', 'decommission']),
+  "logicalLocationId": zod.string().optional().describe('Where the devices go; required with the move action')
+}).optional().describe('What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
 

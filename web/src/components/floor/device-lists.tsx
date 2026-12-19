@@ -2,6 +2,7 @@ import { useFloorLayers } from '#/components/floor/floor-view'
 import { useListDevices } from '#/api/devices/devices'
 import type { DeviceResponse, RoomResponse } from '#/api/model'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
+import { LogicalLocationLabel } from '#/components/logical-location'
 import { RelatedLink, RelatedList } from '#/components/related-list'
 import { Button } from '#/components/ui/button'
 import {
@@ -87,6 +88,12 @@ export function UnplacedDeviceItem({
       <DeviceTypeIcon type={device.deviceType} />
       <span className="font-mono">{device.code}</span>
       <span className="truncate text-muted-foreground">{device.name}</span>
+      {device.logicalLocation && (
+        <LogicalLocationLabel
+          location={device.logicalLocation}
+          className="ml-auto shrink-0 text-xs text-muted-foreground"
+        />
+      )}
     </CommandItem>
   )
 }
@@ -102,11 +109,11 @@ export function FloorDeviceList({ floorId }: { floorId: string }) {
   const { setMode } = useDevicePlacement()
 
   const { filters, filterCount, setFilters } = useFloorLayers()
-  const { data } = useListDevices({ floorId, placement: 'placed', ...filters })
+  const { data } = useListDevices({ floorId, placement: ['floor'], ...filters })
   const devices = data?.status === 200 ? data.data : []
 
   const { data: unplacedData } = useListDevices(
-    { placement: 'unplaced' },
+    { placement: ['none', 'logical'] },
     { query: { enabled: canWrite } },
   )
   const unplaced = unplacedData?.status === 200 ? unplacedData.data : []
@@ -201,7 +208,7 @@ export function FloorDeviceList({ floorId }: { floorId: string }) {
       </RelatedList>
 
       {canWrite && unplaced.length > 0 && (
-        <Collapsible>
+        <Collapsible className="min-w-0">
           <CollapsibleTrigger className="group flex w-full items-center gap-1 px-1 text-xs font-medium text-muted-foreground hover:text-foreground">
             <ChevronRight className="size-3.5 transition-transform group-data-panel-open:rotate-90" />
             {t('placement.unplaced')}
@@ -213,7 +220,13 @@ export function FloorDeviceList({ floorId }: { floorId: string }) {
                 <DeviceRow
                   key={device.id}
                   device={device}
-                  meta={t('placement.placeOnMap')}
+                  meta={
+                    device.logicalLocation ? (
+                      <LogicalLocationLabel location={device.logicalLocation} />
+                    ) : (
+                      t('placement.placeOnMap')
+                    )
+                  }
                   onClick={() => setMode({ kind: 'picking', device })}
                 />
               ))}
@@ -239,7 +252,7 @@ export function RoomDeviceList({ room }: { room: RoomResponse }) {
   const devices = data?.status === 200 ? data.data : []
 
   const { data: unplacedData } = useListDevices(
-    { placement: 'unplaced' },
+    { placement: ['none', 'logical'] },
     { query: { enabled: adding } },
   )
   const unplaced = unplacedData?.status === 200 ? unplacedData.data : []

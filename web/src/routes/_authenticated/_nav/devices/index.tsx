@@ -11,6 +11,12 @@ import { DeviceFilters } from '#/components/device-filters'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
 import { RelativeDate } from '#/components/formatted-date'
 import { LifecycleBadge } from '#/components/lifecycle-badge'
+import {
+  LogicalLocationLabel,
+  MoveDevicesButton,
+  PlacementFilter,
+  useLogicalLocationName,
+} from '#/components/logical-location'
 import { Panel } from '#/components/panel'
 import { PrintLabelsDialog } from '#/components/print-labels-dialog'
 import { StatusFilter } from '#/components/status-filter'
@@ -41,6 +47,12 @@ const searchSchema = zod.object({
   deviceModelId: zod.uuid().optional().catch(undefined),
   manufacturerId: zod.uuid().optional().catch(undefined),
   tagId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
+  placement: zod
+    .array(zod.enum(['floor', 'logical', 'none']))
+    .min(1)
+    .optional()
+    .catch(undefined),
+  logicalLocationId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
 })
 
 type DeviceListSearch = zod.infer<typeof searchSchema>
@@ -54,6 +66,7 @@ const columnHelper = createColumnHelper<DataTableFeatures, DeviceResponse>()
 
 function useColumns() {
   const { t } = useTranslation(['devices', 'common', 'tags'])
+  const logicalLocationName = useLogicalLocationName()
 
   return useMemo(
     () =>
@@ -136,6 +149,9 @@ function useColumns() {
         columnHelper.accessor(
           (device) => {
             const placement = device.placement
+            if (device.logicalLocation) {
+              return logicalLocationName(device.logicalLocation)
+            }
             if (!placement) return ''
 
             const room = placement.room
@@ -155,8 +171,10 @@ function useColumns() {
               </DataTableColumnHeader>
             ),
             sortFn: 'text',
-            cell: ({ getValue }) =>
-              getValue() ? (
+            cell: ({ row, getValue }) =>
+              row.original.logicalLocation ? (
+                <LogicalLocationLabel location={row.original.logicalLocation} />
+              ) : getValue() ? (
                 <span className="block truncate">{getValue()}</span>
               ) : (
                 <MutedCell>{t('placement.notPlacedAnywhere')}</MutedCell>
@@ -224,7 +242,7 @@ function useColumns() {
           ),
         }),
       ]),
-    [t],
+    [t, logicalLocationName],
   )
 }
 
@@ -235,7 +253,14 @@ function AllDevices() {
   const navigate = useNavigate()
   const search = Route.useSearch()
   const navigateSearch = Route.useNavigate()
-  const { deviceTypeId, deviceModelId, manufacturerId, tagId } = search
+  const {
+    deviceTypeId,
+    deviceModelId,
+    manufacturerId,
+    tagId,
+    placement,
+    logicalLocationId,
+  } = search
   const statuses = search.status ?? DEFAULT_LIFECYCLE_STATUSES
 
   function setFilter(patch: Partial<DeviceListSearch>) {
@@ -246,7 +271,15 @@ function AllDevices() {
   }
 
   const { data: devices, isPending } = useListDevices(
-    { status: statuses, deviceTypeId, deviceModelId, manufacturerId, tagId },
+    {
+      status: statuses,
+      deviceTypeId,
+      deviceModelId,
+      manufacturerId,
+      tagId,
+      placement,
+      logicalLocationId,
+    },
     { query: { placeholderData: keepPreviousData } },
   )
   const newDevice = canWrite && (
@@ -289,6 +322,11 @@ function AllDevices() {
               value={{ deviceTypeId, deviceModelId, manufacturerId, tagId }}
               onChange={setFilter}
             />
+            <PlacementFilter
+              placement={placement}
+              logicalLocationId={logicalLocationId}
+              onChange={setFilter}
+            />
             <StatusFilter
               value={statuses}
               onChange={(value) =>
@@ -304,6 +342,8 @@ function AllDevices() {
           deviceModelId ||
           manufacturerId ||
           tagId ||
+          placement ||
+          logicalLocationId ||
           search.status
             ? () => navigateSearch({ search: {}, replace: true })
             : undefined
@@ -311,15 +351,18 @@ function AllDevices() {
         selection={{
           getRowId: (device) => device.id,
           actions: (selected) => (
-            <PrintLabelsDialog
-              deviceIds={selected.map((device) => device.id)}
-              trigger={
-                <Button size="sm">
-                  <Printer />
-                  {t('labels:print.action')}
-                </Button>
-              }
-            />
+            <>
+              {canWrite && <MoveDevicesButton devices={selected} />}
+              <PrintLabelsDialog
+                deviceIds={selected.map((device) => device.id)}
+                trigger={
+                  <Button size="sm">
+                    <Printer />
+                    {t('labels:print.action')}
+                  </Button>
+                }
+              />
+            </>
           ),
         }}
         onRowClick={(device) =>

@@ -14,11 +14,32 @@ INSERT INTO device_placements (
 )
 VALUES (
   sqlc.arg(device_id),
-  sqlc.arg(floor_id),
+  sqlc.arg(floor_id)::uuid,
   sqlc.narg(room_id),
   ST_GeomFromGeoJSON(sqlc.narg(position)::text)
 )
 RETURNING id;
+
+-- name: CreateLogicalPlacements :execrows
+INSERT INTO device_placements (
+  device_id,
+  logical_location_id
+)
+SELECT ids.device_id, sqlc.arg(logical_location_id)
+FROM unnest(sqlc.arg(device_ids)::uuid[]) AS ids(device_id)
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM device_placements p
+  WHERE p.device_id = ids.device_id
+    AND p.removed_at IS NULL
+);
+
+-- name: EndDevicePlacements :execrows
+UPDATE device_placements
+SET removed_at = now()
+WHERE device_id = ANY(sqlc.arg(device_ids)::uuid[])
+  AND removed_at IS NULL
+  AND logical_location_id IS DISTINCT FROM sqlc.narg(keep_logical_location_id)::uuid;
 
 -- name: UpdateDevicePlacementPosition :one
 UPDATE device_placements
@@ -35,7 +56,7 @@ WHERE device_id = sqlc.arg(device_id)
 -- name: FindRoomAtPoint :one
 SELECT id
 FROM rooms
-WHERE floor_id = sqlc.arg(floor_id)
+WHERE floor_id = sqlc.arg(floor_id)::uuid
   AND status = 'active'
   AND outline IS NOT NULL
   AND ST_Covers(outline, ST_GeomFromGeoJSON(sqlc.arg(position)::text))
@@ -45,7 +66,7 @@ LIMIT 1;
 -- name: CountCurrentPlacementsOnFloor :one
 SELECT count(*)
 FROM device_placements
-WHERE floor_id = sqlc.arg(floor_id)
+WHERE floor_id = sqlc.arg(floor_id)::uuid
   AND removed_at IS NULL;
 
 -- name: CountCurrentPlacementsInRoom :one
@@ -66,7 +87,7 @@ SET
     ),
     4326
   )
-WHERE floor_id = sqlc.arg(floor_id)
+WHERE floor_id = sqlc.arg(floor_id)::uuid
   AND position IS NOT NULL;
 
 -- name: ListDevicePlacements :many
@@ -81,11 +102,15 @@ SELECT
   r.name AS room_name,
   r.number AS room_number,
   COALESCE(ST_AsGeoJSON(p.position)::text, '')::text AS position,
+  l.id AS logical_location_id,
+  l.code AS logical_location_code,
+  l.name AS logical_location_name,
   p.placed_at,
   p.removed_at
 FROM device_placements p
-JOIN floors f ON f.id = p.floor_id
-JOIN buildings b ON b.id = f.building_id
+LEFT JOIN floors f ON f.id = p.floor_id
+LEFT JOIN buildings b ON b.id = f.building_id
 LEFT JOIN rooms r ON r.id = p.room_id
+LEFT JOIN logical_locations l ON l.id = p.logical_location_id
 WHERE p.device_id = sqlc.arg(device_id)
 ORDER BY p.placed_at DESC;
