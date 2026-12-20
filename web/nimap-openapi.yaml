@@ -4866,12 +4866,12 @@ paths:
                 - none
               type: string
             type: array
-        - description: Only return devices in one of these logical locations.
+        - description: Only return devices in one of these logical locations. Together with placement, a device matching either is returned.
           explode: false
           in: query
           name: logicalLocationId
           schema:
-            description: Only return devices in one of these logical locations.
+            description: Only return devices in one of these logical locations. Together with placement, a device matching either is returned.
             items:
               type: string
             type: array

@@ -45,7 +45,7 @@ buildingId?: string;
  */
 placement?: ListDevicesPlacementItem[];
 /**
- * Only return devices in one of these logical locations.
+ * Only return devices in one of these logical locations. Together with placement, a device matching either is returned.
  */
 logicalLocationId?: string[];
 /**

@@ -50,7 +50,7 @@ export const ListDevicesQueryParams = zod.object({
   "roomId": zod.string().optional().describe('Only return devices placed in this room.'),
   "buildingId": zod.string().optional().describe('Only return devices placed in this building.'),
   "placement": zod.array(zod.enum(['floor', 'logical', 'none'])).optional().describe('Only return devices that are on a floor, in a logical location, or with no known place; any of those given.'),
-  "logicalLocationId": zod.array(zod.string()).optional().describe('Only return devices in one of these logical locations.'),
+  "logicalLocationId": zod.array(zod.string()).optional().describe('Only return devices in one of these logical locations. Together with placement, a device matching either is returned.'),
   "tagId": zod.array(zod.string()).optional().describe('Only return devices with at least one of these tags.')
 })
 
