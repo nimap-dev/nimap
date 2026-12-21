@@ -22,6 +22,7 @@ import {
 import type { LifecycleStatus } from '#/lib/lifecycle'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
 import { RetireSpaceDialog } from '#/components/retire-space-dialog'
+import { HistoryTab, HistoryTabContent } from '#/components/history-list'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -46,7 +47,14 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
 
-const TABS = ['rooms', 'devices', 'plan', 'overview', 'files'] as const
+const TABS = [
+  'rooms',
+  'devices',
+  'plan',
+  'overview',
+  'files',
+  'history',
+] as const
 
 export const Route = createFileRoute('/_authenticated/_floor/floors/$floorId')({
   validateSearch: zod.object({
@@ -273,6 +281,7 @@ function ViewFloor() {
               <RecordTab value="files" count={assets?.length}>
                 {t('common:tabs.files')}
               </RecordTab>
+              <HistoryTab />
             </RecordTabsList>
           }
         >
@@ -373,6 +382,8 @@ function ViewFloor() {
               <AssetList resourceType="floor" resourceId={floorId} />
             </div>
           </TabsContent>
+
+          <HistoryTabContent recordId={floorId} />
         </Panel>
       </RecordTabs>
 

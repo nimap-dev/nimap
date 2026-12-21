@@ -11,8 +11,10 @@ export default {
   subnets: 'Podsítě',
   vlans: 'VLAN',
   scan: 'Skenovat',
+  history: 'Historie',
   commandPalette: 'Paleta příkazů',
   account: 'Účet',
+  administration: 'Správa',
   manageUsers: 'Správa uživatelů',
   users: 'Uživatelé',
   palette: {

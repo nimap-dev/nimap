@@ -1,4 +1,10 @@
-import { BadgeCheck, ChevronsUpDown, LogOut, Users } from 'lucide-react'
+import {
+  BadgeCheck,
+  ChevronsUpDown,
+  History,
+  LogOut,
+  Users,
+} from 'lucide-react'
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -91,13 +97,25 @@ export function NavUser() {
                 <BadgeCheck />
                 {t('account')}
               </DropdownMenuItem>
-              {canManageUsers && (
-                <DropdownMenuItem render={<Link to="/admin/users" />}>
-                  <Users />
-                  {t('manageUsers')}
-                </DropdownMenuItem>
-              )}
             </DropdownMenuGroup>
+            {canManageUsers && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="text-xs text-muted-foreground">
+                    {t('administration')}
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem render={<Link to="/admin/users" />}>
+                    <Users />
+                    {t('manageUsers')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem render={<Link to="/history" />}>
+                    <History />
+                    {t('history')}
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => {

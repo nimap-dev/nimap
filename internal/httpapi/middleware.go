@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/nimap-dev/nimap/internal/auth"
+	"github.com/nimap-dev/nimap/internal/db"
 	"github.com/nimap-dev/nimap/internal/db/gen"
 )
 
@@ -67,6 +68,7 @@ type sessionUser struct {
 	id        uuid.UUID
 	roleID    int16
 	viaAPIKey bool
+	apiKeyID  uuid.UUID
 }
 
 type rawIO struct {
@@ -117,6 +119,14 @@ func NewAuthMiddleware(api huma.API, sm *scs.SessionManager, q *gen.Queries) fun
 				_ = huma.WriteErr(api, ctx, http.StatusForbidden, "not allowed")
 				return
 			}
+		}
+
+		if ok && op.Method != http.MethodGet {
+			ctx = huma.WithContext(ctx, db.WithActor(ctx.Context(), db.Actor{
+				RequestID: uuid.Must(uuid.NewV7()),
+				UserID:    user.id,
+				APIKeyID:  user.apiKeyID,
+			}))
 		}
 
 		if wantsRawIO(op) {
@@ -184,7 +194,7 @@ func resolveAPIKeyUser(ctx context.Context, q *gen.Queries, token string) (sessi
 		_ = q.TouchAPIKey(ctx, key.ID)
 	}
 
-	return sessionUser{id: key.UserID, roleID: key.RoleID, viaAPIKey: true}, true
+	return sessionUser{id: key.UserID, roleID: key.RoleID, viaAPIKey: true, apiKeyID: key.ID}, true
 }
 
 // UserIDFromContext returns the authenticated user's id. ok is false when the

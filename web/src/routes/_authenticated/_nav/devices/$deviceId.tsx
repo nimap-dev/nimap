@@ -17,6 +17,7 @@ import { CopyValue } from '#/components/copy-value'
 import { DevicePlacementSection } from '#/components/device-placement-section'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
+import { HistoryTab, HistoryTabContent } from '#/components/history-list'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { PrintLabelsDialog } from '#/components/print-labels-dialog'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
@@ -40,7 +41,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
 
-const TABS = ['overview', 'placement'] as const
+const TABS = ['overview', 'placement', 'history'] as const
 
 export const Route = createFileRoute('/_authenticated/_nav/devices/$deviceId')({
   validateSearch: zod.object({
@@ -235,6 +236,7 @@ function ViewDevice() {
                 {t('common:tabs.overview')}
               </RecordTab>
               <RecordTab value="placement">{t('placement.title')}</RecordTab>
+              <HistoryTab />
             </RecordTabsList>
           }
         >
@@ -321,6 +323,8 @@ function ViewDevice() {
               <DevicePlacementSection device={device} />
             </DetailGrid>
           </TabsContent>
+
+          <HistoryTabContent recordId={deviceId} />
         </Panel>
       </RecordTabs>
 

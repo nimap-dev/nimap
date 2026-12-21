@@ -6,6 +6,7 @@ import {
   Boxes,
   Building2,
   Factory,
+  History,
   Layers,
   LandPlot,
   LoaderCircle,
@@ -91,6 +92,12 @@ function useGroups(): { heading: string; entries: PaletteEntry[] }[] {
         { label: t('subnets'), to: '/network/subnets', icon: Network },
         { label: t('vlans'), to: '/network/vlans', icon: Waypoints },
         { label: t('scan'), to: '/scan', icon: ScanQrCode },
+        {
+          label: t('history'),
+          to: '/history',
+          icon: History,
+          permission: 'users:manage',
+        },
         { label: t('account'), to: '/auth/account', icon: User },
         {
           label: t('users'),

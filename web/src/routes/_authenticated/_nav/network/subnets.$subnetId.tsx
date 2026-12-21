@@ -21,6 +21,7 @@ import {
   DetailNote,
 } from '#/components/detail-list'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
+import { HistoryTab, HistoryTabContent } from '#/components/history-list'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -43,7 +44,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
 
-const TABS = ['overview', 'addresses', 'subnets'] as const
+const TABS = ['overview', 'addresses', 'subnets', 'history'] as const
 
 export const Route = createFileRoute(
   '/_authenticated/_nav/network/subnets/$subnetId',
@@ -306,6 +307,7 @@ function ViewSubnet() {
               <RecordTab value="subnets" count={children?.length}>
                 {t('tabs.subnets')}
               </RecordTab>
+              <HistoryTab />
             </RecordTabsList>
           }
         >
@@ -481,6 +483,8 @@ function ViewSubnet() {
               </RelatedList>
             </div>
           </TabsContent>
+
+          <HistoryTabContent recordId={subnetId} />
         </Panel>
       </RecordTabs>
 

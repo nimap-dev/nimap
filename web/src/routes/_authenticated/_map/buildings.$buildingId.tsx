@@ -20,6 +20,7 @@ import {
 import type { LifecycleStatus } from '#/lib/lifecycle'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
 import { RetireSpaceDialog } from '#/components/retire-space-dialog'
+import { HistoryTab, HistoryTabContent } from '#/components/history-list'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -46,7 +47,7 @@ import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
 
 /** The tabs this page has; anything else in the address falls back to the first. */
-const TABS = ['overview', 'floors', 'files'] as const
+const TABS = ['overview', 'floors', 'files', 'history'] as const
 
 export const Route = createFileRoute(
   '/_authenticated/_map/buildings/$buildingId',
@@ -236,6 +237,7 @@ function ViewBuilding() {
               <RecordTab value="files" count={assets?.length}>
                 {t('common:tabs.files')}
               </RecordTab>
+              <HistoryTab />
             </RecordTabsList>
           }
         >
@@ -324,6 +326,8 @@ function ViewBuilding() {
               <AssetList resourceType="building" resourceId={buildingId} />
             </div>
           </TabsContent>
+
+          <HistoryTabContent recordId={buildingId} />
         </Panel>
       </RecordTabs>
 

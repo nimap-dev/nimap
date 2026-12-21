@@ -9,6 +9,7 @@ import { useListSubnets } from '#/api/subnets/subnets'
 import { ConfirmDialog } from '#/components/confirm-dialog'
 import { DetailGrid, DetailMeta, DetailNote } from '#/components/detail-list'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
+import { HistoryTab, HistoryTabContent } from '#/components/history-list'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -28,7 +29,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
 
-const TABS = ['overview', 'subnets'] as const
+const TABS = ['overview', 'subnets', 'history'] as const
 
 export const Route = createFileRoute(
   '/_authenticated/_nav/network/vlans/$vlanId',
@@ -171,6 +172,7 @@ function ViewVlan() {
               <RecordTab value="subnets" count={subnets?.length}>
                 {t('tabs.subnets')}
               </RecordTab>
+              <HistoryTab />
             </RecordTabsList>
           }
         >
@@ -222,6 +224,8 @@ function ViewVlan() {
               </RelatedList>
             </div>
           </TabsContent>
+
+          <HistoryTabContent recordId={vlanId} />
         </Panel>
       </RecordTabs>
 

@@ -17,6 +17,7 @@ import {
   DetailNote,
 } from '#/components/detail-list'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
+import { HistoryTab, HistoryTabContent } from '#/components/history-list'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { ConfirmDialog } from '#/components/confirm-dialog'
 import { AlertDialog, AlertDialogTrigger } from '#/components/ui/alert-dialog'
@@ -48,7 +49,7 @@ import { RelatedLink, RelatedList } from '#/components/related-list'
 import { TabsContent } from '#/components/ui/tabs'
 
 /** The tabs this page has; anything else in the address falls back to the first. */
-const TABS = ['overview', 'devices', 'files'] as const
+const TABS = ['overview', 'devices', 'files', 'history'] as const
 
 export const Route = createFileRoute(
   '/_authenticated/_nav/devices/models/$modelId',
@@ -241,6 +242,7 @@ function ViewDeviceModel() {
               <RecordTab value="files" count={assets?.length}>
                 {t('common:tabs.files')}
               </RecordTab>
+              <HistoryTab />
             </RecordTabsList>
           }
         >
@@ -419,6 +421,8 @@ function ViewDeviceModel() {
               <AssetList resourceType="device_model" resourceId={modelId} />
             </div>
           </TabsContent>
+
+          <HistoryTabContent recordId={modelId} />
         </Panel>
       </RecordTabs>
 

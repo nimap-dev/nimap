@@ -1489,6 +1489,195 @@ components:
         - createdAt
         - updatedAt
       type: object
+    HistoryActor:
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        name:
+          description: The name when the change was made; missing once the user or key is gone
+          type: string
+      required:
+        - id
+      type: object
+    HistoryEntry:
+      additionalProperties: false
+      properties:
+        action:
+          enum:
+            - create
+            - update
+            - delete
+          type: string
+        apiKey:
+          $ref: "#/components/schemas/HistoryActor"
+          description: Set when the change came through an API key
+        changedAt:
+          format: date-time
+          type: string
+        changes:
+          description: The fields that changed; for a create or delete the fields that were set
+          items:
+            $ref: "#/components/schemas/HistoryFieldChange"
+          type: array
+        id:
+          format: int64
+          type: integer
+        kind:
+          enum:
+            - locations
+            - buildings
+            - floors
+            - rooms
+            - room_types
+            - floor_plan_versions
+            - devices
+            - device_placements
+            - device_models
+            - device_types
+            - manufacturers
+            - tags
+            - device_tags
+            - device_model_tags
+            - manufacturer_tags
+            - vlans
+            - subnets
+            - subnet_reserved_ranges
+            - logical_locations
+            - assets
+            - asset_attachments
+          type: string
+        parentId:
+          type: string
+        parentKind:
+          enum:
+            - locations
+            - buildings
+            - floors
+            - rooms
+            - room_types
+            - floor_plan_versions
+            - devices
+            - device_placements
+            - device_models
+            - device_types
+            - manufacturers
+            - tags
+            - device_tags
+            - device_model_tags
+            - manufacturer_tags
+            - vlans
+            - subnets
+            - subnet_reserved_ranges
+            - logical_locations
+            - assets
+            - asset_attachments
+          type: string
+        recordId:
+          type: string
+        recordLabel:
+          type: string
+        requestId:
+          description: Shared by every change of one request
+          type: string
+        user:
+          $ref: "#/components/schemas/HistoryActor"
+          description: Missing for a change the system made
+      required:
+        - id
+        - changedAt
+        - action
+        - kind
+        - recordId
+        - changes
+      type: object
+    HistoryFieldChange:
+      additionalProperties: false
+      properties:
+        after: {}
+        before:
+          description: "Null for a value that was not set; a geometry is {\"geometry\": true}"
+        field:
+          description: The database column, such as serial_number
+          type: string
+      required:
+        - field
+        - before
+        - after
+      type: object
+    HistoryReference:
+      additionalProperties: false
+      properties:
+        deleted:
+          type: boolean
+        kind:
+          enum:
+            - locations
+            - buildings
+            - floors
+            - rooms
+            - room_types
+            - floor_plan_versions
+            - devices
+            - device_placements
+            - device_models
+            - device_types
+            - manufacturers
+            - tags
+            - device_tags
+            - device_model_tags
+            - manufacturer_tags
+            - vlans
+            - subnets
+            - subnet_reserved_ranges
+            - logical_locations
+            - assets
+            - asset_attachments
+          type: string
+        label:
+          type: string
+      required:
+        - kind
+        - label
+        - deleted
+      type: object
+    HistoryResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/HistoryResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        entries:
+          items:
+            $ref: "#/components/schemas/HistoryEntry"
+          type: array
+        nextCursor:
+          description: Pass as cursor for the next page; missing on the last one
+          format: int64
+          type: integer
+        references:
+          additionalProperties:
+            $ref: "#/components/schemas/HistoryReference"
+          description: Names of the records the entries and their values point at, by id
+          type: object
+      required:
+        - entries
+        - references
+      type: object
+    HistoryUserResponse:
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+      type: object
     Identity:
       additionalProperties: false
       properties:
@@ -5493,6 +5682,139 @@ paths:
       summary: Updates the status of the floor with the provided id
       tags:
         - floors
+  /api/history:
+    get:
+      description: Anyone who may read records may read one record's history; the history of all records is for administrators.
+      operationId: list-history
+      parameters:
+        - description: A record; its child records' changes, such as a floor's rooms, are included. Without it the history of all records is listed, which only an administrator may do.
+          explode: false
+          in: query
+          name: recordId
+          schema:
+            description: A record; its child records' changes, such as a floor's rooms, are included. Without it the history of all records is listed, which only an administrator may do.
+            type: string
+        - explode: false
+          in: query
+          name: kind
+          schema:
+            enum:
+              - locations
+              - buildings
+              - floors
+              - rooms
+              - room_types
+              - floor_plan_versions
+              - devices
+              - device_placements
+              - device_models
+              - device_types
+              - manufacturers
+              - tags
+              - device_tags
+              - device_model_tags
+              - manufacturer_tags
+              - vlans
+              - subnets
+              - subnet_reserved_ranges
+              - logical_locations
+              - assets
+              - asset_attachments
+            type: string
+        - explode: false
+          in: query
+          name: userId
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: action
+          schema:
+            enum:
+              - create
+              - update
+              - delete
+            type: string
+        - explode: false
+          in: query
+          name: requestId
+          schema:
+            type: string
+        - description: Changes at or after this time
+          explode: false
+          in: query
+          name: from
+          schema:
+            description: Changes at or after this time
+            format: date-time
+            type: string
+        - description: Changes before this time
+          explode: false
+          in: query
+          name: to
+          schema:
+            description: Changes before this time
+            format: date-time
+            type: string
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            format: int64
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int32
+            maximum: 200
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns changes of records, newest first
+      tags:
+        - history
+  /api/history/users:
+    get:
+      operationId: list-history-users
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/HistoryUserResponse"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Returns everyone who has changed a record, for filtering the history
+      tags:
+        - history
   /api/impact:
     get:
       description: "The spaces counted take the same status along with it. The devices counted need a decision in the status change: move them to a logical location, or decommission them too."

@@ -17,6 +17,7 @@ import { DeviceTypeIcon } from '#/components/device-type-icon'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { TagList } from '#/components/tag-badge'
 import { RelatedLink, RelatedList } from '#/components/related-list'
+import { HistoryTab, HistoryTabContent } from '#/components/history-list'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { ConfirmDialog } from '#/components/confirm-dialog'
 import { AlertDialog, AlertDialogTrigger } from '#/components/ui/alert-dialog'
@@ -34,7 +35,7 @@ import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
 
 /** The tabs this page has; anything else in the address falls back to the first. */
-const TABS = ['overview', 'models'] as const
+const TABS = ['overview', 'models', 'history'] as const
 
 export const Route = createFileRoute(
   '/_authenticated/_nav/devices/manufacturers/$manufacturerId',
@@ -170,6 +171,7 @@ function ViewManufacturer() {
               <RecordTab value="models" count={models?.length}>
                 {t('tabs.models')}
               </RecordTab>
+              <HistoryTab />
             </RecordTabsList>
           }
         >
@@ -239,6 +241,8 @@ function ViewManufacturer() {
               </RelatedList>
             </div>
           </TabsContent>
+
+          <HistoryTabContent recordId={manufacturerId} />
         </Panel>
       </RecordTabs>
 

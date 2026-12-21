@@ -68,6 +68,57 @@ func AllAssetTypeValues() []AssetType {
 	}
 }
 
+type AuditAction string
+
+const (
+	AuditActionCreate AuditAction = "create"
+	AuditActionUpdate AuditAction = "update"
+	AuditActionDelete AuditAction = "delete"
+)
+
+func (e *AuditAction) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = AuditAction(s)
+	case string:
+		*e = AuditAction(s)
+	default:
+		return fmt.Errorf("unsupported scan type for AuditAction: %T", src)
+	}
+	return nil
+}
+
+type NullAuditAction struct {
+	AuditAction AuditAction
+	Valid       bool // Valid is true if AuditAction is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullAuditAction) Scan(value interface{}) error {
+	if value == nil {
+		ns.AuditAction, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.AuditAction.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullAuditAction) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.AuditAction), nil
+}
+
+func AllAuditActionValues() []AuditAction {
+	return []AuditAction{
+		AuditActionCreate,
+		AuditActionUpdate,
+		AuditActionDelete,
+	}
+}
+
 type AuthDateFormat string
 
 const (
@@ -836,6 +887,24 @@ type AssetAttachment struct {
 	DeviceModelID *uuid.UUID
 	FloorID       *uuid.UUID
 	RoomID        *uuid.UUID
+}
+
+type AuditLog struct {
+	ID          int64
+	ChangedAt   time.Time
+	RequestID   *uuid.UUID
+	UserID      *uuid.UUID
+	UserName    *string
+	ApiKeyID    *uuid.UUID
+	ApiKeyName  *string
+	Action      AuditAction
+	RecordKind  string
+	RecordID    uuid.UUID
+	RecordLabel *string
+	ParentKind  *string
+	ParentID    *uuid.UUID
+	Before      []byte
+	After       []byte
 }
 
 type AuthApiKey struct {

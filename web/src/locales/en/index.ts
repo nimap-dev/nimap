@@ -19,6 +19,7 @@ import vlans from './vlans'
 import subnets from './subnets'
 import labels from './labels'
 import logicalLocations from './logicalLocations'
+import history from './history'
 
 /** English, the source language: every other language mirrors its keys. */
 export default {
@@ -43,4 +44,5 @@ export default {
   subnets,
   labels,
   logicalLocations,
+  history,
 }

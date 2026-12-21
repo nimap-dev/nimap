@@ -153,6 +153,10 @@ var wantPolicy = map[string]policy{
 	// search
 	"search": {permission: auth.ReadRecords},
 
+	// history
+	"list-history":       {permission: auth.ReadRecords},
+	"list-history-users": {permission: auth.ManageUsers},
+
 	// logical locations
 	"list-logical-locations":           {permission: auth.ReadRecords},
 	"create-logical-location":          {permission: auth.WriteRecords},

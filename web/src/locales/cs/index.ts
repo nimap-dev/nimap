@@ -21,6 +21,7 @@ import vlans from './vlans'
 import subnets from './subnets'
 import labels from './labels'
 import logicalLocations from './logicalLocations'
+import history from './history'
 
 export default {
   common,
@@ -44,4 +45,5 @@ export default {
   subnets,
   labels,
   logicalLocations,
+  history,
 } satisfies Translation<typeof en>
