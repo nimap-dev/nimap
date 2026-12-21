@@ -45,7 +45,6 @@ import * as zod from 'zod'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { TagList } from '#/components/tag-badge'
 import { RelatedLink, RelatedList } from '#/components/related-list'
-import { LifecycleBadge } from '#/components/lifecycle-badge'
 import { TabsContent } from '#/components/ui/tabs'
 
 /** The tabs this page has; anything else in the address falls back to the first. */
@@ -399,15 +398,15 @@ function ViewDeviceModel() {
                       to="/devices/$deviceId"
                       params={{ deviceId: device.id }}
                       icon={<DeviceTypeIcon type={device.deviceType} />}
-                      meta={<LifecycleBadge status={device.status} />}
+                      status={device.status}
+                      description={
+                        <>
+                          <span className="font-mono">{device.code}</span>
+                          {device.serialNumber && ` · ${device.serialNumber}`}
+                        </>
+                      }
                     >
-                      <span className="font-mono">{device.code}</span>{' '}
                       {device.name}
-                      {device.serialNumber && (
-                        <span className="text-muted-foreground">
-                          {` · ${device.serialNumber}`}
-                        </span>
-                      )}
                     </RelatedLink>
                   </li>
                 ))}

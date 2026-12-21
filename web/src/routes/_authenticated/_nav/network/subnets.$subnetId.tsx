@@ -20,7 +20,6 @@ import {
   DetailMeta,
   DetailNote,
 } from '#/components/detail-list'
-import { LifecycleBadge } from '#/components/lifecycle-badge'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
@@ -99,13 +98,16 @@ function AddressRow({ entry }: { entry: SubnetAddress }) {
       <RelatedLink
         to="/devices/$deviceId"
         params={{ deviceId: entry.device.id }}
-        icon={<Server className="size-4 text-muted-foreground" />}
+        icon={<Server />}
         meta={meta}
+        description={
+          <>
+            {entry.device.name} ·{' '}
+            <span className="font-mono">{entry.device.code}</span>
+          </>
+        }
       >
         <AddressRange entry={entry} />
-        <span className="text-muted-foreground">
-          {` · ${entry.device.name} (${entry.device.code})`}
-        </span>
       </RelatedLink>
     )
   }
@@ -115,13 +117,11 @@ function AddressRow({ entry }: { entry: SubnetAddress }) {
       <RelatedLink
         to="/network/subnets/$subnetId"
         params={{ subnetId: entry.subnet.id }}
-        icon={<Network className="size-4 text-muted-foreground" />}
+        icon={<Network />}
         meta={meta}
+        description={entry.subnet.name}
       >
         <span className="font-mono">{entry.subnet.prefix}</span>
-        {entry.subnet.name && (
-          <span className="text-muted-foreground">{` · ${entry.subnet.name}`}</span>
-        )}
       </RelatedLink>
     )
   }
@@ -129,15 +129,21 @@ function AddressRow({ entry }: { entry: SubnetAddress }) {
   return (
     <div
       className={cn(
-        'flex items-center gap-2 px-3 py-2 text-sm',
+        'flex items-center gap-3 px-3 py-2 text-sm',
         entry.kind === 'free' && 'text-muted-foreground',
       )}
     >
-      {dot}
-      <span className="min-w-0 flex-1 truncate">
-        <AddressRange entry={entry} />
+      <span className="flex size-8 shrink-0 items-center justify-center">
+        {dot}
+      </span>
+      <span className="grid min-w-0 flex-1">
+        <span className="truncate font-medium">
+          <AddressRange entry={entry} />
+        </span>
         {entry.description && (
-          <span className="text-muted-foreground">{` · ${entry.description}`}</span>
+          <span className="truncate text-xs text-muted-foreground">
+            {entry.description}
+          </span>
         )}
       </span>
       <span className="shrink-0 text-xs">{meta}</span>
@@ -464,17 +470,11 @@ function ViewSubnet() {
                     <RelatedLink
                       to="/network/subnets/$subnetId"
                       params={{ subnetId: child.id }}
-                      icon={
-                        <Network className="size-4 text-muted-foreground" />
-                      }
-                      meta={<LifecycleBadge status={child.status} />}
+                      icon={<Network />}
+                      status={child.status}
+                      description={child.name}
                     >
                       <span className="font-mono">{child.prefix}</span>
-                      {child.name && (
-                        <span className="text-muted-foreground">
-                          {` · ${child.name}`}
-                        </span>
-                      )}
                     </RelatedLink>
                   </li>
                 ))}

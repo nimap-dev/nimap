@@ -285,11 +285,13 @@ function AllSubnets() {
                   <RelatedLink
                     to="/devices/$deviceId"
                     params={{ deviceId: device.id }}
-                    icon={<Server className="size-4 text-muted-foreground" />}
+                    icon={<Server />}
                     meta={<span className="font-mono">{managementIp}</span>}
+                    description={
+                      <span className="font-mono">{device.code}</span>
+                    }
                   >
                     {device.name}
-                    <span className="text-muted-foreground">{` · ${device.code}`}</span>
                   </RelatedLink>
                 </li>
               ))}

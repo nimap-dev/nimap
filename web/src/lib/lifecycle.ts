@@ -33,6 +33,14 @@ export const ALL_LIFECYCLE_STATUSES: LifecycleStatus[] = [
 ]
 
 /**
+ * Whether a status takes a record out of use: off the map and out of the
+ * default lists, and for a space, everything inside it along with it.
+ */
+export function isRetired(status: LifecycleStatus) {
+  return status === 'decommissioned' || status === 'archived'
+}
+
+/**
  * Whether a status filter is the default one, in any order. A list keeping its
  * filter in the URL uses it to leave the default out, so the plain list keeps
  * a plain address.

@@ -19,10 +19,9 @@ import {
   DetailList,
   DetailMeta,
 } from '#/components/detail-list'
-import { LifecycleBadge } from '#/components/lifecycle-badge'
 import type { LifecycleStatus } from '#/lib/lifecycle'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
-import { isRetiring, RetireSpaceDialog } from '#/components/retire-space-dialog'
+import { RetireSpaceDialog } from '#/components/retire-space-dialog'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -34,6 +33,8 @@ import { TabsContent } from '#/components/ui/tabs'
 import { toast } from '#/components/ui/toast'
 import { useCan } from '#/lib/auth'
 import {
+  ALL_LIFECYCLE_STATUSES,
+  isRetired,
   useLifecycleStatusChange,
   useLifecycleStatusLabels,
 } from '#/lib/lifecycle'
@@ -108,7 +109,10 @@ function ViewFloor() {
   const floor = data?.status === 200 ? data.data : undefined
   const buildingId = floor?.building.id ?? ''
 
-  const { data: roomsData } = useListRooms({ floorId })
+  const { data: roomsData } = useListRooms({
+    floorId,
+    status: ALL_LIFECYCLE_STATUSES,
+  })
   const rooms = roomsData?.status === 200 ? roomsData.data : []
 
   const { data: assetsData } = useListAssets({
@@ -236,7 +240,7 @@ function ViewFloor() {
               <LifecycleStatusSelect
                 value={floor.status}
                 onValueChange={(status) =>
-                  isRetiring(status)
+                  isRetired(status)
                     ? setRetiring(status)
                     : changeStatus(status, name)
                 }
@@ -303,17 +307,15 @@ function ViewFloor() {
                       to="/rooms/$roomId"
                       params={{ roomId: room.id }}
                       icon={<RoomTypeIcon type={room.roomType} />}
-                      meta={<LifecycleBadge status={room.status} />}
+                      status={room.status}
+                      description={[
+                        room.number,
+                        !room.outline && t('detail.noOutline'),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     >
-                      {room.number && (
-                        <span className="tabular-nums">{`${room.number} · `}</span>
-                      )}
                       {room.name}
-                      {!room.outline && (
-                        <span className="text-muted-foreground">
-                          {t('detail.noOutline')}
-                        </span>
-                      )}
                     </RelatedLink>
                   </li>
                 ))}

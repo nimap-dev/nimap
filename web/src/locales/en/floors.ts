@@ -44,7 +44,7 @@ export default {
     statusChanged: '{{name}} is now {{status}}',
     noRooms: 'No rooms on this floor yet.',
     addRoom: 'Add room',
-    noOutline: ' · not drawn',
+    noOutline: 'not drawn',
   },
   map: {
     background: 'Background map',

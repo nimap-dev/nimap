@@ -17,10 +17,9 @@ import {
   DetailMeta,
   DetailNote,
 } from '#/components/detail-list'
-import { LifecycleBadge } from '#/components/lifecycle-badge'
 import type { LifecycleStatus } from '#/lib/lifecycle'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
-import { isRetiring, RetireSpaceDialog } from '#/components/retire-space-dialog'
+import { RetireSpaceDialog } from '#/components/retire-space-dialog'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -33,6 +32,8 @@ import { toast } from '#/components/ui/toast'
 import { formatAddress } from '#/lib/address'
 import { useCan } from '#/lib/auth'
 import {
+  ALL_LIFECYCLE_STATUSES,
+  isRetired,
   useLifecycleStatusChange,
   useLifecycleStatusLabels,
 } from '#/lib/lifecycle'
@@ -81,7 +82,10 @@ function ViewBuilding() {
     resourceId: buildingId,
   })
   const assets = assetsData?.status === 200 ? assetsData.data : undefined
-  const { data: floorsData } = useListFloors({ buildingId })
+  const { data: floorsData } = useListFloors({
+    buildingId,
+    status: ALL_LIFECYCLE_STATUSES,
+  })
   const floors = floorsData?.status === 200 ? floorsData.data : undefined
 
   const building = data?.status === 200 ? data.data : undefined
@@ -201,7 +205,7 @@ function ViewBuilding() {
               <LifecycleStatusSelect
                 value={building.status}
                 onValueChange={(status) =>
-                  isRetiring(status)
+                  isRetired(status)
                     ? setRetiring(status)
                     : changeStatus(status, name)
                 }
@@ -304,9 +308,9 @@ function ViewBuilding() {
                     <RelatedLink
                       to="/floors/$floorId"
                       params={{ floorId: floor.id }}
-                      meta={<LifecycleBadge status={floor.status} />}
+                      icon={floor.number}
+                      status={floor.status}
                     >
-                      <span className="tabular-nums">{`${floor.number} · `}</span>
                       {floor.name}
                     </RelatedLink>
                   </li>

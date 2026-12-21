@@ -50,7 +50,7 @@ export default {
     notDrawn: 'Nenakreslena',
     notPlaced: 'Neumístěna',
     derived: ' · odvozený',
-    noBoundary: ' · bez hranice',
+    noBoundary: 'bez hranice',
     stayed: 'Lokalita {{name}} zůstala beze změny',
     statusChanged: 'Stav lokality {{name}} změněn na: {{status}}',
   },

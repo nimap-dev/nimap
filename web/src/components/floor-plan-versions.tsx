@@ -72,16 +72,17 @@ export function FloorPlanVersions({ floorId }: { floorId: string }) {
           <RelatedLink
             to="/floors/$floorId/plans/$versionId"
             params={{ floorId, versionId: version.id }}
-            icon={<FileImage className="size-4 text-muted-foreground" />}
+            icon={<FileImage />}
             meta={<FloorPlanStatusBadge status={version.status} />}
+            description={
+              <>
+                {version.source.page !== undefined &&
+                  `${t('page', { page: version.source.page })} · `}
+                <RelativeDate value={version.createdAt} />
+              </>
+            }
           >
             {version.description ?? version.source.filename}
-            <span className="text-muted-foreground">
-              {version.source.page !== undefined &&
-                ` · ${t('page', { page: version.source.page })}`}
-              {' · '}
-              <RelativeDate value={version.createdAt} />
-            </span>
           </RelatedLink>
         </li>
       ))}

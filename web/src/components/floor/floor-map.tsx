@@ -164,9 +164,11 @@ export function FloorMap() {
   const frameTarget = editor?.versionId ?? active?.id
   const activeStamp = active?.updatedAt
 
+  const [loaded, setLoaded] = useState(false)
+
   useEffect(() => {
     const map = mapRef.current?.getMap()
-    if (!map) return
+    if (!map || !loaded) return
 
     const asked =
       askedRef.current.floorId !== floorId ||
@@ -233,7 +235,16 @@ export function FloorMap() {
       map.off('resize', apply)
     }
     // The placement is read when the frame is asked for, not on every drag.
-  }, [floorId, frameTarget, activeStamp, footprint, frameKey, focusKey, mapRef])
+  }, [
+    floorId,
+    frameTarget,
+    activeStamp,
+    footprint,
+    frameKey,
+    focusKey,
+    mapRef,
+    loaded,
+  ])
 
   useEffect(() => {
     return () => {
@@ -254,6 +265,7 @@ export function FloorMap() {
     }
 
     setMapReady(true)
+    setLoaded(true)
   }
 
   // Placing belongs to one floor; stepping to another, or starting to place

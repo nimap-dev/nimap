@@ -50,7 +50,7 @@ export default {
     notDrawn: 'Not drawn',
     notPlaced: 'Not placed',
     derived: ' · derived',
-    noBoundary: ' · no boundary',
+    noBoundary: 'no boundary',
     stayed: '{{name}} stayed as it was',
     statusChanged: '{{name}} is now {{status}}',
   },

@@ -1,8 +1,15 @@
 import { useGetBuilding } from '#/api/buildings/buildings'
 import { useGetFloor, useListFloors } from '#/api/floors/floors'
-import { useGetRoom, useListRooms } from '#/api/rooms/rooms'
+import {
+  getListRoomsQueryKey,
+  useGetRoom,
+  useListRooms,
+} from '#/api/rooms/rooms'
+import type { listRoomsResponse } from '#/api/rooms/rooms'
 import { useMapColors } from '#/components/map/colors'
+import { ALL_LIFECYCLE_STATUSES, isRetired } from '#/lib/lifecycle'
 import { cn } from '#/lib/utils'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link, useMatchRoute } from '@tanstack/react-router'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import { useMemo } from 'react'
@@ -17,8 +24,7 @@ export const FLOOR_OVERLAY_LAYER = 'floor-building-outline'
 
 /**
  * The floor the open page is about, and the building it is in. A floor page
- * names it in the address, a room page through the room. Every request here
- * is one the page itself makes, so this reads from the cache.
+ * names it in the address, a room page through the room.
  */
 export function useViewedFloor() {
   const matchRoute = useMatchRoute()
@@ -43,18 +49,29 @@ export function useViewedFloor() {
   const { data: roomData } = useGetRoom(roomId ?? '', {
     query: { enabled: roomId !== undefined },
   })
-  const room = roomId && roomData?.status === 200 ? roomData.data : undefined
+  // Until the room itself arrives, the copy in a list of rooms already loaded
+  // says which floor it is on, so the plan stays while going floor to room.
+  const queryClient = useQueryClient()
+  const room =
+    roomId && roomData?.status === 200
+      ? roomData.data
+      : roomId
+        ? queryClient
+            .getQueriesData<listRoomsResponse>({
+              queryKey: getListRoomsQueryKey(),
+            })
+            .flatMap(([, list]) => (list?.status === 200 ? list.data : []))
+            .find((listed) => listed.id === roomId)
+        : undefined
 
   const floorId = floorPage ? floorPage.floorId : room?.floor.id
 
   const { data: floorData } = useGetFloor(floorId ?? '', {
-    query: { enabled: floorId !== undefined && !room },
+    query: { enabled: floorId !== undefined },
   })
-  const buildingId =
-    room?.building.id ??
-    (floorId && floorData?.status === 200
-      ? floorData.data.building.id
-      : undefined)
+  const floor =
+    floorId && floorData?.status === 200 ? floorData.data : undefined
+  const buildingId = room?.building.id ?? floor?.building.id
 
   return {
     floorId,
@@ -62,6 +79,12 @@ export function useViewedFloor() {
     selectedRoomId: roomPage ? roomPage.roomId : undefined,
     /** Terra Draw renders the room being edited, so the layer leaves it out. */
     editedRoomId: roomEdit ? roomEdit.roomId : undefined,
+    /**
+     * Which rooms and devices the plan shows: on a retired floor everything on
+     * it is retired too, so it shows them all rather than an empty plan.
+     */
+    statuses:
+      floor && isRetired(floor.status) ? ALL_LIFECYCLE_STATUSES : undefined,
   }
 }
 
@@ -134,13 +157,14 @@ export function BuildingFill() {
 /** The building outline and the floor's rooms, over the plan. */
 export function FloorSource() {
   const colors = useMapColors()
-  const { floorId, buildingId, selectedRoomId, editedRoomId } = useViewedFloor()
+  const { floorId, buildingId, selectedRoomId, editedRoomId, statuses } =
+    useViewedFloor()
   const footprint = useViewedFootprint(buildingId)
   const { isShown } = useFloorLayers()
   const roomsVisibility = isShown('rooms') ? 'visible' : 'none'
 
   const { data: roomsData } = useListRooms(
-    { floorId: floorId ?? '' },
+    { floorId: floorId ?? '', status: statuses },
     { query: { enabled: floorId !== undefined } },
   )
   const rooms =

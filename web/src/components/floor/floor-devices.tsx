@@ -108,7 +108,7 @@ function DeviceDot({
  */
 export function FloorDevices() {
   const editor = usePlanEditor()
-  const { floorId } = useViewedFloor()
+  const { floorId, statuses } = useViewedFloor()
   const { mode, setMode } = useDevicePlacement()
   const { current: map } = useMap()
   const [labels, setLabels] = useState(false)
@@ -117,7 +117,12 @@ export function FloorDevices() {
   const { isShown, filters } = useFloorLayers()
 
   const { data } = useListDevices(
-    { floorId: floorId ?? '', placement: ['floor'], ...filters },
+    {
+      floorId: floorId ?? '',
+      placement: ['floor'],
+      status: statuses,
+      ...filters,
+    },
     {
       query: {
         enabled: floorId !== undefined,

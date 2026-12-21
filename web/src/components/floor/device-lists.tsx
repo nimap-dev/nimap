@@ -3,7 +3,11 @@ import { useListDevices } from '#/api/devices/devices'
 import type { DeviceResponse, RoomResponse } from '#/api/model'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
 import { LogicalLocationLabel } from '#/components/logical-location'
-import { RelatedLink, RelatedList } from '#/components/related-list'
+import {
+  RelatedButton,
+  RelatedLink,
+  RelatedList,
+} from '#/components/related-list'
 import { Button } from '#/components/ui/button'
 import {
   Collapsible,
@@ -27,8 +31,9 @@ import {
 import { toast } from '#/components/ui/toast'
 import { useCan } from '#/lib/auth'
 import { formatDeviceName } from '#/lib/devices'
-import { cn, containsFilter } from '#/lib/utils'
-import { Link } from '@tanstack/react-router'
+import { ALL_LIFECYCLE_STATUSES, isRetired } from '#/lib/lifecycle'
+import { containsFilter } from '#/lib/utils'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronRight, Crosshair, Plus } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -39,32 +44,13 @@ import {
   usePlaceDevice,
 } from './device-placement'
 
-function DeviceRow({
-  device,
-  meta,
-  onClick,
-}: {
-  device: DeviceResponse
-  meta?: ReactNode
-  onClick: () => void
-}) {
+/** What sets a device apart below its name: its code, then where it is. */
+function deviceDescription(device: DeviceResponse, where?: ReactNode) {
   return (
-    <li>
-      <button
-        type="button"
-        onClick={onClick}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
-      >
-        <DeviceTypeIcon type={device.deviceType} />
-        <span className="min-w-0 flex-1 truncate">
-          <span className="font-mono">{device.code}</span> {device.name}
-        </span>
-        {meta && (
-          <span className="shrink-0 text-xs text-muted-foreground">{meta}</span>
-        )}
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-      </button>
-    </li>
+    <>
+      <span className="font-mono">{device.code}</span>
+      {where && <> · {where}</>}
+    </>
   )
 }
 
@@ -109,7 +95,13 @@ export function FloorDeviceList({ floorId }: { floorId: string }) {
   const { setMode } = useDevicePlacement()
 
   const { filters, filterCount, setFilters } = useFloorLayers()
-  const { data } = useListDevices({ floorId, placement: ['floor'], ...filters })
+  const navigate = useNavigate()
+  const { data } = useListDevices({
+    floorId,
+    placement: ['floor'],
+    status: ALL_LIFECYCLE_STATUSES,
+    ...filters,
+  })
   const devices = data?.status === 200 ? data.data : []
 
   const { data: unplacedData } = useListDevices(
@@ -180,29 +172,39 @@ export function FloorDeviceList({ floorId }: { floorId: string }) {
         {devices.map((device) => {
           const room = device.placement?.room
           const located = !!device.placement?.position
+          const where = [
+            room && roomLabel(room),
+            !located && t('placement.noPosition'),
+          ]
+            .filter(Boolean)
+            .join(' · ')
 
           return (
-            <DeviceRow
-              key={device.id}
-              device={device}
-              meta={
-                <>
-                  {room && roomLabel(room)}
-                  {!located && (
-                    <span className={cn(room && 'ml-1.5')}>
-                      {t('placement.noPosition')}
-                    </span>
-                  )}
-                </>
-              }
-              onClick={() =>
-                setMode(
-                  located || !canWrite
-                    ? { kind: 'idle', selectedId: device.id, focus: true }
-                    : { kind: 'picking', device },
-                )
-              }
-            />
+            <li key={device.id}>
+              <RelatedButton
+                icon={<DeviceTypeIcon type={device.deviceType} />}
+                description={deviceDescription(device, where)}
+                status={device.status}
+                onClick={() => {
+                  // A retired device is off the plan, so its page is where
+                  // it can be looked at.
+                  if (isRetired(device.status)) {
+                    void navigate({
+                      to: '/devices/$deviceId',
+                      params: { deviceId: device.id },
+                    })
+                    return
+                  }
+                  setMode(
+                    located || !canWrite
+                      ? { kind: 'idle', selectedId: device.id, focus: true }
+                      : { kind: 'picking', device },
+                  )
+                }}
+              >
+                {device.name}
+              </RelatedButton>
+            </li>
           )
         })}
       </RelatedList>
@@ -217,18 +219,24 @@ export function FloorDeviceList({ floorId }: { floorId: string }) {
           <CollapsibleContent>
             <ul className="mt-1.5 max-h-80 divide-y overflow-y-auto rounded-lg border bg-card">
               {unplaced.map((device) => (
-                <DeviceRow
-                  key={device.id}
-                  device={device}
-                  meta={
-                    device.logicalLocation ? (
-                      <LogicalLocationLabel location={device.logicalLocation} />
-                    ) : (
-                      t('placement.placeOnMap')
-                    )
-                  }
-                  onClick={() => setMode({ kind: 'picking', device })}
-                />
+                <li key={device.id}>
+                  <RelatedButton
+                    icon={<DeviceTypeIcon type={device.deviceType} />}
+                    description={deviceDescription(
+                      device,
+                      device.logicalLocation ? (
+                        <LogicalLocationLabel
+                          location={device.logicalLocation}
+                        />
+                      ) : (
+                        t('placement.placeOnMap')
+                      ),
+                    )}
+                    onClick={() => setMode({ kind: 'picking', device })}
+                  >
+                    {device.name}
+                  </RelatedButton>
+                </li>
               ))}
             </ul>
           </CollapsibleContent>
@@ -248,7 +256,10 @@ export function RoomDeviceList({ room }: { room: RoomResponse }) {
   const { place, pending } = usePlaceDevice()
   const [adding, setAdding] = useState(false)
 
-  const { data } = useListDevices({ roomId: room.id })
+  const { data } = useListDevices({
+    roomId: room.id,
+    status: ALL_LIFECYCLE_STATUSES,
+  })
   const devices = data?.status === 200 ? data.data : []
 
   const { data: unplacedData } = useListDevices(
@@ -296,15 +307,13 @@ export function RoomDeviceList({ room }: { room: RoomResponse }) {
               to="/devices/$deviceId"
               params={{ deviceId: device.id }}
               icon={<DeviceTypeIcon type={device.deviceType} />}
-              meta={
-                !device.placement?.position && (
-                  <span className="text-muted-foreground">
-                    {t('placement.noPosition')}
-                  </span>
-                )
-              }
+              description={deviceDescription(
+                device,
+                !device.placement?.position && t('placement.noPosition'),
+              )}
+              status={device.status}
             >
-              <span className="font-mono">{device.code}</span> {device.name}
+              {device.name}
             </RelatedLink>
           </li>
         ))}

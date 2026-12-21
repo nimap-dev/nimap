@@ -14,7 +14,6 @@ import {
   DetailNote,
 } from '#/components/detail-list'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
-import { LifecycleBadge } from '#/components/lifecycle-badge'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { TagList } from '#/components/tag-badge'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -230,14 +229,10 @@ function ViewManufacturer() {
                       to="/devices/models/$modelId"
                       params={{ modelId: model.id }}
                       icon={<DeviceTypeIcon type={model.deviceType} />}
-                      meta={<LifecycleBadge status={model.status} />}
+                      status={model.status}
+                      description={model.partNumber}
                     >
                       {formatModelName(model)}
-                      {model.partNumber && (
-                        <span className="text-muted-foreground">
-                          {` · ${model.partNumber}`}
-                        </span>
-                      )}
                     </RelatedLink>
                   </li>
                 ))}

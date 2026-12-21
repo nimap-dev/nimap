@@ -28,15 +28,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const RETIRING: LifecycleStatus[] = ['decommissioned', 'archived']
-
 /** Stands for "give the devices the same status" among logical location ids. */
 const RETIRE_TOO = 'retire'
-
-/** Whether changing to this status takes what is inside along with it. */
-export function isRetiring(status: LifecycleStatus) {
-  return RETIRING.includes(status)
-}
 
 /**
  * Decommissioning or archiving a location, building, floor or room. It first

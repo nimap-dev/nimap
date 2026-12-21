@@ -18,7 +18,7 @@ import {
 } from '#/components/detail-list'
 import type { LifecycleStatus } from '#/lib/lifecycle'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
-import { isRetiring, RetireSpaceDialog } from '#/components/retire-space-dialog'
+import { RetireSpaceDialog } from '#/components/retire-space-dialog'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RoomTypeIcon, useRoomTypeLabel } from '#/components/room-type-icon'
@@ -31,6 +31,8 @@ import { RoomDeviceList } from '#/components/floor/device-lists'
 import { toast } from '#/components/ui/toast'
 import { useCan } from '#/lib/auth'
 import {
+  ALL_LIFECYCLE_STATUSES,
+  isRetired,
   useLifecycleStatusChange,
   useLifecycleStatusLabels,
 } from '#/lib/lifecycle'
@@ -72,7 +74,10 @@ function ViewRoom() {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [retiring, setRetiring] = useState<LifecycleStatus | null>(null)
   const { tab = 'overview' } = Route.useSearch()
-  const { data: devicesData } = useListDevices({ roomId })
+  const { data: devicesData } = useListDevices({
+    roomId,
+    status: ALL_LIFECYCLE_STATUSES,
+  })
   const navigate = Route.useNavigate()
 
   const room = data?.status === 200 ? data.data : undefined
@@ -204,7 +209,7 @@ function ViewRoom() {
               <LifecycleStatusSelect
                 value={room.status}
                 onValueChange={(status) =>
-                  isRetiring(status)
+                  isRetired(status)
                     ? setRetiring(status)
                     : changeStatus(status, name)
                 }

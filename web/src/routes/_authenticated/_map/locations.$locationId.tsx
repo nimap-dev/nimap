@@ -17,10 +17,9 @@ import {
   DetailNote,
 } from '#/components/detail-list'
 import { formatCoordinates } from '#/components/form/representative-point-field'
-import { LifecycleBadge } from '#/components/lifecycle-badge'
 import type { LifecycleStatus } from '#/lib/lifecycle'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
-import { isRetiring, RetireSpaceDialog } from '#/components/retire-space-dialog'
+import { RetireSpaceDialog } from '#/components/retire-space-dialog'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
 import { RelatedLink, RelatedList } from '#/components/related-list'
@@ -33,6 +32,7 @@ import { formatAddress } from '#/lib/address'
 import { useCan } from '#/lib/auth'
 import {
   ALL_LIFECYCLE_STATUSES,
+  isRetired,
   useLifecycleStatusChange,
   useLifecycleStatusLabels,
 } from '#/lib/lifecycle'
@@ -44,7 +44,7 @@ import {
 import { multiPolygonBounds, useWorldMap } from '#/lib/map'
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Crosshair, Pencil, Trash2 } from 'lucide-react'
+import { Building2, Crosshair, LandPlot, Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
@@ -243,7 +243,7 @@ function ViewLocation() {
               <LifecycleStatusSelect
                 value={location.status}
                 onValueChange={(status) =>
-                  isRetiring(status)
+                  isRetired(status)
                     ? setRetiring(status)
                     : changeStatus(status, name)
                 }
@@ -348,14 +348,11 @@ function ViewLocation() {
                       to="/locations/$locationId"
                       params={{ locationId: row.location.id }}
                       depth={row.depth}
-                      meta={<LifecycleBadge status={row.location.status} />}
+                      icon={<LandPlot />}
+                      status={row.location.status}
+                      description={!row.location.area && t('detail.noBoundary')}
                     >
                       {row.location.name}
-                      {!row.location.area && (
-                        <span className="text-muted-foreground">
-                          {t('detail.noBoundary')}
-                        </span>
-                      )}
                     </RelatedLink>
                   </li>
                 ))}
@@ -371,14 +368,11 @@ function ViewLocation() {
                     <RelatedLink
                       to="/buildings/$buildingId"
                       params={{ buildingId: building.id }}
-                      meta={<LifecycleBadge status={building.status} />}
+                      icon={<Building2 />}
+                      status={building.status}
+                      description={building.address?.street}
                     >
                       {building.name}
-                      {building.address?.street && (
-                        <span className="text-muted-foreground">
-                          {` · ${building.address.street}`}
-                        </span>
-                      )}
                     </RelatedLink>
                   </li>
                 ))}

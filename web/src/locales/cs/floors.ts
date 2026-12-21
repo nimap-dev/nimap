@@ -44,7 +44,7 @@ export default {
     statusChanged: 'Stav podlaží {{name}} změněn na: {{status}}',
     noRooms: 'Na tomto podlaží zatím nejsou žádné místnosti.',
     addRoom: 'Přidat místnost',
-    noOutline: ' · nezakreslená',
+    noOutline: 'nezakreslená',
   },
   map: {
     background: 'Podkladová mapa',

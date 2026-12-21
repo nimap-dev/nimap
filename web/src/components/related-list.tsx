@@ -1,3 +1,6 @@
+import { LifecycleBadge } from '#/components/lifecycle-badge'
+import { isRetired } from '#/lib/lifecycle'
+import type { LifecycleStatus } from '#/lib/lifecycle'
 import { cn } from '#/lib/utils'
 import { createLink } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
@@ -51,36 +54,122 @@ export function RelatedList({
   )
 }
 
+/**
+ * What a row of a `RelatedList` shows: the record's name on top, what tells it
+ * apart from its neighbours below. Only a status other than active is shown,
+ * since that is what most rows are, and a retired row fades back.
+ */
+function RowContent({
+  icon,
+  description,
+  meta,
+  status,
+  children,
+}: {
+  icon?: ReactNode
+  description?: ReactNode
+  meta?: ReactNode
+  status?: LifecycleStatus
+  children?: ReactNode
+}) {
+  const retired = status !== undefined && isRetired(status)
+
+  return (
+    <>
+      {icon != null && (
+        <span
+          className={cn(
+            'flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-medium tabular-nums text-muted-foreground [&_svg]:size-4',
+            retired && 'opacity-60 grayscale',
+          )}
+        >
+          {icon}
+        </span>
+      )}
+      <span className={cn('grid min-w-0 flex-1', retired && 'opacity-60')}>
+        <span className="truncate font-medium">{children}</span>
+        {description && (
+          <span className="truncate text-xs text-muted-foreground">
+            {description}
+          </span>
+        )}
+      </span>
+      {meta && (
+        <span className="shrink-0 text-xs text-muted-foreground">{meta}</span>
+      )}
+      {status && status !== 'active' && (
+        <LifecycleBadge status={status} className="shrink-0" />
+      )}
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+    </>
+  )
+}
+
+type RowProps = {
+  icon?: ReactNode
+  /** Below the name: a code, a number, where it is. */
+  description?: ReactNode
+  /** At the end of the row, a short value such as an address. */
+  meta?: ReactNode
+  status?: LifecycleStatus
+}
+
+const rowClassName =
+  'group flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground'
+
 function RelatedRow({
   icon,
+  description,
   meta,
+  status,
   /** How deep in a tree the row sits; each level indents it a step. */
   depth = 0,
   className,
   style,
   children,
   ...props
-}: ComponentPropsWithRef<'a'> & {
-  icon?: ReactNode
-  meta?: ReactNode
-  depth?: number
-}) {
+}: ComponentPropsWithRef<'a'> & RowProps & { depth?: number }) {
   return (
     <a
-      className={cn(
-        'flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground',
-        className,
-      )}
-      style={{ paddingInlineStart: `${0.75 + depth * 0.75}rem`, ...style }}
+      className={cn(rowClassName, className)}
+      style={{ paddingInlineStart: `${0.75 + depth * 1.25}rem`, ...style }}
       {...props}
     >
-      {icon}
-      <span className="min-w-0 flex-1 truncate">{children}</span>
-      {meta && <span className="shrink-0 text-xs">{meta}</span>}
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+      <RowContent
+        icon={icon}
+        description={description}
+        meta={meta}
+        status={status}
+      >
+        {children}
+      </RowContent>
     </a>
   )
 }
 
 /** One row of a `RelatedList`: a typed router link, put inside an `<li>`. */
 export const RelatedLink = createLink(RelatedRow)
+
+/** A row of a `RelatedList` that acts on the page rather than leaving it. */
+export function RelatedButton({
+  icon,
+  description,
+  meta,
+  status,
+  className,
+  children,
+  ...props
+}: ComponentPropsWithRef<'button'> & RowProps) {
+  return (
+    <button type="button" className={cn(rowClassName, className)} {...props}>
+      <RowContent
+        icon={icon}
+        description={description}
+        meta={meta}
+        status={status}
+      >
+        {children}
+      </RowContent>
+    </button>
+  )
+}

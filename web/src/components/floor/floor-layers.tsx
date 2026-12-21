@@ -97,10 +97,10 @@ export function FloorFilterToggle({
 export function FloorFilterBar() {
   const { t } = useTranslation('floors')
   const { filters, filterCount, setFilters } = useFloorLayers()
-  const { floorId } = useViewedFloor()
+  const { floorId, statuses } = useViewedFloor()
 
   const { data: roomsData } = useListRooms(
-    { floorId: floorId ?? '' },
+    { floorId: floorId ?? '', status: statuses },
     { query: { enabled: floorId !== undefined } },
   )
   const roomOptions =

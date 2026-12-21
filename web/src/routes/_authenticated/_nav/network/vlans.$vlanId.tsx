@@ -8,7 +8,6 @@ import {
 import { useListSubnets } from '#/api/subnets/subnets'
 import { ConfirmDialog } from '#/components/confirm-dialog'
 import { DetailGrid, DetailMeta, DetailNote } from '#/components/detail-list'
-import { LifecycleBadge } from '#/components/lifecycle-badge'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
@@ -212,17 +211,11 @@ function ViewVlan() {
                     <RelatedLink
                       to="/network/subnets/$subnetId"
                       params={{ subnetId: subnet.id }}
-                      icon={
-                        <Network className="size-4 text-muted-foreground" />
-                      }
-                      meta={<LifecycleBadge status={subnet.status} />}
+                      icon={<Network />}
+                      status={subnet.status}
+                      description={subnet.name}
                     >
                       <span className="font-mono">{subnet.prefix}</span>
-                      {subnet.name && (
-                        <span className="text-muted-foreground">
-                          {` · ${subnet.name}`}
-                        </span>
-                      )}
                     </RelatedLink>
                   </li>
                 ))}
