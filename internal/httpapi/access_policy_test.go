@@ -1,10 +1,10 @@
 package httpapi
 
 import (
+	"net/http"
 	"testing"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/go-chi/chi/v5"
 	"github.com/nimap-dev/nimap/internal/auth"
 )
 
@@ -235,7 +235,7 @@ func describe(p policy) string {
 }
 
 func operations(t *testing.T) map[string]*huma.Operation {
-	api := NewAPI(chi.NewMux(), "test", nil, nil, nil, nil, "")
+	api := NewAPI(http.NewServeMux(), "test", nil, nil, nil, nil, "")
 	ops := map[string]*huma.Operation{}
 
 	for path, item := range api.OpenAPI().Paths {

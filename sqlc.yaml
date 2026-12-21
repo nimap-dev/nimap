@@ -14,13 +14,13 @@ overrides:
       - db_type: "uuid"
         engine: "postgresql"
         go_type:
-          import: "github.com/google/uuid"
+          import: "uuid"
           type: "UUID"
       - db_type: "uuid"
         nullable: true
         engine: "postgresql"
         go_type:
-          import: "github.com/google/uuid"
+          import: "uuid"
           type: "UUID"
           pointer: true
       - db_type: "date"

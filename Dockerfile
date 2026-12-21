@@ -1,4 +1,4 @@
-FROM node:26.8.1-alpine3.24 AS frontend
+FROM node:26.15.1-alpine3.25 AS frontend
 WORKDIR /app
 
 COPY web/package.json web/pnpm-lock.yaml* web/pnpm-workspace.yaml ./
@@ -11,7 +11,7 @@ COPY web/ .
 
 RUN CI=true pnpm build
 
-FROM golang:1.27.0-alpine3.24 AS build
+FROM golang:1.27.5-alpine3.25 AS build
 ARG VERSION=dev
 
 WORKDIR /src
@@ -28,7 +28,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
   -ldflags "-s -w -X github.com/nimap-dev/nimap/internal/config.Version=${VERSION:-dev}" \
   -o ./nimap ./cmd/nimap
 
-FROM alpine:3.24 AS runner
+FROM alpine:3.25 AS runner
 
 RUN apk add --no-cache mupdf-tools
 

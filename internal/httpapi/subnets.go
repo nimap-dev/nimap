@@ -10,8 +10,9 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -590,7 +591,7 @@ func RegisterSubnets(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 			if !slices.Contains(statuses, string(row.Subnet.Status)) {
 				continue
 			}
-			if in.VLANID != uuid.Nil && (row.Subnet.VlanID == nil || *row.Subnet.VlanID != in.VLANID) {
+			if in.VLANID != uuid.Nil() && (row.Subnet.VlanID == nil || *row.Subnet.VlanID != in.VLANID) {
 				continue
 			}
 

@@ -7,11 +7,13 @@ import (
 	"net/http"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -139,14 +141,11 @@ func RegisterManufacturers(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 			)
 		}
 
-		result := make([]ManufacturerResponse, 0, len(rows))
-		for _, row := range rows {
+		return &ListManufacturersOutput{Body: slicex.Map(rows, func(row gen.Manufacturer) ManufacturerResponse {
 			manufacturer := manufacturerResponse(row)
 			manufacturer.Tags = tags[row.ID]
-			result = append(result, manufacturer)
-		}
-
-		return &ListManufacturersOutput{Body: result}, nil
+			return manufacturer
+		})}, nil
 	})
 
 	huma.Register(api, huma.Operation{

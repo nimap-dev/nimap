@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"text/tabwriter"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2/humacli"
 	"github.com/spf13/cobra"
@@ -16,8 +18,8 @@ import (
 
 // registerMigrateCommand adds `nimap migrate`.
 //
-// These run the migrations embedded in this binary, through the same goose
-// library version the server uses for SERVICE_AUTO_MIGRATE. That is the point
+// These run the migrations embedded in this binary, through the same migrator
+// the server uses for SERVICE_AUTO_MIGRATE. That is the point
 // of having them here: a deployed container can migrate without a goose binary
 // and without a copy of the migration files on disk.
 func registerMigrateCommand(cli humacli.CLI) {
@@ -35,7 +37,13 @@ func registerMigrateCommand(cli humacli.CLI) {
 				fmt.Fprintf(os.Stderr, "configuration: %v\n", err)
 				os.Exit(1)
 			}
-			if err := db.MigrateUp(cmd.Context(), cfg.DatabaseURL); err != nil {
+			migrator, err := db.NewMigrator(cfg.DatabaseURL)
+			if err != nil {
+				fatal("migrate up failed", err)
+			}
+			defer migrator.Close()
+
+			if err := migrator.Up(cmd.Context()); err != nil {
 				fatal("migrate up failed", err)
 			}
 		}),
@@ -52,9 +60,27 @@ func registerMigrateCommand(cli humacli.CLI) {
 				fmt.Fprintf(os.Stderr, "configuration: %v\n", err)
 				os.Exit(1)
 			}
-			if err := db.MigrateStatus(cmd.Context(), cfg.DatabaseURL); err != nil {
+			migrator, err := db.NewMigrator(cfg.DatabaseURL)
+			if err != nil {
 				fatal("migrate status failed", err)
 			}
+			defer migrator.Close()
+
+			statuses, err := migrator.Status(cmd.Context())
+			if err != nil {
+				fatal("migrate status failed", err)
+			}
+
+			w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+			fmt.Fprintln(w, "MIGRATION\tAPPLIED AT")
+			for _, status := range statuses {
+				appliedAt := "pending"
+				if status.Applied {
+					appliedAt = status.AppliedAt.Local().Format(time.DateTime)
+				}
+				fmt.Fprintf(w, "%s\t%s\n", status.Name, appliedAt)
+			}
+			w.Flush()
 		}),
 	})
 
@@ -79,13 +105,19 @@ func newMigrateDownCommand() *cobra.Command {
 			}
 			ctx := cmd.Context()
 
+			migrator, err := db.NewMigrator(cfg.DatabaseURL)
+			if err != nil {
+				fatal("migrate down failed", err)
+			}
+			defer migrator.Close()
+
 			if cfg.Env == "production" && !assumeYes {
 				if !term.IsTerminal(int(os.Stdin.Fd())) {
 					fmt.Fprintln(os.Stderr, "stdin is not a terminal, pass --yes to confirm non-interactively")
 					os.Exit(1)
 				}
 
-				version, err := db.MigrationVersion(ctx, cfg.DatabaseURL)
+				version, err := migrator.Version(ctx)
 				if err != nil {
 					fatal("could not read the current schema version", err)
 				}
@@ -100,7 +132,7 @@ func newMigrateDownCommand() *cobra.Command {
 				}
 			}
 
-			if err := db.MigrateDown(ctx, cfg.DatabaseURL); err != nil {
+			if err := migrator.Down(ctx); err != nil {
 				fatal("migrate down failed", err)
 			}
 		}),

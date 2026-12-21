@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -10,27 +9,31 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2/humacli"
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/joho/godotenv"
+	"github.com/ridge-sh/kit/dotenv"
+	"github.com/ridge-sh/kit/httpx"
+	"github.com/ridge-sh/kit/logx"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/config"
 	"github.com/nimap-dev/nimap/internal/db"
 	"github.com/nimap-dev/nimap/internal/httpapi"
-	"github.com/nimap-dev/nimap/internal/logging"
 	"github.com/nimap-dev/nimap/internal/media"
 )
 
 func main() {
-	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if err := dotenv.Load(); err != nil {
 		fmt.Fprintf(os.Stderr, "reading .env: %v\n", err)
 		os.Exit(1)
 	}
 
 	cli := humacli.New(func(hooks humacli.Hooks, cfg *config.Config) {
-		slog.SetDefault(logging.New(cfg.LogLevel, cfg.LogFormat))
+		logger, err := logx.New(os.Stdout, cfg.LogLevel, cfg.LogFormat)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "configuration: %v\n", err)
+			os.Exit(1)
+		}
+		slog.SetDefault(logger)
 
 		var (
 			pool *pgxpool.Pool
@@ -55,7 +58,13 @@ func main() {
 
 			if cfg.AutoMigrate {
 				slog.Info("running migrations")
-				if err := db.MigrateUp(ctx, cfg.DatabaseURL); err != nil {
+				migrator, err := db.NewMigrator(cfg.DatabaseURL)
+				if err != nil {
+					fatal("migrations failed", err)
+				}
+				err = migrator.Up(ctx)
+				migrator.Close()
+				if err != nil {
 					fatal("migrations failed", err)
 				}
 			}
@@ -67,13 +76,17 @@ func main() {
 
 			sessions := auth.NewSessionManager(pool, cfg.Env == "production")
 
-			router := chi.NewMux()
-			router.Use(middleware.RequestID, middleware.Recoverer, middleware.Compress(5))
+			router := http.NewServeMux()
+			api := http.NewServeMux()
+			router.Handle("/api/", sessions.LoadAndSave(api))
 
-			// Health stays outside the session group on purpose: it keeps
-			// /healthz off the session store, so a database hiccup cannot take
-			// the container healthcheck down with it.
-			httpapi.RegisterHealth(router, pool, config.Version)
+			httpx.NewHealth(logger, 5*time.Second, httpx.Check{
+				Name: "database",
+				Fn: func(ctx context.Context) error {
+					_, err := pool.Exec(ctx, "SELECT postgis_lib_version()")
+					return err
+				},
+			}).Register(router)
 
 			// Single sign-on is optional: if discovery fails, nimap still starts
 			// and offers only password login.
@@ -97,21 +110,16 @@ func main() {
 				}
 			}
 
-			router.Group(func(r chi.Router) {
-				r.Use(sessions.LoadAndSave)
-				httpapi.RegisterOIDC(r, oidcProvider, pool, sessions)
-				httpapi.NewAPI(r, config.Version, pool, sessions, store, oidcProvider, cfg.BaseURL)
-			})
+			httpapi.RegisterOIDC(api, oidcProvider, pool, sessions)
+			httpapi.NewAPI(api, config.Version, pool, sessions, store, oidcProvider, cfg.BaseURL)
 
 			httpapi.RegisterQRLinks(router, cfg.BaseURL)
 
-			// Must stay last: RegisterFrontend claims "/*" and answers anything
-			// unmatched with the SPA shell.
 			httpapi.RegisterFrontend(router)
 
 			srv = &http.Server{
 				Addr:              fmt.Sprintf(":%d", cfg.Port),
-				Handler:           router,
+				Handler:           httpx.Recover(logger)(httpx.Logger(logger, httpx.OnlyPrefix("/api/"))(router)),
 				ReadHeaderTimeout: 10 * time.Second,
 			}
 

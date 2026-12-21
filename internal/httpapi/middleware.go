@@ -7,10 +7,11 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/alexedwards/scs/v2"
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/danielgtaylor/huma/v2/adapters/humachi"
-	"github.com/google/uuid"
+	"github.com/danielgtaylor/huma/v2/adapters/humago"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db"
@@ -123,7 +124,7 @@ func NewAuthMiddleware(api huma.API, sm *scs.SessionManager, q *gen.Queries) fun
 
 		if ok && op.Method != http.MethodGet {
 			ctx = huma.WithContext(ctx, db.WithActor(ctx.Context(), db.Actor{
-				RequestID: uuid.Must(uuid.NewV7()),
+				RequestID: uuid.NewV7(),
 				UserID:    user.id,
 				APIKeyID:  user.apiKeyID,
 			}))
@@ -133,7 +134,7 @@ func NewAuthMiddleware(api huma.API, sm *scs.SessionManager, q *gen.Queries) fun
 			// The request captured here is the one before the WithValue below
 			// copies it, but Body, Header and ContentLength are the same
 			// objects, so streaming from it is the same stream.
-			r, w := humachi.Unwrap(ctx)
+			r, w := humago.Unwrap(ctx)
 			ctx = huma.WithValue(ctx, rawIOKey, rawIO{r: r, w: w})
 		}
 

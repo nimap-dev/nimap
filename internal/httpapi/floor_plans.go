@@ -14,9 +14,10 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/danielgtaylor/huma/v2/adapters/humachi"
-	"github.com/google/uuid"
+	"github.com/danielgtaylor/huma/v2/adapters/humago"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -257,7 +258,7 @@ func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store 
 		}
 
 		return &huma.StreamResponse{Body: func(hctx huma.Context) {
-			_, w := humachi.Unwrap(hctx)
+			_, w := humago.Unwrap(hctx)
 
 			w.Header().Set("Content-Type", media.RenderedPlanType)
 			w.Header().Set("Content-Length", strconv.Itoa(len(png)))
@@ -364,7 +365,7 @@ func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store 
 		}
 
 		return &huma.StreamResponse{Body: func(hctx huma.Context) {
-			_, w := humachi.Unwrap(hctx)
+			_, w := humago.Unwrap(hctx)
 
 			w.Header().Set("Content-Type", media.RenderedPlanType)
 			w.Header().Set("Content-Length", strconv.Itoa(len(png)))
@@ -808,7 +809,7 @@ func RegisterFloorPlans(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store 
 			if room.StatedArea > 0 {
 				result.StatedArea = &room.StatedArea
 			}
-			if candidate.OverlapsRoomID != uuid.Nil {
+			if candidate.OverlapsRoomID != uuid.Nil() {
 				result.OverlapsRoomID = &candidate.OverlapsRoomID
 			}
 			body = append(body, result)

@@ -7,8 +7,9 @@ import (
 	"net/http"
 	"strings"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"

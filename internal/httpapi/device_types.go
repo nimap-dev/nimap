@@ -4,8 +4,11 @@ import (
 	"context"
 	"net/http"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
+	"github.com/ridge-sh/kit/slicex"
+
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
 )
@@ -44,16 +47,11 @@ func RegisterDeviceTypes(api huma.API, q *gen.Queries) {
 			)
 		}
 
-		out := make([]DeviceTypeResponse, 0, len(device_types))
-
-		for _, dt := range device_types {
+		return &ListDeviceTypesOutput{Body: slicex.Map(device_types, func(dt gen.ListDeviceTypesRow) DeviceTypeResponse {
 			response := deviceTypeResponse(dt.DeviceType)
 			response.NextCode = &dt.NextCode
-			out = append(out, response)
-		}
-		return &ListDeviceTypesOutput{
-			Body: out,
-		}, nil
+			return response
+		})}, nil
 	})
 }
 

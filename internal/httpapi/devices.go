@@ -8,8 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -529,7 +530,7 @@ func createDevice(
 ) (uuid.UUID, error) {
 	tx, err := pool.Begin(ctx)
 	if err != nil {
-		return uuid.Nil, err
+		return uuid.Nil(), err
 	}
 	defer tx.Rollback(ctx)
 
@@ -542,20 +543,20 @@ func createDevice(
 		})
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
-				return uuid.Nil, errDeviceTypeUnknown
+				return uuid.Nil(), errDeviceTypeUnknown
 			}
 
-			return uuid.Nil, err
+			return uuid.Nil(), err
 		}
 	}
 
 	id, err := qtx.CreateDevice(ctx, params)
 	if err != nil {
-		return uuid.Nil, err
+		return uuid.Nil(), err
 	}
 
 	if err := setTags(ctx, qtx, gen.TagKindDevice, id, tagIDs, "device creation failed"); err != nil {
-		return uuid.Nil, err
+		return uuid.Nil(), err
 	}
 
 	return id, tx.Commit(ctx)

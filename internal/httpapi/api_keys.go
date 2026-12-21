@@ -7,8 +7,10 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/db/gen"
 	"github.com/nimap-dev/nimap/internal/utils"
@@ -77,19 +79,16 @@ func RegisterAPIKeys(api huma.API, q *gen.Queries) {
 			return nil, huma.Error500InternalServerError("could not load API keys")
 		}
 
-		keys := make([]APIKey, 0, len(rows))
-		for _, row := range rows {
-			keys = append(keys, APIKey{
+		return &ListAPIKeysOutput{Body: slicex.Map(rows, func(row gen.ListUserAPIKeysRow) APIKey {
+			return APIKey{
 				ID:         row.ID,
 				Name:       row.Name,
 				Prefix:     row.Prefix,
 				CreatedAt:  row.CreatedAt,
 				LastUsedAt: row.LastUsedAt,
 				ExpiresAt:  row.ExpiresAt,
-			})
-		}
-
-		return &ListAPIKeysOutput{Body: keys}, nil
+			}
+		})}, nil
 	})
 
 	huma.Register(api, huma.Operation{

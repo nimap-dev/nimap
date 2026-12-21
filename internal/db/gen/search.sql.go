@@ -9,7 +9,7 @@ import (
 	"context"
 	"net/netip"
 
-	"github.com/google/uuid"
+	"uuid"
 )
 
 const search = `-- name: Search :many

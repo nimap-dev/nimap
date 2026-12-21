@@ -7,11 +7,14 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/alexedwards/scs/v2"
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/ridge-sh/kit/pwhash"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -52,18 +55,16 @@ func userIdentities(ctx context.Context, q *gen.Queries, userID uuid.UUID) ([]Id
 		return nil, err
 	}
 
-	out := make([]Identity, 0, len(rows))
-	for _, row := range rows {
-		out = append(out, Identity{
+	return slicex.Map(rows, func(row gen.ListUserIdentitiesRow) Identity {
+		return Identity{
 			ID:          row.ID,
 			Issuer:      row.Issuer,
 			Subject:     row.Subject,
 			Email:       row.Email,
 			LinkedAt:    row.CreatedAt,
 			LastLoginAt: row.LastLoginAt,
-		})
-	}
-	return out, nil
+		}
+	}), nil
 }
 
 // identitiesByUser loads every identity at once, grouped by user, for lists.
@@ -186,7 +187,7 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 		user, err := q.GetUserByUsername(ctx, in.Body.Username)
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
-				auth.VerifyNoPassword(in.Body.Password)
+				pwhash.VerifyDummy(in.Body.Password)
 				return nil, huma.Error401Unauthorized("invalid credentials")
 			}
 			return nil, huma.Error500InternalServerError("login failed")
@@ -194,18 +195,18 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 
 		// Single sign-on users have no password
 		if user.PasswordHash == nil {
-			auth.VerifyNoPassword(in.Body.Password)
+			pwhash.VerifyDummy(in.Body.Password)
 			return nil, huma.Error401Unauthorized("invalid credentials")
 		}
 
-		match, needsRehash, err := auth.VerifyPassword(in.Body.Password, *user.PasswordHash)
+		match, needsRehash, err := pwhash.Verify(in.Body.Password, *user.PasswordHash)
 		if err != nil || !match {
 			return nil, huma.Error401Unauthorized("invalid credentials")
 		}
 
 		// Upgrade the stored hash if it predates the current parameters.
 		if needsRehash {
-			if fresh, herr := auth.HashPassword(in.Body.Password); herr == nil {
+			if fresh, herr := pwhash.Hash(in.Body.Password); herr == nil {
 				_ = q.UpdateUserPasswordHash(ctx, gen.UpdateUserPasswordHashParams{
 					ID:           user.ID,
 					PasswordHash: &fresh,
@@ -296,7 +297,7 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 			return nil, err
 		}
 
-		hash, err := auth.HashPassword(in.Body.NewPassword)
+		hash, err := pwhash.Hash(in.Body.NewPassword)
 		if err != nil {
 			return nil, huma.Error500InternalServerError(
 				"could not change password",
@@ -451,7 +452,7 @@ func verifyCurrentPassword(
 		return nil
 	}
 
-	match, _, err := auth.VerifyPassword(password, *hash)
+	match, _, err := pwhash.Verify(password, *hash)
 	if err != nil || !match {
 		return huma.Error401Unauthorized("current password is incorrect")
 	}

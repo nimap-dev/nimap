@@ -8,8 +8,10 @@ import (
 	"slices"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -102,25 +104,25 @@ func RegisterHistory(api huma.API, q *gen.Queries) {
 		Tags:        []string{"history"},
 		Metadata:    map[string]any{requirePermissionMetaKey: auth.ReadRecords},
 	}, func(ctx context.Context, in *ListHistoryInput) (*HistoryOutput, error) {
-		if roleID, _ := RoleIDFromContext(ctx); in.RecordID == uuid.Nil && !auth.Allows(roleID, auth.ManageUsers) {
+		if roleID, _ := RoleIDFromContext(ctx); in.RecordID == uuid.Nil() && !auth.Allows(roleID, auth.ManageUsers) {
 			return nil, huma.Error403Forbidden("give recordId; the history of all records is for administrators")
 		}
 
 		params := gen.ListAuditLogParams{RowLimit: in.Limit + 1}
-		if in.RecordID != uuid.Nil {
+		if in.RecordID != uuid.Nil() {
 			params.RecordID = &in.RecordID
 		}
 		if in.Kind != "" {
 			kind := string(in.Kind)
 			params.RecordKind = &kind
 		}
-		if in.UserID != uuid.Nil {
+		if in.UserID != uuid.Nil() {
 			params.UserID = &in.UserID
 		}
 		if in.Action != "" {
 			params.Action = gen.NullAuditAction{AuditAction: gen.AuditAction(in.Action), Valid: true}
 		}
-		if in.RequestID != uuid.Nil {
+		if in.RequestID != uuid.Nil() {
 			params.RequestID = &in.RequestID
 		}
 		if !in.From.IsZero() {
@@ -199,12 +201,9 @@ func RegisterHistory(api huma.API, q *gen.Queries) {
 			return nil, huma.Error500InternalServerError("history user list failed")
 		}
 
-		result := make([]HistoryUserResponse, 0, len(rows))
-		for _, row := range rows {
-			result = append(result, HistoryUserResponse{ID: row.UserID, Name: row.UserName})
-		}
-
-		return &ListHistoryUsersOutput{Body: result}, nil
+		return &ListHistoryUsersOutput{Body: slicex.Map(rows, func(row gen.ListAuditUsersRow) HistoryUserResponse {
+			return HistoryUserResponse{ID: row.UserID, Name: row.UserName}
+		})}, nil
 	})
 }
 

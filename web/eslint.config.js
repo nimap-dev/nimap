@@ -15,6 +15,12 @@ export default [
     },
   },
   {
+    files: ['src/components/ui/**'],
+    rules: {
+      '@typescript-eslint/consistent-type-imports': 'off',
+    },
+  },
+  {
     ignores: [
       'eslint.config.js',
       'prettier.config.js',

@@ -4,17 +4,16 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
+	"uuid"
 )
 
 // RegisterQRLinks serves the addresses printed in QR codes. Labels stay on
 // devices for years, so these paths must keep working even when the pages they
 // lead to move. They send the browser to baseURL, the address the web
 // interface is served at, or next to themselves when it is not set.
-func RegisterQRLinks(r chi.Router, baseURL string) {
-	r.Get("/api/q/d/{id}", func(w http.ResponseWriter, req *http.Request) {
-		id, err := uuid.Parse(chi.URLParam(req, "id"))
+func RegisterQRLinks(mux *http.ServeMux, baseURL string) {
+	mux.HandleFunc("GET /api/q/d/{id}", func(w http.ResponseWriter, req *http.Request) {
+		id, err := uuid.Parse(req.PathValue("id"))
 		if err != nil {
 			http.NotFound(w, req)
 			return

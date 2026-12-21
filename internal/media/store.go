@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
 )
 
 var (
@@ -77,7 +77,7 @@ func NewPath(ext string) string {
 func newPathAt(now time.Time, ext string) string {
 	year, month, day := now.UTC().Date()
 
-	name := uuid.Must(uuid.NewV7()).String()
+	name := uuid.NewV7().String()
 	if ext = strings.TrimPrefix(ext, "."); ext != "" {
 		name += "." + ext
 	}

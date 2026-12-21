@@ -4,8 +4,10 @@ import (
 	"context"
 	"net/http"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -37,17 +39,14 @@ func RegisterRoomTypes(api huma.API, q *gen.Queries) {
 			return nil, huma.Error500InternalServerError("room type list failed")
 		}
 
-		out := make([]RoomTypeResponse, 0, len(roomTypes))
-		for _, rt := range roomTypes {
-			out = append(out, RoomTypeResponse{
+		return &ListRoomTypesOutput{Body: slicex.Map(roomTypes, func(rt gen.RoomType) RoomTypeResponse {
+			return RoomTypeResponse{
 				ID:        rt.ID,
 				Code:      rt.Code,
 				Name:      rt.Name,
 				Icon:      rt.Icon,
 				SortOrder: rt.SortOrder,
-			})
-		}
-
-		return &ListRoomTypesOutput{Body: out}, nil
+			}
+		})}, nil
 	})
 }

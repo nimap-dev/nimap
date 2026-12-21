@@ -7,11 +7,13 @@ import (
 	"net/http"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -232,15 +234,12 @@ func RegisterDeviceModels(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 			)
 		}
 
-		result := make([]DeviceModelResponse, 0, len(rows))
-		for _, row := range rows {
+		return &ListDeviceModelsOutput{Body: slicex.Map(rows, func(row gen.ListDeviceModelsRow) DeviceModelResponse {
 			model := deviceModelResponse(row.DeviceModel, row.DeviceType, row.Manufacturer)
 			model.Tags = tags[model.ID]
 			model.Manufacturer.Tags = manufacturerTags[row.Manufacturer.ID]
-			result = append(result, model)
-		}
-
-		return &ListDeviceModelsOutput{Body: result}, nil
+			return model
+		})}, nil
 	})
 
 	huma.Register(api, huma.Operation{

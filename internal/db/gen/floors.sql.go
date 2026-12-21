@@ -8,7 +8,7 @@ package gen
 import (
 	"context"
 
-	"github.com/google/uuid"
+	"uuid"
 )
 
 const countFloorsInBuilding = `-- name: CountFloorsInBuilding :one

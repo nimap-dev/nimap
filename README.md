@@ -35,9 +35,9 @@ Implemented so far:
 
 ## Stack
 
-Go backend (huma, chi, pgx, sqlc, goose) on PostgreSQL with PostGIS. React
-frontend (Vite, TanStack Router and Query, MapLibre, Tailwind) built into the
-binary as embedded assets, so the deployment is a single container.
+Go backend (huma, pgx, sqlc, goose, ridge-sh/kit) on PostgreSQL with PostGIS.
+React frontend (Vite, TanStack Router and Query, MapLibre, Tailwind) built into
+the binary as embedded assets, so the deployment is a single container.
 
 ## Layout
 
@@ -46,9 +46,8 @@ binary as embedded assets, so the deployment is a single container.
 | `cmd/nimap`        | binary: server, `new-user`, `migrate` and `openapi` |
 | `internal/httpapi` | HTTP handlers, one file per resource                |
 | `internal/db`      | migrations, sqlc queries and generated code         |
-| `internal/auth`    | sessions, password hashing, roles and permissions   |
+| `internal/auth`    | sessions, single sign-on, roles and permissions     |
 | `internal/config`  | configuration struct                                |
-| `internal/logging` | logger setup                                        |
 | `static`           | embedded frontend build                             |
 | `web/src`          | frontend: routes, components, generated API client  |
 

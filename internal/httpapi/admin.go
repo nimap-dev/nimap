@@ -6,9 +6,12 @@ import (
 	"net/http"
 	"strings"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/ridge-sh/kit/pwhash"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -79,12 +82,9 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 			return nil, huma.Error500InternalServerError("user list failed")
 		}
 
-		result := make([]User, 0, len(users))
-		for _, user := range users {
-			result = append(result, userResponse(gen.GetUserByIDRow(user), identities[user.ID]))
-		}
-
-		return &ListUsersOutput{Body: result}, nil
+		return &ListUsersOutput{Body: slicex.Map(users, func(user gen.ListUsersRow) User {
+			return userResponse(gen.GetUserByIDRow(user), identities[user.ID])
+		})}, nil
 	})
 
 	huma.Register(api, huma.Operation{
@@ -125,7 +125,7 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 			return nil, huma.Error422UnprocessableEntity("unknown role")
 		}
 
-		hash, err := auth.HashPassword(in.Body.Password)
+		hash, err := pwhash.Hash(in.Body.Password)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("user creation failed")
 		}
@@ -266,7 +266,7 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 			return nil, huma.Error500InternalServerError("password reset failed")
 		}
 
-		hash, err := auth.HashPassword(in.Body.NewPassword)
+		hash, err := pwhash.Hash(in.Body.NewPassword)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("password reset failed")
 		}

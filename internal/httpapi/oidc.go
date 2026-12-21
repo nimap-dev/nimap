@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/alexedwards/scs/v2"
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -53,17 +53,17 @@ var (
 	errEmailInUse       = errors.New("email belongs to a user that may not be linked")
 )
 
-// RegisterOIDC mounts the single sign-on endpoints on plain chi: they answer
-// with redirects, not JSON, so they stay out of the huma API. It does nothing
+// RegisterOIDC mounts the single sign-on endpoints. They answer with
+// redirects, not JSON, so they stay out of the huma API. It does nothing
 // when provider is nil, i.e. when single sign-on is disabled.
-func RegisterOIDC(r chi.Router, provider *auth.OIDCProvider, pool *pgxpool.Pool, sm *scs.SessionManager) {
+func RegisterOIDC(mux *http.ServeMux, provider *auth.OIDCProvider, pool *pgxpool.Pool, sm *scs.SessionManager) {
 	if provider == nil {
 		return
 	}
 
 	h := &oidcHandler{provider: provider, pool: pool, q: gen.New(pool), sm: sm}
-	r.Get(OIDCLoginPath, h.login)
-	r.Get(config.OIDCCallbackPath, h.callback)
+	mux.HandleFunc("GET "+OIDCLoginPath, h.login)
+	mux.HandleFunc("GET "+config.OIDCCallbackPath, h.callback)
 }
 
 type oidcHandler struct {
@@ -179,19 +179,19 @@ func (h *oidcHandler) findOrCreateUser(ctx context.Context, claims auth.OIDCClai
 		return user.ID, nil
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
-		return uuid.Nil, fmt.Errorf("look up identity: %w", err)
+		return uuid.Nil(), fmt.Errorf("look up identity: %w", err)
 	}
 
 	tx, err := h.pool.Begin(ctx)
 	if err != nil {
-		return uuid.Nil, fmt.Errorf("begin: %w", err)
+		return uuid.Nil(), fmt.Errorf("begin: %w", err)
 	}
 	defer tx.Rollback(ctx)
 	qtx := h.q.WithTx(tx)
 
 	userID, err := h.linkOrCreate(ctx, qtx, claims)
 	if err != nil {
-		return uuid.Nil, err
+		return uuid.Nil(), err
 	}
 
 	if err := qtx.CreateUserIdentity(ctx, gen.CreateUserIdentityParams{
@@ -200,11 +200,11 @@ func (h *oidcHandler) findOrCreateUser(ctx context.Context, claims auth.OIDCClai
 		Subject: claims.Subject,
 		Email:   &email,
 	}); err != nil {
-		return uuid.Nil, fmt.Errorf("create identity: %w", err)
+		return uuid.Nil(), fmt.Errorf("create identity: %w", err)
 	}
 
 	if err := tx.Commit(ctx); err != nil {
-		return uuid.Nil, fmt.Errorf("commit: %w", err)
+		return uuid.Nil(), fmt.Errorf("commit: %w", err)
 	}
 	return userID, nil
 }
@@ -220,18 +220,18 @@ func (h *oidcHandler) linkOrCreate(ctx context.Context, qtx *gen.Queries, claims
 			return existing.ID, nil
 		}
 
-		return uuid.Nil, errEmailInUse
+		return uuid.Nil(), errEmailInUse
 	case !errors.Is(err, pgx.ErrNoRows):
-		return uuid.Nil, fmt.Errorf("look up user by email: %w", err)
+		return uuid.Nil(), fmt.Errorf("look up user by email: %w", err)
 	}
 
 	if !h.provider.DomainAllowed(claims.Email) {
-		return uuid.Nil, errSignupNotAllowed
+		return uuid.Nil(), errSignupNotAllowed
 	}
 
 	username, err := freeUsername(ctx, qtx, auth.UsernameCandidate(claims))
 	if err != nil {
-		return uuid.Nil, err
+		return uuid.Nil(), err
 	}
 
 	created, err := qtx.CreateUser(ctx, gen.CreateUserParams{
@@ -243,9 +243,9 @@ func (h *oidcHandler) linkOrCreate(ctx context.Context, qtx *gen.Queries, claims
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.ConstraintName == "users_email_unique_ci" {
-			return uuid.Nil, errEmailInUse
+			return uuid.Nil(), errEmailInUse
 		}
-		return uuid.Nil, fmt.Errorf("create user: %w", err)
+		return uuid.Nil(), fmt.Errorf("create user: %w", err)
 	}
 
 	slog.InfoContext(ctx, "created user from oidc login", "user_id", created.ID, "username", username)

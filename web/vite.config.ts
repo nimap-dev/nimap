@@ -18,13 +18,7 @@ const config = defineConfig({
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
-        navigateFallbackDenylist: [
-          /^\/api\//,
-          /^\/docs(\/|$)/,
-          /^\/openapi[^/]*$/,
-          /^\/schemas\//,
-          /^\/(healthz|readyz)$/,
-        ],
+        navigateFallbackDenylist: [/^\/api\//, /^\/(healthz|readyz)$/],
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
       },
       manifest: {

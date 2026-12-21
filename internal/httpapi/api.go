@@ -2,14 +2,14 @@ package httpapi
 
 import (
 	"errors"
+	"net/http"
 	"net/url"
 	"reflect"
 	"strings"
 
 	"github.com/alexedwards/scs/v2"
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/danielgtaylor/huma/v2/adapters/humachi"
-	"github.com/go-chi/chi/v5"
+	"github.com/danielgtaylor/huma/v2/adapters/humago"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -24,12 +24,15 @@ import (
 // pool, sessions and oidc may be nil when the API is built only to emit the OpenAPI
 // document (see the `openapi` command): handlers are registered but never
 // invoked during specification generation.
-func NewAPI(router chi.Router, version string, pool *pgxpool.Pool, sessions *scs.SessionManager, store *media.Store, oidc *auth.OIDCProvider, baseURL string) huma.API {
+func NewAPI(router *http.ServeMux, version string, pool *pgxpool.Pool, sessions *scs.SessionManager, store *media.Store, oidc *auth.OIDCProvider, baseURL string) huma.API {
 	huma.DefaultArrayNullable = false
 
 	q := gen.New(pool)
 
 	config := huma.DefaultConfig("nimap API", version)
+	config.OpenAPIPath = "/api/openapi"
+	config.DocsPath = "/api/docs"
+	config.SchemasPath = "/api/schemas"
 	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
 		"session": {
 			Type:        "apiKey",
@@ -44,7 +47,7 @@ func NewAPI(router chi.Router, version string, pool *pgxpool.Pool, sessions *scs
 		},
 	}
 
-	api := humachi.New(router, config)
+	api := humago.New(router, config)
 	api.UseMiddleware(NewAuthMiddleware(api, sessions, q))
 	RegisterAuth(api, q, sessions)
 	RegisterAuthProviders(api, oidc)

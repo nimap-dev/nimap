@@ -9,10 +9,12 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -93,12 +95,7 @@ func RegisterTags(api huma.API, q *gen.Queries) {
 			return nil, huma.Error500InternalServerError("tag list failed")
 		}
 
-		result := make([]TagResponse, 0, len(rows))
-		for _, row := range rows {
-			result = append(result, tagResponse(row))
-		}
-
-		return &ListTagsOutput{Body: result}, nil
+		return &ListTagsOutput{Body: slicex.Map(rows, tagResponse)}, nil
 	})
 
 	huma.Register(api, huma.Operation{

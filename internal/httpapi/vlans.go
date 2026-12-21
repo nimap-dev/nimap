@@ -7,10 +7,12 @@ import (
 	"net/http"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -129,12 +131,9 @@ func RegisterVLANs(api huma.API, q *gen.Queries) {
 			return nil, huma.Error500InternalServerError("vlan list failed")
 		}
 
-		result := make([]VLANResponse, 0, len(rows))
-		for _, row := range rows {
-			result = append(result, vlanResponse(row.Vlan, row.SubnetCount))
-		}
-
-		return &ListVLANsOutput{Body: result}, nil
+		return &ListVLANsOutput{Body: slicex.Map(rows, func(row gen.ListVLANsRow) VLANResponse {
+			return vlanResponse(row.Vlan, row.SubnetCount)
+		})}, nil
 	})
 
 	huma.Register(api, huma.Operation{

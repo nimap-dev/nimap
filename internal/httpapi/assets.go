@@ -16,9 +16,10 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/danielgtaylor/huma/v2/adapters/humachi"
-	"github.com/google/uuid"
+	"github.com/danielgtaylor/huma/v2/adapters/humago"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -147,8 +148,8 @@ func RegisterAssets(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store *med
 			return nil, huma.Error415UnsupportedMediaType("failed to read filename")
 		}
 
-		attaching := in.ResourceType != "" || in.ResourceID != uuid.Nil
-		if attaching && (in.ResourceType == "" || in.ResourceID == uuid.Nil) {
+		attaching := in.ResourceType != "" || in.ResourceID != uuid.Nil()
+		if attaching && (in.ResourceType == "" || in.ResourceID == uuid.Nil()) {
 			return nil, huma.Error422UnprocessableEntity(
 				"resourceType and resourceId name one thing between them, so give both or neither",
 			)
@@ -391,7 +392,7 @@ func RegisterAssets(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store *med
 		return &huma.StreamResponse{Body: func(hctx huma.Context) {
 			defer file.Close()
 
-			r, w := humachi.Unwrap(hctx)
+			r, w := humago.Unwrap(hctx)
 
 			contentType := asset.ContentType
 			if derived, ok := variant.ContentType(); ok {

@@ -7,17 +7,16 @@ import (
 	"path"
 	"strings"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/nimap-dev/nimap/static"
 )
 
 // RegisterFrontend serves the embedded Vite build as a single-page app.
 //
-// It claims "/*", so it must be registered after every real route. Any path that
-// does not match an embedded file is answered with index.html and a 200 so the
-// client router can resolve it. Paths under /api and /assets are excluded and
-// 404 normally.
-func RegisterFrontend(r chi.Router) {
+// It claims "/", which the mux falls back to when no other route matches. Any
+// path that does not match an embedded file is answered with index.html and a
+// 200 so the client router can resolve it. Paths under /assets are excluded
+// and 404 normally; /api never gets here, it has a mux of its own.
+func RegisterFrontend(mux *http.ServeMux) {
 	index, err := fs.ReadFile(static.Assets, "index.html")
 	if err != nil {
 		panic("frontend not built: " + err.Error())
@@ -31,16 +30,8 @@ func RegisterFrontend(r chi.Router) {
 
 	fileServer := http.FileServer(http.FS(static.Assets))
 
-	r.Handle("/*", http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		p := strings.TrimPrefix(path.Clean(req.URL.Path), "/")
-
-		// The API is registered before this handler, so anything still under
-		// /api is a real miss and must not be handed the SPA shell, which would
-		// turn a 404 into a 200 full of HTML.
-		if p == "api" || strings.HasPrefix(p, "api/") {
-			http.NotFound(w, req)
-			return
-		}
 
 		if req.Method != http.MethodGet && req.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")

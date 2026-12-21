@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/danielgtaylor/huma/v2/humacli"
+	"github.com/ridge-sh/kit/pwhash"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
@@ -74,7 +75,7 @@ func runNewUser(ctx context.Context, cfg *config.Config, username, email, passwo
 		return errors.New("password must be at least 8 characters")
 	}
 
-	hash, err := auth.HashPassword(password)
+	hash, err := pwhash.Hash(password)
 	if err != nil {
 		return err
 	}

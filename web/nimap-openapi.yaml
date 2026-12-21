@@ -74,7 +74,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/AssetDrawingResponse.json
+            - https://example.com/api/schemas/AssetDrawingResponse.json
           format: uri
           readOnly: true
           type: string
@@ -112,7 +112,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/AssetPagesResponse.json
+            - https://example.com/api/schemas/AssetPagesResponse.json
           format: uri
           readOnly: true
           type: string
@@ -129,7 +129,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/AssetResponse.json
+            - https://example.com/api/schemas/AssetResponse.json
           format: uri
           readOnly: true
           type: string
@@ -176,7 +176,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/AuthProviders.json
+            - https://example.com/api/schemas/AuthProviders.json
           format: uri
           readOnly: true
           type: string
@@ -206,7 +206,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/BuildingResponse.json
+            - https://example.com/api/schemas/BuildingResponse.json
           format: uri
           readOnly: true
           type: string
@@ -262,7 +262,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateAPIKeyInputBody.json
+            - https://example.com/api/schemas/CreateAPIKeyInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -284,7 +284,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateBuildingRequest.json
+            - https://example.com/api/schemas/CreateBuildingRequest.json
           format: uri
           readOnly: true
           type: string
@@ -319,7 +319,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateDeviceModelRequest.json
+            - https://example.com/api/schemas/CreateDeviceModelRequest.json
           format: uri
           readOnly: true
           type: string
@@ -435,7 +435,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateDeviceRequest.json
+            - https://example.com/api/schemas/CreateDeviceRequest.json
           format: uri
           readOnly: true
           type: string
@@ -490,7 +490,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateFloorPlanVersionRequest.json
+            - https://example.com/api/schemas/CreateFloorPlanVersionRequest.json
           format: uri
           readOnly: true
           type: string
@@ -527,7 +527,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateFloorRequest.json
+            - https://example.com/api/schemas/CreateFloorRequest.json
           format: uri
           readOnly: true
           type: string
@@ -565,7 +565,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateLocationRequest.json
+            - https://example.com/api/schemas/CreateLocationRequest.json
           format: uri
           readOnly: true
           type: string
@@ -602,7 +602,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateRoomRequest.json
+            - https://example.com/api/schemas/CreateRoomRequest.json
           format: uri
           readOnly: true
           type: string
@@ -646,7 +646,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateSubnetRequest.json
+            - https://example.com/api/schemas/CreateSubnetRequest.json
           format: uri
           readOnly: true
           type: string
@@ -697,7 +697,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateTagRequest.json
+            - https://example.com/api/schemas/CreateTagRequest.json
           format: uri
           readOnly: true
           type: string
@@ -742,7 +742,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateUserInputBody.json
+            - https://example.com/api/schemas/CreateUserInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -780,7 +780,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreateVLANRequest.json
+            - https://example.com/api/schemas/CreateVLANRequest.json
           format: uri
           readOnly: true
           type: string
@@ -814,7 +814,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/CreatedAPIKey.json
+            - https://example.com/api/schemas/CreatedAPIKey.json
           format: uri
           readOnly: true
           type: string
@@ -883,7 +883,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/DeviceModelResponse.json
+            - https://example.com/api/schemas/DeviceModelResponse.json
           format: uri
           readOnly: true
           type: string
@@ -1056,7 +1056,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/DeviceResponse.json
+            - https://example.com/api/schemas/DeviceResponse.json
           format: uri
           readOnly: true
           type: string
@@ -1258,7 +1258,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/ErrorModel.json
+            - https://example.com/api/schemas/ErrorModel.json
           format: uri
           readOnly: true
           type: string
@@ -1379,7 +1379,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/FloorPlanVersionResponse.json
+            - https://example.com/api/schemas/FloorPlanVersionResponse.json
           format: uri
           readOnly: true
           type: string
@@ -1444,7 +1444,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/FloorResponse.json
+            - https://example.com/api/schemas/FloorResponse.json
           format: uri
           readOnly: true
           type: string
@@ -1647,7 +1647,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/HistoryResponse.json
+            - https://example.com/api/schemas/HistoryResponse.json
           format: uri
           readOnly: true
           type: string
@@ -1732,7 +1732,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/ImportRoomsRequest.json
+            - https://example.com/api/schemas/ImportRoomsRequest.json
           format: uri
           readOnly: true
           type: string
@@ -1751,7 +1751,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/ImportRoomsResponse.json
+            - https://example.com/api/schemas/ImportRoomsResponse.json
           format: uri
           readOnly: true
           type: string
@@ -1820,7 +1820,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/LocationResponse.json
+            - https://example.com/api/schemas/LocationResponse.json
           format: uri
           readOnly: true
           type: string
@@ -1881,7 +1881,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/LogicalLocationRequest.json
+            - https://example.com/api/schemas/LogicalLocationRequest.json
           format: uri
           readOnly: true
           type: string
@@ -1898,7 +1898,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/LogicalLocationResponse.json
+            - https://example.com/api/schemas/LogicalLocationResponse.json
           format: uri
           readOnly: true
           type: string
@@ -1944,7 +1944,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/LoginInputBody.json
+            - https://example.com/api/schemas/LoginInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -1996,7 +1996,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/ManufacturerRequest.json
+            - https://example.com/api/schemas/ManufacturerRequest.json
           format: uri
           readOnly: true
           type: string
@@ -2022,7 +2022,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/ManufacturerResponse.json
+            - https://example.com/api/schemas/ManufacturerResponse.json
           format: uri
           readOnly: true
           type: string
@@ -2058,7 +2058,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/MoveDeviceToLogicalLocationRequest.json
+            - https://example.com/api/schemas/MoveDeviceToLogicalLocationRequest.json
           format: uri
           readOnly: true
           type: string
@@ -2073,7 +2073,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/MoveDevicesToLogicalLocationInputBody.json
+            - https://example.com/api/schemas/MoveDevicesToLogicalLocationInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -2156,7 +2156,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/Preferences.json
+            - https://example.com/api/schemas/Preferences.json
           format: uri
           readOnly: true
           type: string
@@ -2276,7 +2276,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/PrintDeviceLabelsRequest.json
+            - https://example.com/api/schemas/PrintDeviceLabelsRequest.json
           format: uri
           readOnly: true
           type: string
@@ -2318,7 +2318,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/ResetUserPasswordInputBody.json
+            - https://example.com/api/schemas/ResetUserPasswordInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -2348,7 +2348,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/RoomResponse.json
+            - https://example.com/api/schemas/RoomResponse.json
           format: uri
           readOnly: true
           type: string
@@ -2537,7 +2537,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/SetDevicePlacementRequest.json
+            - https://example.com/api/schemas/SetDevicePlacementRequest.json
           format: uri
           readOnly: true
           type: string
@@ -2561,7 +2561,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/SpaceImpactResponse.json
+            - https://example.com/api/schemas/SpaceImpactResponse.json
           format: uri
           readOnly: true
           type: string
@@ -2666,7 +2666,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/SubnetResponse.json
+            - https://example.com/api/schemas/SubnetResponse.json
           format: uri
           readOnly: true
           type: string
@@ -2767,7 +2767,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/SuggestLocationRequest.json
+            - https://example.com/api/schemas/SuggestLocationRequest.json
           format: uri
           readOnly: true
           type: string
@@ -2783,7 +2783,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/SuggestLocationResponse.json
+            - https://example.com/api/schemas/SuggestLocationResponse.json
           format: uri
           readOnly: true
           type: string
@@ -2833,7 +2833,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/TagResponse.json
+            - https://example.com/api/schemas/TagResponse.json
           format: uri
           readOnly: true
           type: string
@@ -2904,7 +2904,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateAccountInputBody.json
+            - https://example.com/api/schemas/UpdateAccountInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -2932,7 +2932,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateBuildingRequest.json
+            - https://example.com/api/schemas/UpdateBuildingRequest.json
           format: uri
           readOnly: true
           type: string
@@ -2959,7 +2959,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateBuildingStatusRequest.json
+            - https://example.com/api/schemas/UpdateBuildingStatusRequest.json
           format: uri
           readOnly: true
           type: string
@@ -2982,7 +2982,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateDeviceModelRequest.json
+            - https://example.com/api/schemas/UpdateDeviceModelRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3090,7 +3090,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateDeviceModelStatusRequest.json
+            - https://example.com/api/schemas/UpdateDeviceModelStatusRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3110,7 +3110,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateDeviceRequest.json
+            - https://example.com/api/schemas/UpdateDeviceRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3159,7 +3159,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateDeviceStatusRequest.json
+            - https://example.com/api/schemas/UpdateDeviceStatusRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3179,7 +3179,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateFloorPlanGeoreferenceRequest.json
+            - https://example.com/api/schemas/UpdateFloorPlanGeoreferenceRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3210,7 +3210,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateFloorRequest.json
+            - https://example.com/api/schemas/UpdateFloorRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3236,7 +3236,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateFloorStatusRequest.json
+            - https://example.com/api/schemas/UpdateFloorStatusRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3259,7 +3259,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateLocationRequest.json
+            - https://example.com/api/schemas/UpdateLocationRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3288,7 +3288,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateLocationStatusRequest.json
+            - https://example.com/api/schemas/UpdateLocationStatusRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3311,7 +3311,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateLogicalLocationStatusInputBody.json
+            - https://example.com/api/schemas/UpdateLogicalLocationStatusInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -3331,7 +3331,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdatePasswordInputBody.json
+            - https://example.com/api/schemas/UpdatePasswordInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -3351,7 +3351,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateRoomRequest.json
+            - https://example.com/api/schemas/UpdateRoomRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3383,7 +3383,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateRoomStatusRequest.json
+            - https://example.com/api/schemas/UpdateRoomStatusRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3406,7 +3406,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateSubnetRequest.json
+            - https://example.com/api/schemas/UpdateSubnetRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3449,7 +3449,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateSubnetStatusRequest.json
+            - https://example.com/api/schemas/UpdateSubnetStatusRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3469,7 +3469,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateTagRequest.json
+            - https://example.com/api/schemas/UpdateTagRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3507,7 +3507,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateUserInputBody.json
+            - https://example.com/api/schemas/UpdateUserInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -3530,7 +3530,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateUserRoleInputBody.json
+            - https://example.com/api/schemas/UpdateUserRoleInputBody.json
           format: uri
           readOnly: true
           type: string
@@ -3550,7 +3550,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateVLANRequest.json
+            - https://example.com/api/schemas/UpdateVLANRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3576,7 +3576,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/UpdateVLANStatusRequest.json
+            - https://example.com/api/schemas/UpdateVLANStatusRequest.json
           format: uri
           readOnly: true
           type: string
@@ -3596,7 +3596,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/User.json
+            - https://example.com/api/schemas/User.json
           format: uri
           readOnly: true
           type: string
@@ -3670,7 +3670,7 @@ components:
         $schema:
           description: A URL to the JSON Schema for this object.
           examples:
-            - https://example.com/schemas/VLANResponse.json
+            - https://example.com/api/schemas/VLANResponse.json
           format: uri
           readOnly: true
           type: string

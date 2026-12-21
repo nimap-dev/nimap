@@ -8,7 +8,7 @@ import (
 	"context"
 	"net/netip"
 
-	"github.com/google/uuid"
+	"uuid"
 )
 
 type Querier interface {

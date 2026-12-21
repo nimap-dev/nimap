@@ -7,11 +7,13 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -86,12 +88,9 @@ func RegisterLogicalLocations(api huma.API, q *gen.Queries, pool *pgxpool.Pool) 
 			return nil, huma.Error500InternalServerError("logical location list failed")
 		}
 
-		result := make([]LogicalLocationResponse, 0, len(rows))
-		for _, row := range rows {
-			result = append(result, logicalLocationResponse(gen.GetLogicalLocationRow(row)))
-		}
-
-		return &ListLogicalLocationsOutput{Body: result}, nil
+		return &ListLogicalLocationsOutput{Body: slicex.Map(rows, func(row gen.ListLogicalLocationsRow) LogicalLocationResponse {
+			return logicalLocationResponse(gen.GetLogicalLocationRow(row))
+		})}, nil
 	})
 
 	huma.Register(api, huma.Operation{

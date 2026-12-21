@@ -8,11 +8,13 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ridge-sh/kit/slicex"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
@@ -137,12 +139,9 @@ func RegisterFloors(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 			return nil, huma.Error500InternalServerError("floor list failed")
 		}
 
-		result := make([]FloorResponse, 0, len(rows))
-		for _, row := range rows {
-			result = append(result, floorResponse(gen.GetFloorRow(row)))
-		}
-
-		return &ListFloorsOutput{Body: result}, nil
+		return &ListFloorsOutput{Body: slicex.Map(rows, func(row gen.ListFloorsRow) FloorResponse {
+			return floorResponse(gen.GetFloorRow(row))
+		})}, nil
 	})
 
 	huma.Register(api, huma.Operation{
