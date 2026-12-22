@@ -10,7 +10,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 nimap se distribuuje jako jeden Docker image, který obsluhuje webovou aplikaci i API. Data ukládá do PostgreSQL s PostGIS a nahrané soubory drží v adresáři na disku.
 
 <Aside type="caution">
-nimap je v rané fázi vývoje. Datový model se ještě mění a zatím neexistují vydané verze, proto tag image níže sleduje větev `main`.
+nimap je v rané fázi vývoje. Datový model se mezi vydáními ještě mění, proto je v Compose souboru níže image s konkrétní verzí.
 </Aside>
 
 ## Požadavky
@@ -52,7 +52,7 @@ nimap je v rané fázi vývoje. Datový model se ještě mění a zatím neexist
          retries: 10
 
      nimap:
-       image: ghcr.io/nimap-dev/nimap:main
+       image: ghcr.io/nimap-dev/nimap:0.1.0
        restart: unless-stopped
        environment:
          SERVICE_ENV: production

@@ -10,7 +10,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 nimap ships as a single Docker image that serves both the web application and the API. It stores its data in PostgreSQL with PostGIS and keeps uploaded files in a directory on disk.
 
 <Aside type="caution">
-nimap is in early development. The data model still changes and there are no release versions yet, so the image tag below follows the `main` branch.
+nimap is in early development. The data model still changes between releases, so the Compose file below pins the image to a specific version.
 </Aside>
 
 ## Requirements
@@ -52,7 +52,7 @@ nimap is in early development. The data model still changes and there are no rel
          retries: 10
 
      nimap:
-       image: ghcr.io/nimap-dev/nimap:main
+       image: ghcr.io/nimap-dev/nimap:0.1.0
        restart: unless-stopped
        environment:
          SERVICE_ENV: production
