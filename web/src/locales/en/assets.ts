@@ -2,6 +2,8 @@
 export default {
   title: 'Files',
   empty: 'No files yet.',
+  dropHint: 'Drag files here, or use Add files.',
+  drop: 'Drop files to upload',
   add: 'Add files',
   uploading: 'Uploading…',
   couldNotUpload: 'Could not upload {{name}}',

@@ -61,6 +61,12 @@ Detail zařízení ukáže [podsíť](../subnets/), do které management IP spad
 
 Dvě zařízení mohou mít stejnou management IP, třeba za různými NATy nebo při výměně kusu. Formulář upozorní, že adresu už má jiné zařízení, ale uložit je dovolí.
 
+## Soubory
+
+Záložka **Soubory** na stránce zařízení drží fotky, servisní protokoly, záruční listy a další soubory k tomuto jednomu kusu. Datasheety a manuály, které platí pro všechny kusy, patří k [modelu zařízení](../device-models/).
+
+Použijte **Přidat soubory**, nebo soubory na záložku přetáhněte z počítače. Přiložit lze obrázky JPEG, PNG, GIF, WebP a SVG do 25 MB a dokumenty PDF a videa MP4 nebo WebM do 100 MB. Soubory si může otevřít a stáhnout každý, kdo zařízení vidí. Přidávat a odebírat je může editor nebo správce a obojí se zapíše do historie zařízení.
+
 ## Seznam
 
 Seznam ukazuje kód, název, typ, model, umístění, štítky, sériové a inventární číslo a stav. Vyhledávání prochází kódy, názvy, štítky, modely, výrobce, sériová a inventární čísla, IP adresy a hostname. Filtrovat lze podle typu, výrobce, modelu, štítku, umístění a stavu; v každém filtru jde vybrat více hodnot, třeba switche a routery najednou. Filtry se drží v adrese, takže filtrovaný seznam jde uložit do záložek nebo poslat.
@@ -71,4 +77,4 @@ Ve výchozím stavu seznam ukazuje plánovaná a aktivní zařízení. Vyřazen�
 
 Když zařízení přestane sloužit, nastavte mu na detailu stav **Vyřazeno** nebo **Archivováno**. Zůstane v evidenci a jen zmizí z výchozího seznamu.
 
-Mazání slouží jen k opravě chyb, třeba duplicity. Kód smazaného zařízení se znovu nepřidělí. Model zařízení nejde smazat, dokud ho nějaké zařízení používá.
+Mazání slouží jen k opravě chyb, třeba duplicity. Kód smazaného zařízení se znovu nepřidělí. Přiložené soubory se při smazání odpojí. Model zařízení nejde smazat, dokud ho nějaké zařízení používá.

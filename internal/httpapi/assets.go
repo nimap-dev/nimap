@@ -301,6 +301,11 @@ func RegisterAssets(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store *med
 					AssetID: asset.ID,
 					RoomID:  &in.ResourceID,
 				})
+			case apitypes.ResourceTypeDevice:
+				err = qtx.CreateDeviceAssetAttachment(ctx, gen.CreateDeviceAssetAttachmentParams{
+					AssetID:  asset.ID,
+					DeviceID: &in.ResourceID,
+				})
 			}
 
 			if err != nil {
@@ -483,6 +488,12 @@ func RegisterAssets(api huma.API, q *gen.Queries, pool *pgxpool.Pool, store *med
 			err = listErr
 		case apitypes.ResourceTypeRoom:
 			rows, listErr := q.ListRoomAssets(ctx, &in.ResourceID)
+			for _, row := range rows {
+				add(gen.ListLocationAssetsRow(row))
+			}
+			err = listErr
+		case apitypes.ResourceTypeDevice:
+			rows, listErr := q.ListDeviceAssets(ctx, &in.ResourceID)
 			for _, row := range rows {
 				add(gen.ListLocationAssetsRow(row))
 			}

@@ -4105,6 +4105,7 @@ paths:
               - device_model
               - floor
               - room
+              - device
             type: string
         - explode: false
           in: query
@@ -4157,6 +4158,7 @@ paths:
               - device_model
               - floor
               - room
+              - device
             type: string
         - explode: false
           in: query

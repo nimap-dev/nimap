@@ -14,4 +14,5 @@ export const ListAssetsResourceType = {
   device_model: 'device_model',
   floor: 'floor',
   room: 'room',
+  device: 'device',
 } as const;

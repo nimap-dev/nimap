@@ -1,6 +1,8 @@
 export default {
   title: 'Soubory',
   empty: 'Zatím žádné soubory.',
+  dropHint: 'Přetáhněte sem soubory, nebo použijte Přidat soubory.',
+  drop: 'Pusťte soubory a nahrají se',
   add: 'Přidat soubory',
   uploading: 'Nahrávám…',
   couldNotUpload: 'Soubor {{name}} se nepodařilo nahrát',

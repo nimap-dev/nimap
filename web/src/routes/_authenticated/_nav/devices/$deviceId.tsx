@@ -1,3 +1,4 @@
+import { useListAssets } from '#/api/assets/assets'
 import {
   getGetDeviceQueryKey,
   getListDevicesQueryKey,
@@ -5,6 +6,7 @@ import {
   useGetDevice,
   useUpdateDeviceStatus,
 } from '#/api/devices/devices'
+import { AssetList, DetachedFilesNote } from '#/components/asset-list'
 import {
   Detail,
   DetailEmpty,
@@ -41,7 +43,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
 
-const TABS = ['overview', 'placement', 'history'] as const
+const TABS = ['overview', 'placement', 'files', 'history'] as const
 
 export const Route = createFileRoute('/_authenticated/_nav/devices/$deviceId')({
   validateSearch: zod.object({
@@ -68,6 +70,12 @@ function ViewDevice() {
   const navigate = Route.useNavigate()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const { tab = 'overview' } = Route.useSearch()
+
+  const { data: assetsData } = useListAssets({
+    resourceType: 'device',
+    resourceId: deviceId,
+  })
+  const assets = assetsData?.status === 200 ? assetsData.data : undefined
 
   const device = data?.status === 200 ? data.data : undefined
 
@@ -236,6 +244,9 @@ function ViewDevice() {
                 {t('common:tabs.overview')}
               </RecordTab>
               <RecordTab value="placement">{t('placement.title')}</RecordTab>
+              <RecordTab value="files" count={assets?.length}>
+                {t('common:tabs.files')}
+              </RecordTab>
               <HistoryTab />
             </RecordTabsList>
           }
@@ -324,6 +335,12 @@ function ViewDevice() {
             </DetailGrid>
           </TabsContent>
 
+          <TabsContent value="files">
+            <div className="mx-auto w-full max-w-4xl">
+              <AssetList resourceType="device" resourceId={deviceId} />
+            </div>
+          </TabsContent>
+
           <HistoryTabContent recordId={deviceId} />
         </Panel>
       </RecordTabs>
@@ -331,9 +348,14 @@ function ViewDevice() {
       <ConfirmDialog
         icon={<Trash2 />}
         title={t('delete.title', { name: fullName })}
-        description={t('delete.description', {
-          decommissioned: lifecycleStatusLabels.decommissioned,
-        })}
+        description={
+          <>
+            {t('delete.description', {
+              decommissioned: lifecycleStatusLabels.decommissioned,
+            })}
+            <DetachedFilesNote count={assets?.length} />
+          </>
+        }
         confirm={
           deleteDevice.isPending
             ? t('common:actions.deleting')

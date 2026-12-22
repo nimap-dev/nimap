@@ -887,6 +887,7 @@ type AssetAttachment struct {
 	DeviceModelID *uuid.UUID
 	FloorID       *uuid.UUID
 	RoomID        *uuid.UUID
+	DeviceID      *uuid.UUID
 }
 
 type AuditLog struct {

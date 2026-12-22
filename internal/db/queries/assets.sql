@@ -167,6 +167,28 @@ JOIN assets a ON a.id = aa.asset_id
 WHERE aa.room_id = sqlc.arg(room_id)
 ORDER BY aa.position, aa.created_at;
 
+-- name: ListDeviceAssets :many
+SELECT
+  aa.id,
+  aa.position,
+  aa.caption,
+  a.id AS asset_id,
+  a.storage_path,
+  a.title,
+  a.original_filename,
+  a.content_type,
+  a.type,
+  a.byte_size,
+  a.checksum,
+  a.width,
+  a.height,
+  a.created_at,
+  a.updated_at
+FROM asset_attachments aa
+JOIN assets a ON a.id = aa.asset_id
+WHERE aa.device_id = sqlc.arg(device_id)
+ORDER BY aa.position, aa.created_at;
+
 -- name: CreateLocationAssetAttachment :exec
 INSERT INTO asset_attachments (asset_id, location_id)
 VALUES (sqlc.arg(asset_id), sqlc.arg(location_id));
@@ -186,6 +208,10 @@ VALUES (sqlc.arg(asset_id), sqlc.arg(floor_id));
 -- name: CreateRoomAssetAttachment :exec
 INSERT INTO asset_attachments (asset_id, room_id)
 VALUES (sqlc.arg(asset_id), sqlc.arg(room_id));
+
+-- name: CreateDeviceAssetAttachment :exec
+INSERT INTO asset_attachments (asset_id, device_id)
+VALUES (sqlc.arg(asset_id), sqlc.arg(device_id));
 
 -- name: DeleteAssetAttachment :one
 DELETE FROM asset_attachments

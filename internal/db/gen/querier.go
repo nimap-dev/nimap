@@ -32,6 +32,7 @@ type Querier interface {
 	CreateBuilding(ctx context.Context, arg CreateBuildingParams) (CreateBuildingRow, error)
 	CreateBuildingAssetAttachment(ctx context.Context, arg CreateBuildingAssetAttachmentParams) error
 	CreateDevice(ctx context.Context, arg CreateDeviceParams) (uuid.UUID, error)
+	CreateDeviceAssetAttachment(ctx context.Context, arg CreateDeviceAssetAttachmentParams) error
 	CreateDeviceModel(ctx context.Context, arg CreateDeviceModelParams) (uuid.UUID, error)
 	CreateDeviceModelAssetAttachment(ctx context.Context, arg CreateDeviceModelAssetAttachmentParams) error
 	CreateDevicePlacement(ctx context.Context, arg CreateDevicePlacementParams) (uuid.UUID, error)
@@ -112,6 +113,7 @@ type Querier interface {
 	ListAuditUsers(ctx context.Context) ([]ListAuditUsersRow, error)
 	ListBuildingAssets(ctx context.Context, buildingID *uuid.UUID) ([]ListBuildingAssetsRow, error)
 	ListBuildings(ctx context.Context, arg ListBuildingsParams) ([]ListBuildingsRow, error)
+	ListDeviceAssets(ctx context.Context, deviceID *uuid.UUID) ([]ListDeviceAssetsRow, error)
 	ListDeviceLabels(ctx context.Context, ids []uuid.UUID) ([]ListDeviceLabelsRow, error)
 	ListDeviceModelAssets(ctx context.Context, deviceModelID *uuid.UUID) ([]ListDeviceModelAssetsRow, error)
 	ListDeviceModelTags(ctx context.Context, ownerIds []uuid.UUID) ([]ListDeviceModelTagsRow, error)

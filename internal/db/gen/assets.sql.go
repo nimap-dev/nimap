@@ -107,6 +107,21 @@ func (q *Queries) CreateBuildingAssetAttachment(ctx context.Context, arg CreateB
 	return err
 }
 
+const createDeviceAssetAttachment = `-- name: CreateDeviceAssetAttachment :exec
+INSERT INTO asset_attachments (asset_id, device_id)
+VALUES ($1, $2)
+`
+
+type CreateDeviceAssetAttachmentParams struct {
+	AssetID  uuid.UUID
+	DeviceID *uuid.UUID
+}
+
+func (q *Queries) CreateDeviceAssetAttachment(ctx context.Context, arg CreateDeviceAssetAttachmentParams) error {
+	_, err := q.db.Exec(ctx, createDeviceAssetAttachment, arg.AssetID, arg.DeviceID)
+	return err
+}
+
 const createDeviceModelAssetAttachment = `-- name: CreateDeviceModelAssetAttachment :exec
 INSERT INTO asset_attachments (asset_id, device_model_id)
 VALUES ($1, $2)
@@ -307,6 +322,83 @@ func (q *Queries) ListBuildingAssets(ctx context.Context, buildingID *uuid.UUID)
 	var items []ListBuildingAssetsRow
 	for rows.Next() {
 		var i ListBuildingAssetsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Position,
+			&i.Caption,
+			&i.AssetID,
+			&i.StoragePath,
+			&i.Title,
+			&i.OriginalFilename,
+			&i.ContentType,
+			&i.Type,
+			&i.ByteSize,
+			&i.Checksum,
+			&i.Width,
+			&i.Height,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listDeviceAssets = `-- name: ListDeviceAssets :many
+SELECT
+  aa.id,
+  aa.position,
+  aa.caption,
+  a.id AS asset_id,
+  a.storage_path,
+  a.title,
+  a.original_filename,
+  a.content_type,
+  a.type,
+  a.byte_size,
+  a.checksum,
+  a.width,
+  a.height,
+  a.created_at,
+  a.updated_at
+FROM asset_attachments aa
+JOIN assets a ON a.id = aa.asset_id
+WHERE aa.device_id = $1
+ORDER BY aa.position, aa.created_at
+`
+
+type ListDeviceAssetsRow struct {
+	ID               uuid.UUID
+	Position         int32
+	Caption          *string
+	AssetID          uuid.UUID
+	StoragePath      string
+	Title            string
+	OriginalFilename string
+	ContentType      string
+	Type             AssetType
+	ByteSize         int64
+	Checksum         []byte
+	Width            *int32
+	Height           *int32
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+}
+
+func (q *Queries) ListDeviceAssets(ctx context.Context, deviceID *uuid.UUID) ([]ListDeviceAssetsRow, error) {
+	rows, err := q.db.Query(ctx, listDeviceAssets, deviceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListDeviceAssetsRow
+	for rows.Next() {
+		var i ListDeviceAssetsRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Position,

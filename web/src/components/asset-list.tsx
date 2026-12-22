@@ -19,6 +19,7 @@ import {
 import { toast } from '#/components/ui/toast'
 import { useCan } from '#/lib/auth'
 import { disposition } from '#/lib/upload'
+import { cn } from '#/lib/utils'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ChevronLeft,
@@ -32,6 +33,7 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import type { DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /** What the server takes as an attachment, so the picker offers only those. */
@@ -53,6 +55,7 @@ export function AssetList({
   const picker = useRef<HTMLInputElement>(null)
   const [removing, setRemoving] = useState<AssetAttachmentResponse>()
   const [viewing, setViewing] = useState<number>()
+  const [dropping, setDropping] = useState(false)
 
   const params = { resourceType, resourceId }
   const { data } = useListAssets(params)
@@ -94,6 +97,36 @@ export function AssetList({
     })
   }
 
+  function handleDragOver(event: DragEvent) {
+    if (!event.dataTransfer.types.includes('Files')) {
+      return
+    }
+
+    event.preventDefault()
+    event.dataTransfer.dropEffect = upload.isPending ? 'none' : 'copy'
+    setDropping(!upload.isPending)
+  }
+
+  function handleDragLeave(event: DragEvent) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setDropping(false)
+    }
+  }
+
+  function handleDrop(event: DragEvent) {
+    setDropping(false)
+
+    const dropped = Array.from(event.dataTransfer.files)
+    if (dropped.length === 0) {
+      return
+    }
+
+    event.preventDefault()
+    if (!upload.isPending) {
+      handleUpload(dropped)
+    }
+  }
+
   async function handleRemove() {
     if (!removing) {
       return
@@ -133,7 +166,15 @@ export function AssetList({
       open={removing !== undefined}
       onOpenChange={(open) => !open && setRemoving(undefined)}
     >
-      <section className="grid gap-2">
+      <section
+        className={cn(
+          'relative grid content-start gap-2',
+          canWrite && 'min-h-64',
+        )}
+        onDragOver={canWrite ? handleDragOver : undefined}
+        onDragLeave={canWrite ? handleDragLeave : undefined}
+        onDrop={canWrite ? handleDrop : undefined}
+      >
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-medium">{t('title')}</h3>
           {canWrite && (
@@ -167,7 +208,16 @@ export function AssetList({
         </div>
 
         {attachments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          <div
+            className={cn(
+              'text-sm text-muted-foreground',
+              canWrite &&
+                'grid min-h-52 place-content-center gap-1 rounded-md border border-dashed p-4 text-center',
+            )}
+          >
+            <p>{t('empty')}</p>
+            {canWrite && <p>{t('dropHint')}</p>}
+          </div>
         ) : (
           <ul className="grid grid-cols-3 gap-2">
             {attachments.map((attachment, index) => (
@@ -196,6 +246,13 @@ export function AssetList({
               </li>
             ))}
           </ul>
+        )}
+
+        {dropping && (
+          <div className="pointer-events-none absolute inset-0 z-10 grid place-content-center justify-items-center gap-2 rounded-md border-2 border-dashed border-primary bg-background/90 text-sm font-medium">
+            <Upload className="size-6" />
+            {t('drop')}
+          </div>
         )}
       </section>
 
@@ -417,6 +474,7 @@ function AssetThumbnail({
       <img
         src={getGetAssetContentUrl(asset.id, { variant: 'thumb' })}
         alt={asset.title}
+        draggable={false}
         onError={() => setBroken(true)}
         className="h-full w-full object-cover"
       />

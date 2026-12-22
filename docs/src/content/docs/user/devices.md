@@ -61,6 +61,12 @@ The device detail shows the [subnet](../subnets/) the management IP falls in, an
 
 Two devices can have the same management IP, for example behind different NATs or while one replaces the other. The form warns you when another device already uses the address, but lets you save.
 
+## Files
+
+The **Files** tab on the device's page holds photos, service reports, warranty documents and other files about that one unit. Datasheets and manuals that apply to every unit belong on the [device model](../device-models/) instead.
+
+Use **Add files**, or drag files from your computer onto the tab. You can attach JPEG, PNG, GIF, WebP and SVG images up to 25 MB, and PDF documents and MP4 or WebM videos up to 100 MB. Everyone who can view the device can open and download its files. Adding and removing them needs the editor or administrator role, and both show up in the device's history.
+
 ## The list
 
 The list shows the code, name, type, model, placement, tags, serial and inventory numbers and status. The search box matches codes, names, labels, models, manufacturers, serial and inventory numbers, IP addresses and hostnames. Filter by type, manufacturer, model, tag, placement or status; each filter takes several values, such as switches and routers together. The filters stay in the address, so you can bookmark or share a filtered list.
@@ -71,4 +77,4 @@ By default the list shows planned and active devices. Use the status filter to i
 
 When a device leaves service, set its status to **Decommissioned** or **Archived** on its detail page. It stays on record and only drops out of the default list.
 
-Delete a device only to fix a mistake, such as a duplicate. Its code is not handed out again. A device model cannot be deleted while any device uses it.
+Delete a device only to fix a mistake, such as a duplicate. Its code is not handed out again. Its attached files are detached when it is deleted. A device model cannot be deleted while any device uses it.

@@ -11,7 +11,7 @@ import * as zod from 'zod';
  * @summary Lists the files attached to a record
  */
 export const ListAssetsQueryParams = zod.object({
-  "resourceType": zod.enum(['location', 'building', 'device_model', 'floor', 'room']),
+  "resourceType": zod.enum(['location', 'building', 'device_model', 'floor', 'room', 'device']),
   "resourceId": zod.uuid()
 })
 
@@ -38,7 +38,7 @@ export const ListAssetsResponse = zod.array(ListAssetsResponseItem)
  */
 export const UploadAssetQueryParams = zod.object({
   "title": zod.string().optional(),
-  "resourceType": zod.enum(['location', 'building', 'device_model', 'floor', 'room']).optional(),
+  "resourceType": zod.enum(['location', 'building', 'device_model', 'floor', 'room', 'device']).optional(),
   "resourceId": zod.uuid().optional()
 })
 
