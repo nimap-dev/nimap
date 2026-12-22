@@ -21,10 +21,13 @@ import (
 
 // NewAPI creates the huma API on router and registers every operation.
 //
+// exposeDocs serves the OpenAPI document, the API reference and the JSON
+// schemas the responses link to; without it none of them is reachable.
+//
 // pool, sessions and oidc may be nil when the API is built only to emit the OpenAPI
 // document (see the `openapi` command): handlers are registered but never
 // invoked during specification generation.
-func NewAPI(router *http.ServeMux, version string, pool *pgxpool.Pool, sessions *scs.SessionManager, store *media.Store, oidc *auth.OIDCProvider, baseURL string) huma.API {
+func NewAPI(router *http.ServeMux, version string, exposeDocs bool, pool *pgxpool.Pool, sessions *scs.SessionManager, store *media.Store, oidc *auth.OIDCProvider, baseURL string) huma.API {
 	huma.DefaultArrayNullable = false
 
 	q := gen.New(pool)
@@ -33,6 +36,12 @@ func NewAPI(router *http.ServeMux, version string, pool *pgxpool.Pool, sessions 
 	config.OpenAPIPath = "/api/openapi"
 	config.DocsPath = "/api/docs"
 	config.SchemasPath = "/api/schemas"
+	if !exposeDocs {
+		config.OpenAPIPath = ""
+		config.DocsPath = ""
+		config.SchemasPath = ""
+		config.CreateHooks = nil
+	}
 	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
 		"session": {
 			Type:        "apiKey",
@@ -51,6 +60,7 @@ func NewAPI(router *http.ServeMux, version string, pool *pgxpool.Pool, sessions 
 	api.UseMiddleware(NewAuthMiddleware(api, sessions, q))
 	RegisterAuth(api, q, sessions)
 	RegisterAuthProviders(api, oidc)
+	RegisterVersion(api, version)
 	RegisterAPIKeys(api, q)
 	RegisterBuildings(api, q, pool)
 	RegisterLocations(api, q, pool)

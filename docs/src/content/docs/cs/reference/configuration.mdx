@@ -14,6 +14,7 @@ nimap se konfiguruje proměnnými prostředí v sekci `environment` souboru `com
 | [`SERVICE_PORT`](#service_port) | `8080` | HTTP port uvnitř kontejneru |
 | [`SERVICE_MEDIA_DIR`](#service_media_dir) | `./data/media` | Adresář pro nahrané soubory |
 | [`SERVICE_AUTO_MIGRATE`](#service_auto_migrate) | `true` | Aktualizace schématu databáze při startu |
+| [`SERVICE_EXPOSE_API_DOCS`](#service_expose_api_docs) | `false` | Zveřejnit dokument OpenAPI a referenci API |
 | [`SERVICE_LOG_LEVEL`](#service_log_level) | `info` | Podrobnost logování |
 | [`SERVICE_LOG_FORMAT`](#service_log_format) | `text` | Formát logů |
 | [`SERVICE_BASE_URL`](#service_base_url) | — | Veřejná adresa instance; potřebná pro jednotné přihlášení a QR štítky |
@@ -58,6 +59,14 @@ Zálohujte ho spolu s databází, protože databáze na soubory jen odkazuje.
 `true` nebo `false`. Výchozí: `true`.
 
 Když je zapnutá, nimap při každém startu aktualizuje schéma databáze, i po přechodu na novější image. Vypněte ji jen tehdy, když chcete migrace spouštět ručně příkazem `/nimap migrate up`.
+
+## `SERVICE_EXPOSE_API_DOCS`
+
+`true` nebo `false`. Výchozí: `false`.
+
+Když je zapnutá, nimap zveřejní dokument OpenAPI na `/api/openapi.json` (i jako `.yaml`) a procházitelnou referenci API na `/api/docs`, obojí bez přihlášení. Zapněte ji, když stavíte integraci nad [API](../../user/api-keys/); jinak ji nechte vypnutou, aby instance nezveřejňovala popis svého API.
+
+Samotné API funguje v obou případech. Verze serveru je vidět v uživatelském menu a přihlášenému ji vrací `GET /api/version`.
 
 ## `SERVICE_LOG_LEVEL`
 

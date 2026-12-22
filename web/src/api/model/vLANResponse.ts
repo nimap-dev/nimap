@@ -13,7 +13,11 @@ export interface VLANResponse {
   description?: string;
   id: string;
   name: string;
-  /** The VLAN ID, 1–4094 */
+  /**
+     * The VLAN ID, 1–4094
+     * @minimum -32768
+     * @maximum 32767
+     */
   number: number;
   status: VLANResponseStatus;
   /** How many subnets are on the VLAN */

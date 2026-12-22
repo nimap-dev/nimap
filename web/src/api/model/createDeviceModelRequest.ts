@@ -50,7 +50,10 @@ export interface CreateDeviceModelRequest {
      * @minimum 1
      */
   powerWattsMax?: number;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 32767
+     */
   rackUnits?: number;
   status: CreateDeviceModelRequestStatus;
   /** Device model tags to put on the model */

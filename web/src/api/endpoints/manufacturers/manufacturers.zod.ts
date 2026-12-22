@@ -11,18 +11,18 @@ import * as zod from 'zod';
  * @summary Returns all manufacturers
  */
 export const ListManufacturersQueryParams = zod.object({
-  "tagId": zod.array(zod.string()).optional().describe('Only return manufacturers with at least one of these tags.')
+  "tagId": zod.array(zod.uuid()).optional().describe('Only return manufacturers with at least one of these tags.')
 })
 
 export const ListManufacturersResponseItem = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The manufacturer\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -40,19 +40,19 @@ export const createManufacturerBodyNameMax = 200;
 export const CreateManufacturerBody = zod.object({
   "name": zod.string().min(1).max(createManufacturerBodyNameMax),
   "notes": zod.string().optional(),
-  "tagIds": zod.array(zod.string()).optional().describe('Manufacturer tags, replacing the ones it has; leave it out to keep them'),
+  "tagIds": zod.array(zod.uuid()).optional().describe('Manufacturer tags, replacing the ones it has; leave it out to keep them'),
   "website": zod.string().optional()
 })
 
 export const CreateManufacturerResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The manufacturer\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -64,7 +64,7 @@ export const CreateManufacturerResponse = zod.object({
  * @summary Deletes the manufacturer with the provided id
  */
 export const DeleteManufacturerParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteManufacturerResponse = zod.void()
@@ -73,18 +73,18 @@ export const DeleteManufacturerResponse = zod.void()
  * @summary Returns the manufacturer with the provided id
  */
 export const GetManufacturerParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const GetManufacturerResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The manufacturer\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -95,7 +95,7 @@ export const GetManufacturerResponse = zod.object({
  * @summary Updates the manufacturer with the provided id
  */
 export const UpdateManufacturerParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateManufacturerBodyNameMax = 200;
@@ -105,19 +105,19 @@ export const updateManufacturerBodyNameMax = 200;
 export const UpdateManufacturerBody = zod.object({
   "name": zod.string().min(1).max(updateManufacturerBodyNameMax),
   "notes": zod.string().optional(),
-  "tagIds": zod.array(zod.string()).optional().describe('Manufacturer tags, replacing the ones it has; leave it out to keep them'),
+  "tagIds": zod.array(zod.uuid()).optional().describe('Manufacturer tags, replacing the ones it has; leave it out to keep them'),
   "website": zod.string().optional()
 })
 
 export const UpdateManufacturerResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The manufacturer\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),

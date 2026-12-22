@@ -18,6 +18,7 @@ export default {
   administration: 'Administration',
   manageUsers: 'Manage users',
   users: 'Users',
+  version: 'nimap {{version}}',
   palette: {
     placeholder: 'Search or go to…',
     empty: 'Nothing found.',

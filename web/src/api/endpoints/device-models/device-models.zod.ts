@@ -12,11 +12,19 @@ import * as zod from 'zod';
  */
 export const ListDeviceModelsQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active, which keeps models that are no longer available\/used out of the default lists without hiding them from a direct lookup.'),
-  "deviceTypeId": zod.string().optional().describe('Only return models of this device type. Omit it to list models of every type.'),
-  "manufacturerId": zod.string().optional().describe('Only return models made by this manufacturer. Omit it to list models of every manufacturer.'),
+  "deviceTypeId": zod.uuid().optional().describe('Only return models of this device type. Omit it to list models of every type.'),
+  "manufacturerId": zod.uuid().optional().describe('Only return models made by this manufacturer. Omit it to list models of every manufacturer.'),
   "mounting": zod.enum(['rack', 'wall', 'desktop', 'din_rail', 'ceiling', 'pole', 'embedded', 'other']).optional().describe('Only return models mounted this way. Omit it to list models however they are mounted.'),
-  "tagId": zod.array(zod.string()).optional().describe('Only return models with at least one of these tags.')
+  "tagId": zod.array(zod.uuid()).optional().describe('Only return models with at least one of these tags.')
 })
+
+export const listDeviceModelsResponseDeviceTypeSortOrderMin = -32768;
+export const listDeviceModelsResponseDeviceTypeSortOrderMax = 32767;
+
+export const listDeviceModelsResponseRackUnitsMin = -32768;
+export const listDeviceModelsResponseRackUnitsMax = 32767;
+
+
 
 export const ListDeviceModelsResponseItem = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
@@ -27,25 +35,25 @@ export const ListDeviceModelsResponseItem = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(listDeviceModelsResponseDeviceTypeSortOrderMin).max(listDeviceModelsResponseDeviceTypeSortOrderMax)
 }),
   "displayName": zod.string().optional().describe('A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC'),
   "endOfSale": zod.iso.date().optional().describe('The day the manufacturer stops selling the model (EOS)'),
   "endOfSupport": zod.iso.date().optional().describe('The day the manufacturer stops supporting the model (EOL); not before endOfSale'),
   "heightMm": zod.int().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "manufacturer": zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The manufacturer\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -61,11 +69,11 @@ export const ListDeviceModelsResponseItem = zod.object({
   "poeOut": zod.boolean().describe('Can power other devices over Ethernet'),
   "poeOutStandard": zod.enum(['af', 'at', 'bt', 'passive']).optional().describe('The highest PoE standard the model supplies; only with poeOut'),
   "powerWattsMax": zod.int().optional().describe('Maximum power draw in watts'),
-  "rackUnits": zod.int().optional(),
+  "rackUnits": zod.int().min(listDeviceModelsResponseRackUnitsMin).max(listDeviceModelsResponseRackUnitsMax).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The model\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -84,18 +92,19 @@ export const createDeviceModelBodyNameMax = 200;
 
 
 
+export const createDeviceModelBodyRackUnitsMax = 32767;
 
 
 
 
 export const CreateDeviceModelBody = zod.object({
   "depthMm": zod.int().min(1).optional(),
-  "deviceTypeId": zod.string(),
+  "deviceTypeId": zod.uuid(),
   "displayName": zod.string().optional().describe('A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC'),
   "endOfSale": zod.iso.date().optional().describe('The day the manufacturer stops selling the model (EOS)'),
   "endOfSupport": zod.iso.date().optional().describe('The day the manufacturer stops supporting the model (EOL); not before endOfSale'),
   "heightMm": zod.int().min(1).optional(),
-  "manufacturerId": zod.string(),
+  "manufacturerId": zod.uuid(),
   "mounting": zod.enum(['rack', 'wall', 'desktop', 'din_rail', 'ceiling', 'pole', 'embedded', 'other']).optional(),
   "name": zod.string().min(1).max(createDeviceModelBodyNameMax),
   "notes": zod.string().optional(),
@@ -106,13 +115,21 @@ export const CreateDeviceModelBody = zod.object({
   "poeOut": zod.boolean().optional().describe('Can power other devices over Ethernet'),
   "poeOutStandard": zod.enum(['af', 'at', 'bt', 'passive']).optional().describe('The highest PoE standard the model supplies; only with poeOut'),
   "powerWattsMax": zod.int().min(1).optional().describe('Maximum power draw in watts'),
-  "rackUnits": zod.int().min(1).optional(),
+  "rackUnits": zod.int().min(1).max(createDeviceModelBodyRackUnitsMax).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
-  "tagIds": zod.array(zod.string()).optional().describe('Device model tags to put on the model'),
+  "tagIds": zod.array(zod.uuid()).optional().describe('Device model tags to put on the model'),
   "variant": zod.string().optional().describe('A hardware revision or variant sold under the same name, such as rev 2'),
   "website": zod.string().optional().describe('The model\'s page on the manufacturer\'s site'),
   "widthMm": zod.int().min(1).optional()
 })
+
+export const createDeviceModelResponseDeviceTypeSortOrderMin = -32768;
+export const createDeviceModelResponseDeviceTypeSortOrderMax = 32767;
+
+export const createDeviceModelResponseRackUnitsMin = -32768;
+export const createDeviceModelResponseRackUnitsMax = 32767;
+
+
 
 export const CreateDeviceModelResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
@@ -123,25 +140,25 @@ export const CreateDeviceModelResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(createDeviceModelResponseDeviceTypeSortOrderMin).max(createDeviceModelResponseDeviceTypeSortOrderMax)
 }),
   "displayName": zod.string().optional().describe('A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC'),
   "endOfSale": zod.iso.date().optional().describe('The day the manufacturer stops selling the model (EOS)'),
   "endOfSupport": zod.iso.date().optional().describe('The day the manufacturer stops supporting the model (EOL); not before endOfSale'),
   "heightMm": zod.int().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "manufacturer": zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The manufacturer\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -157,11 +174,11 @@ export const CreateDeviceModelResponse = zod.object({
   "poeOut": zod.boolean().describe('Can power other devices over Ethernet'),
   "poeOutStandard": zod.enum(['af', 'at', 'bt', 'passive']).optional().describe('The highest PoE standard the model supplies; only with poeOut'),
   "powerWattsMax": zod.int().optional().describe('Maximum power draw in watts'),
-  "rackUnits": zod.int().optional(),
+  "rackUnits": zod.int().min(createDeviceModelResponseRackUnitsMin).max(createDeviceModelResponseRackUnitsMax).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The model\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -175,7 +192,7 @@ export const CreateDeviceModelResponse = zod.object({
  * @summary Deletes the device model with the provided id
  */
 export const DeleteDeviceModelParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteDeviceModelResponse = zod.void()
@@ -184,8 +201,16 @@ export const DeleteDeviceModelResponse = zod.void()
  * @summary Returns the device model with the provided id
  */
 export const GetDeviceModelParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
+
+export const getDeviceModelResponseDeviceTypeSortOrderMin = -32768;
+export const getDeviceModelResponseDeviceTypeSortOrderMax = 32767;
+
+export const getDeviceModelResponseRackUnitsMin = -32768;
+export const getDeviceModelResponseRackUnitsMax = 32767;
+
+
 
 export const GetDeviceModelResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
@@ -196,25 +221,25 @@ export const GetDeviceModelResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(getDeviceModelResponseDeviceTypeSortOrderMin).max(getDeviceModelResponseDeviceTypeSortOrderMax)
 }),
   "displayName": zod.string().optional().describe('A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC'),
   "endOfSale": zod.iso.date().optional().describe('The day the manufacturer stops selling the model (EOS)'),
   "endOfSupport": zod.iso.date().optional().describe('The day the manufacturer stops supporting the model (EOL); not before endOfSale'),
   "heightMm": zod.int().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "manufacturer": zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The manufacturer\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -230,11 +255,11 @@ export const GetDeviceModelResponse = zod.object({
   "poeOut": zod.boolean().describe('Can power other devices over Ethernet'),
   "poeOutStandard": zod.enum(['af', 'at', 'bt', 'passive']).optional().describe('The highest PoE standard the model supplies; only with poeOut'),
   "powerWattsMax": zod.int().optional().describe('Maximum power draw in watts'),
-  "rackUnits": zod.int().optional(),
+  "rackUnits": zod.int().min(getDeviceModelResponseRackUnitsMin).max(getDeviceModelResponseRackUnitsMax).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The model\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -247,7 +272,7 @@ export const GetDeviceModelResponse = zod.object({
  * @summary Updates the device model with the provided id
  */
 export const UpdateDeviceModelParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 
@@ -256,18 +281,19 @@ export const updateDeviceModelBodyNameMax = 200;
 
 
 
+export const updateDeviceModelBodyRackUnitsMax = 32767;
 
 
 
 
 export const UpdateDeviceModelBody = zod.object({
   "depthMm": zod.int().min(1).optional(),
-  "deviceTypeId": zod.string(),
+  "deviceTypeId": zod.uuid(),
   "displayName": zod.string().optional().describe('A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC'),
   "endOfSale": zod.iso.date().optional().describe('The day the manufacturer stops selling the model (EOS)'),
   "endOfSupport": zod.iso.date().optional().describe('The day the manufacturer stops supporting the model (EOL); not before endOfSale'),
   "heightMm": zod.int().min(1).optional(),
-  "manufacturerId": zod.string(),
+  "manufacturerId": zod.uuid(),
   "mounting": zod.enum(['rack', 'wall', 'desktop', 'din_rail', 'ceiling', 'pole', 'embedded', 'other']).optional(),
   "name": zod.string().min(1).max(updateDeviceModelBodyNameMax),
   "notes": zod.string().optional(),
@@ -278,12 +304,20 @@ export const UpdateDeviceModelBody = zod.object({
   "poeOut": zod.boolean().optional().describe('Can power other devices over Ethernet'),
   "poeOutStandard": zod.enum(['af', 'at', 'bt', 'passive']).optional().describe('The highest PoE standard the model supplies; only with poeOut'),
   "powerWattsMax": zod.int().min(1).optional().describe('Maximum power draw in watts'),
-  "rackUnits": zod.int().min(1).optional(),
-  "tagIds": zod.array(zod.string()).optional().describe('The model\'s tags, replacing the ones it has; leave it out to keep them'),
+  "rackUnits": zod.int().min(1).max(updateDeviceModelBodyRackUnitsMax).optional(),
+  "tagIds": zod.array(zod.uuid()).optional().describe('The model\'s tags, replacing the ones it has; leave it out to keep them'),
   "variant": zod.string().optional().describe('A hardware revision or variant sold under the same name, such as rev 2'),
   "website": zod.string().optional().describe('The model\'s page on the manufacturer\'s site'),
   "widthMm": zod.int().min(1).optional()
 })
+
+export const updateDeviceModelResponseDeviceTypeSortOrderMin = -32768;
+export const updateDeviceModelResponseDeviceTypeSortOrderMax = 32767;
+
+export const updateDeviceModelResponseRackUnitsMin = -32768;
+export const updateDeviceModelResponseRackUnitsMax = 32767;
+
+
 
 export const UpdateDeviceModelResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
@@ -294,25 +328,25 @@ export const UpdateDeviceModelResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(updateDeviceModelResponseDeviceTypeSortOrderMin).max(updateDeviceModelResponseDeviceTypeSortOrderMax)
 }),
   "displayName": zod.string().optional().describe('A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC'),
   "endOfSale": zod.iso.date().optional().describe('The day the manufacturer stops selling the model (EOS)'),
   "endOfSupport": zod.iso.date().optional().describe('The day the manufacturer stops supporting the model (EOL); not before endOfSale'),
   "heightMm": zod.int().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "manufacturer": zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The manufacturer\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -328,11 +362,11 @@ export const UpdateDeviceModelResponse = zod.object({
   "poeOut": zod.boolean().describe('Can power other devices over Ethernet'),
   "poeOutStandard": zod.enum(['af', 'at', 'bt', 'passive']).optional().describe('The highest PoE standard the model supplies; only with poeOut'),
   "powerWattsMax": zod.int().optional().describe('Maximum power draw in watts'),
-  "rackUnits": zod.int().optional(),
+  "rackUnits": zod.int().min(updateDeviceModelResponseRackUnitsMin).max(updateDeviceModelResponseRackUnitsMax).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The model\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -345,12 +379,20 @@ export const UpdateDeviceModelResponse = zod.object({
  * @summary Updates the status of the device model with the provided id
  */
 export const UpdateDeviceModelStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateDeviceModelStatusBody = zod.object({
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
+
+export const updateDeviceModelStatusResponseDeviceTypeSortOrderMin = -32768;
+export const updateDeviceModelStatusResponseDeviceTypeSortOrderMax = 32767;
+
+export const updateDeviceModelStatusResponseRackUnitsMin = -32768;
+export const updateDeviceModelStatusResponseRackUnitsMax = 32767;
+
+
 
 export const UpdateDeviceModelStatusResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
@@ -361,25 +403,25 @@ export const UpdateDeviceModelStatusResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(updateDeviceModelStatusResponseDeviceTypeSortOrderMin).max(updateDeviceModelStatusResponseDeviceTypeSortOrderMax)
 }),
   "displayName": zod.string().optional().describe('A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC'),
   "endOfSale": zod.iso.date().optional().describe('The day the manufacturer stops selling the model (EOS)'),
   "endOfSupport": zod.iso.date().optional().describe('The day the manufacturer stops supporting the model (EOL); not before endOfSale'),
   "heightMm": zod.int().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "manufacturer": zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The manufacturer\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -395,11 +437,11 @@ export const UpdateDeviceModelStatusResponse = zod.object({
   "poeOut": zod.boolean().describe('Can power other devices over Ethernet'),
   "poeOutStandard": zod.enum(['af', 'at', 'bt', 'passive']).optional().describe('The highest PoE standard the model supplies; only with poeOut'),
   "powerWattsMax": zod.int().optional().describe('Maximum power draw in watts'),
-  "rackUnits": zod.int().optional(),
+  "rackUnits": zod.int().min(updateDeviceModelStatusResponseRackUnitsMin).max(updateDeviceModelStatusResponseRackUnitsMax).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The model\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),

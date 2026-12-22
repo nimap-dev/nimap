@@ -19,11 +19,11 @@ export const listHistoryQueryLimitMax = 200;
 
 
 export const ListHistoryQueryParams = zod.object({
-  "recordId": zod.string().optional().describe('A record; its child records\' changes, such as a floor\'s rooms, are included. Without it the history of all records is listed, which only an administrator may do.'),
+  "recordId": zod.uuid().optional().describe('A record; its child records\' changes, such as a floor\'s rooms, are included. Without it the history of all records is listed, which only an administrator may do.'),
   "kind": zod.enum(['locations', 'buildings', 'floors', 'rooms', 'room_types', 'floor_plan_versions', 'devices', 'device_placements', 'device_models', 'device_types', 'manufacturers', 'tags', 'device_tags', 'device_model_tags', 'manufacturer_tags', 'vlans', 'subnets', 'subnet_reserved_ranges', 'logical_locations', 'assets', 'asset_attachments']).optional(),
-  "userId": zod.string().optional(),
+  "userId": zod.uuid().optional(),
   "action": zod.enum(['create', 'update', 'delete']).optional(),
-  "requestId": zod.string().optional(),
+  "requestId": zod.uuid().optional(),
   "from": zod.iso.datetime({"offset":true}).optional().describe('Changes at or after this time'),
   "to": zod.iso.datetime({"offset":true}).optional().describe('Changes before this time'),
   "cursor": zod.int().min(listHistoryQueryCursorMin).optional(),
@@ -35,7 +35,7 @@ export const ListHistoryResponse = zod.object({
   "entries": zod.array(zod.object({
   "action": zod.enum(['create', 'update', 'delete']),
   "apiKey": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional().describe('The name when the change was made; missing once the user or key is gone')
 }).optional().describe('Set when the change came through an API key'),
   "changedAt": zod.iso.datetime({"offset":true}),
@@ -46,13 +46,13 @@ export const ListHistoryResponse = zod.object({
 })).describe('The fields that changed; for a create or delete the fields that were set'),
   "id": zod.int(),
   "kind": zod.enum(['locations', 'buildings', 'floors', 'rooms', 'room_types', 'floor_plan_versions', 'devices', 'device_placements', 'device_models', 'device_types', 'manufacturers', 'tags', 'device_tags', 'device_model_tags', 'manufacturer_tags', 'vlans', 'subnets', 'subnet_reserved_ranges', 'logical_locations', 'assets', 'asset_attachments']),
-  "parentId": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
   "parentKind": zod.enum(['locations', 'buildings', 'floors', 'rooms', 'room_types', 'floor_plan_versions', 'devices', 'device_placements', 'device_models', 'device_types', 'manufacturers', 'tags', 'device_tags', 'device_model_tags', 'manufacturer_tags', 'vlans', 'subnets', 'subnet_reserved_ranges', 'logical_locations', 'assets', 'asset_attachments']).optional(),
-  "recordId": zod.string(),
+  "recordId": zod.uuid(),
   "recordLabel": zod.string().optional(),
-  "requestId": zod.string().optional().describe('Shared by every change of one request'),
+  "requestId": zod.uuid().optional().describe('Shared by every change of one request'),
   "user": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional().describe('The name when the change was made; missing once the user or key is gone')
 }).optional().describe('Missing for a change the system made')
 })),
@@ -68,7 +68,7 @@ export const ListHistoryResponse = zod.object({
  * @summary Returns everyone who has changed a record, for filtering the history
  */
 export const ListHistoryUsersResponseItem = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional()
 })
 export const ListHistoryUsersResponse = zod.array(ListHistoryUsersResponseItem)

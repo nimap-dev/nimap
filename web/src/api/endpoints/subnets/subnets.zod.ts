@@ -12,17 +12,20 @@ import * as zod from 'zod';
  */
 export const ListSubnetsQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active.'),
-  "vlanId": zod.string().optional().describe('Only return subnets on this VLAN.')
+  "vlanId": zod.uuid().optional().describe('Only return subnets on this VLAN.')
 })
 
 export const listSubnetsResponseReservedRangesItemDescriptionMax = 500;
+
+export const listSubnetsResponseVlanNumberMin = -32768;
+export const listSubnetsResponseVlanNumberMax = 32767;
 
 
 
 export const ListSubnetsResponseItem = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -32,13 +35,13 @@ export const ListSubnetsResponseItem = zod.object({
   "last": zod.string().describe('The last address, included')
 }).optional(),
   "gateway": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "location": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "name": zod.string().optional(),
-  "parentId": zod.string().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
+  "parentId": zod.uuid().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
   "prefix": zod.string().describe('The network in CIDR notation, such as 10.20.0.0\/24'),
   "purpose": zod.string().optional(),
   "reservedRanges": zod.array(zod.object({
@@ -58,9 +61,9 @@ export const ListSubnetsResponseItem = zod.object({
   "used": zod.number().describe('Addresses of devices and the gateway')
 }),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(listSubnetsResponseVlanNumberMin).max(listSubnetsResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional()
 })
@@ -81,14 +84,14 @@ export const createSubnetBodyReservedRangesItemDescriptionMax = 500;
 
 
 export const CreateSubnetBody = zod.object({
-  "buildingId": zod.string().optional(),
+  "buildingId": zod.uuid().optional(),
   "description": zod.string().optional(),
   "dhcpRange": zod.object({
   "first": zod.string().describe('The first address, included'),
   "last": zod.string().describe('The last address, included')
 }).optional(),
   "gateway": zod.string().optional().describe('One address inside the subnet'),
-  "locationId": zod.string().optional().describe('Where the subnet is used; at most one of locationId and buildingId'),
+  "locationId": zod.uuid().optional().describe('Where the subnet is used; at most one of locationId and buildingId'),
   "name": zod.string().max(createSubnetBodyNameMax).optional(),
   "prefix": zod.string().min(1).max(createSubnetBodyPrefixMax).describe('The network in CIDR notation; host bits are cleared, so 10.20.0.5\/24 is saved as 10.20.0.0\/24'),
   "purpose": zod.string().max(createSubnetBodyPurposeMax).optional(),
@@ -98,17 +101,20 @@ export const CreateSubnetBody = zod.object({
   "last": zod.string().describe('The last address, included; the same as first for one address')
 })).optional().describe('Ranges kept free for a purpose; they must not overlap each other'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
-  "vlanId": zod.string().optional()
+  "vlanId": zod.uuid().optional()
 })
 
 export const createSubnetResponseReservedRangesItemDescriptionMax = 500;
+
+export const createSubnetResponseVlanNumberMin = -32768;
+export const createSubnetResponseVlanNumberMax = 32767;
 
 
 
 export const CreateSubnetResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -118,13 +124,13 @@ export const CreateSubnetResponse = zod.object({
   "last": zod.string().describe('The last address, included')
 }).optional(),
   "gateway": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "location": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "name": zod.string().optional(),
-  "parentId": zod.string().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
+  "parentId": zod.uuid().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
   "prefix": zod.string().describe('The network in CIDR notation, such as 10.20.0.0\/24'),
   "purpose": zod.string().optional(),
   "reservedRanges": zod.array(zod.object({
@@ -144,9 +150,9 @@ export const CreateSubnetResponse = zod.object({
   "used": zod.number().describe('Addresses of devices and the gateway')
 }),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(createSubnetResponseVlanNumberMin).max(createSubnetResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional()
 })
@@ -157,7 +163,7 @@ export const CreateSubnetResponse = zod.object({
 export const ListUnassignedDevicesResponseItem = zod.object({
   "device": zod.object({
   "code": zod.string(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }),
@@ -170,7 +176,7 @@ export const ListUnassignedDevicesResponse = zod.array(ListUnassignedDevicesResp
  * @summary Deletes the subnet with the provided id
  */
 export const DeleteSubnetParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteSubnetResponse = zod.void()
@@ -179,17 +185,20 @@ export const DeleteSubnetResponse = zod.void()
  * @summary Returns the subnet with the provided id
  */
 export const GetSubnetParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const getSubnetResponseReservedRangesItemDescriptionMax = 500;
+
+export const getSubnetResponseVlanNumberMin = -32768;
+export const getSubnetResponseVlanNumberMax = 32767;
 
 
 
 export const GetSubnetResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -199,13 +208,13 @@ export const GetSubnetResponse = zod.object({
   "last": zod.string().describe('The last address, included')
 }).optional(),
   "gateway": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "location": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "name": zod.string().optional(),
-  "parentId": zod.string().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
+  "parentId": zod.uuid().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
   "prefix": zod.string().describe('The network in CIDR notation, such as 10.20.0.0\/24'),
   "purpose": zod.string().optional(),
   "reservedRanges": zod.array(zod.object({
@@ -225,9 +234,9 @@ export const GetSubnetResponse = zod.object({
   "used": zod.number().describe('Addresses of devices and the gateway')
 }),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(getSubnetResponseVlanNumberMin).max(getSubnetResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional()
 })
@@ -236,7 +245,7 @@ export const GetSubnetResponse = zod.object({
  * @summary Updates the subnet with the provided id
  */
 export const UpdateSubnetParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateSubnetBodyNameMax = 200;
@@ -250,14 +259,14 @@ export const updateSubnetBodyReservedRangesItemDescriptionMax = 500;
 
 
 export const UpdateSubnetBody = zod.object({
-  "buildingId": zod.string().optional(),
+  "buildingId": zod.uuid().optional(),
   "description": zod.string().optional(),
   "dhcpRange": zod.object({
   "first": zod.string().describe('The first address, included'),
   "last": zod.string().describe('The last address, included')
 }).optional(),
   "gateway": zod.string().optional().describe('One address inside the subnet'),
-  "locationId": zod.string().optional().describe('Where the subnet is used; at most one of locationId and buildingId'),
+  "locationId": zod.uuid().optional().describe('Where the subnet is used; at most one of locationId and buildingId'),
   "name": zod.string().max(updateSubnetBodyNameMax).optional(),
   "prefix": zod.string().min(1).max(updateSubnetBodyPrefixMax).describe('The network in CIDR notation; host bits are cleared, so 10.20.0.5\/24 is saved as 10.20.0.0\/24'),
   "purpose": zod.string().max(updateSubnetBodyPurposeMax).optional(),
@@ -266,17 +275,20 @@ export const UpdateSubnetBody = zod.object({
   "first": zod.string().describe('The first address, included'),
   "last": zod.string().describe('The last address, included; the same as first for one address')
 })).optional().describe('The subnet\'s reserved ranges, replacing the ones it has'),
-  "vlanId": zod.string().optional()
+  "vlanId": zod.uuid().optional()
 })
 
 export const updateSubnetResponseReservedRangesItemDescriptionMax = 500;
+
+export const updateSubnetResponseVlanNumberMin = -32768;
+export const updateSubnetResponseVlanNumberMax = 32767;
 
 
 
 export const UpdateSubnetResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -286,13 +298,13 @@ export const UpdateSubnetResponse = zod.object({
   "last": zod.string().describe('The last address, included')
 }).optional(),
   "gateway": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "location": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "name": zod.string().optional(),
-  "parentId": zod.string().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
+  "parentId": zod.uuid().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
   "prefix": zod.string().describe('The network in CIDR notation, such as 10.20.0.0\/24'),
   "purpose": zod.string().optional(),
   "reservedRanges": zod.array(zod.object({
@@ -312,9 +324,9 @@ export const UpdateSubnetResponse = zod.object({
   "used": zod.number().describe('Addresses of devices and the gateway')
 }),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(updateSubnetResponseVlanNumberMin).max(updateSubnetResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional()
 })
@@ -324,14 +336,14 @@ export const UpdateSubnetResponse = zod.object({
  * @summary Lays out the subnet's addresses in order
  */
 export const ListSubnetAddressesParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const ListSubnetAddressesResponseItem = zod.object({
   "description": zod.string().optional(),
   "device": zod.object({
   "code": zod.string(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional(),
@@ -340,7 +352,7 @@ export const ListSubnetAddressesResponseItem = zod.object({
   "last": zod.string(),
   "size": zod.number().describe('How many addresses the entry spans'),
   "subnet": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional(),
   "prefix": zod.string()
 }).optional().describe('The smaller subnet that holds these addresses')
@@ -351,7 +363,7 @@ export const ListSubnetAddressesResponse = zod.array(ListSubnetAddressesResponse
  * @summary Updates the status of the subnet with the provided id
  */
 export const UpdateSubnetStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateSubnetStatusBody = zod.object({
@@ -360,12 +372,15 @@ export const UpdateSubnetStatusBody = zod.object({
 
 export const updateSubnetStatusResponseReservedRangesItemDescriptionMax = 500;
 
+export const updateSubnetStatusResponseVlanNumberMin = -32768;
+export const updateSubnetStatusResponseVlanNumberMax = 32767;
+
 
 
 export const UpdateSubnetStatusResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -375,13 +390,13 @@ export const UpdateSubnetStatusResponse = zod.object({
   "last": zod.string().describe('The last address, included')
 }).optional(),
   "gateway": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "location": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "name": zod.string().optional(),
-  "parentId": zod.string().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
+  "parentId": zod.uuid().optional().describe('The smallest subnet that contains this one, worked out from the prefixes'),
   "prefix": zod.string().describe('The network in CIDR notation, such as 10.20.0.0\/24'),
   "purpose": zod.string().optional(),
   "reservedRanges": zod.array(zod.object({
@@ -401,9 +416,9 @@ export const UpdateSubnetStatusResponse = zod.object({
   "used": zod.number().describe('Addresses of devices and the gateway')
 }),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(updateSubnetStatusResponseVlanNumberMin).max(updateSubnetStatusResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional()
 })

@@ -29,6 +29,9 @@ var wantPolicy = map[string]policy{
 	"create-api-key":             {session: true},
 	"delete-api-key":             {session: true},
 
+	// version
+	"get-version": {},
+
 	// buildings
 	"get-building":           {permission: auth.ReadRecords},
 	"list-buildings":         {permission: auth.ReadRecords},
@@ -235,7 +238,7 @@ func describe(p policy) string {
 }
 
 func operations(t *testing.T) map[string]*huma.Operation {
-	api := NewAPI(http.NewServeMux(), "test", nil, nil, nil, nil, "")
+	api := NewAPI(http.NewServeMux(), "test", true, nil, nil, nil, nil, "")
 	ops := map[string]*huma.Operation{}
 
 	for path, item := range api.OpenAPI().Paths {

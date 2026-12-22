@@ -16,5 +16,9 @@ export interface DeviceTypeResponse {
   name: string;
   /** The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created */
   nextCode?: string;
+  /**
+     * @minimum -32768
+     * @maximum 32767
+     */
   sortOrder: number;
 }

@@ -9,6 +9,10 @@ export interface FloorPlanSource {
   assetId: string;
   contentType: string;
   filename: string;
-  /** The page of a PDF the plan was drawn from */
+  /**
+     * The page of a PDF the plan was drawn from
+     * @minimum -32768
+     * @maximum 32767
+     */
   page?: number;
 }

@@ -9,6 +9,10 @@ import type { VLANRefStatus } from './vLANRefStatus.ts';
 export interface VLANRef {
   id: string;
   name: string;
+  /**
+     * @minimum -32768
+     * @maximum 32767
+     */
   number: number;
   status: VLANRefStatus;
 }

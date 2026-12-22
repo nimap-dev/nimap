@@ -18,7 +18,7 @@ export const ListTagsResponseItem = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "kind": zod.enum(['device', 'device_model', 'manufacturer']).describe('Which records the tag is for; each kind has a list of its own'),
   "name": zod.string(),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -44,7 +44,7 @@ export const CreateTagResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "kind": zod.enum(['device', 'device_model', 'manufacturer']).describe('Which records the tag is for; each kind has a list of its own'),
   "name": zod.string(),
   "updatedAt": zod.iso.datetime({"offset":true}),
@@ -56,7 +56,7 @@ export const CreateTagResponse = zod.object({
  * @summary Deletes the tag with the provided id
  */
 export const DeleteTagParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteTagResponse = zod.void()
@@ -66,7 +66,7 @@ export const DeleteTagResponse = zod.void()
  * @summary Renames or recolours the tag with the provided id
  */
 export const UpdateTagParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateTagBodyNameMax = 50;
@@ -82,7 +82,7 @@ export const UpdateTagResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "kind": zod.enum(['device', 'device_model', 'manufacturer']).describe('Which records the tag is for; each kind has a list of its own'),
   "name": zod.string(),
   "updatedAt": zod.iso.datetime({"offset":true}),

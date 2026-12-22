@@ -11,7 +11,7 @@ import * as zod from 'zod';
  * @summary Describes the layers, units and extent of the DXF drawing with the provided id
  */
 export const GetAssetDrawingParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const GetAssetDrawingResponse = zod.object({
@@ -40,7 +40,7 @@ export const GetAssetDrawingResponse = zod.object({
  * @summary Returns a small PNG of the chosen layers of the DXF drawing with the provided id
  */
 export const GetAssetDrawingPreviewParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const GetAssetDrawingPreviewQueryParams = zod.object({
@@ -53,7 +53,7 @@ export const GetAssetDrawingPreviewResponse = zod.unknown()
  * @summary Counts the pages a floor plan can be drawn from in the asset with the provided id
  */
 export const GetAssetPagesParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const GetAssetPagesResponse = zod.object({
@@ -68,7 +68,7 @@ export const GetAssetPagesResponse = zod.object({
 
 
 export const GetAssetPageParams = zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "page": zod.int().min(1)
 })
 
@@ -78,7 +78,7 @@ export const GetAssetPageResponse = zod.unknown()
  * @summary Returns the floor plan versions of the floor with the provided id, newest first
  */
 export const ListFloorPlanVersionsParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const listFloorPlanVersionsResponseGeoreferenceAnchorLatMin = -85;
@@ -93,6 +93,9 @@ export const listFloorPlanVersionsResponseGeoreferenceCornersItemLatMax = 85;
 export const listFloorPlanVersionsResponseGeoreferenceCornersItemLonMin = -180;
 export const listFloorPlanVersionsResponseGeoreferenceCornersItemLonMax = 180;
 
+export const listFloorPlanVersionsResponseSourcePageMin = -32768;
+export const listFloorPlanVersionsResponseSourcePageMax = 32767;
+
 
 
 export const ListFloorPlanVersionsResponseItem = zod.object({
@@ -104,7 +107,7 @@ export const ListFloorPlanVersionsResponseItem = zod.object({
   "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
   "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
 }).optional().describe('Present for a plan drawn from a DXF drawing'),
-  "floorId": zod.string(),
+  "floorId": zod.uuid(),
   "georeference": zod.object({
   "anchor": zod.object({
   "lat": zod.number().min(listFloorPlanVersionsResponseGeoreferenceAnchorLatMin).max(listFloorPlanVersionsResponseGeoreferenceAnchorLatMax),
@@ -117,17 +120,17 @@ export const ListFloorPlanVersionsResponseItem = zod.object({
   "pixelSize": zod.number().describe('Real metres covered by one pixel of the raster'),
   "rotation": zod.number().describe('Degrees clockwise from north')
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "raster": zod.object({
-  "assetId": zod.string().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
+  "assetId": zod.uuid().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
   "height": zod.int(),
   "width": zod.int()
 }),
   "source": zod.object({
-  "assetId": zod.string(),
+  "assetId": zod.uuid(),
   "contentType": zod.string(),
   "filename": zod.string(),
-  "page": zod.int().optional().describe('The page of a PDF the plan was drawn from')
+  "page": zod.int().min(listFloorPlanVersionsResponseSourcePageMin).max(listFloorPlanVersionsResponseSourcePageMax).optional().describe('The page of a PDF the plan was drawn from')
 }),
   "status": zod.enum(['draft', 'active', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -139,12 +142,13 @@ export const ListFloorPlanVersionsResponse = zod.array(ListFloorPlanVersionsResp
  * @summary Draws a new draft floor plan version from an uploaded file
  */
 export const CreateFloorPlanVersionParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 
 export const createFloorPlanVersionBodyMetresPerUnitExclusiveMin = 0;
 
+export const createFloorPlanVersionBodyPageMax = 32767;
 
 
 
@@ -152,9 +156,9 @@ export const CreateFloorPlanVersionBody = zod.object({
   "description": zod.string().min(1).optional(),
   "layers": zod.array(zod.string()).optional().describe('The layers of a DXF drawing to draw; defaults to the visible ones'),
   "metresPerUnit": zod.number().gt(createFloorPlanVersionBodyMetresPerUnitExclusiveMin).optional().describe('Real metres one unit of a DXF drawing covers; defaults to what the drawing\'s units say, and is needed when they say nothing'),
-  "page": zod.int().min(1).optional().describe('The page of a PDF to draw the plan from; defaults to the first'),
+  "page": zod.int().min(1).max(createFloorPlanVersionBodyPageMax).optional().describe('The page of a PDF to draw the plan from; defaults to the first'),
   "placeFromCoordinates": zod.boolean().optional().describe('Place a DXF drawing drawn in S-JTSK (EPSG:5514) on the map by its coordinates'),
-  "sourceAssetId": zod.string().describe('An uploaded PDF, SVG, DXF or image')
+  "sourceAssetId": zod.uuid().describe('An uploaded PDF, SVG, DXF or image')
 })
 
 export const createFloorPlanVersionResponseGeoreferenceAnchorLatMin = -85;
@@ -169,6 +173,9 @@ export const createFloorPlanVersionResponseGeoreferenceCornersItemLatMax = 85;
 export const createFloorPlanVersionResponseGeoreferenceCornersItemLonMin = -180;
 export const createFloorPlanVersionResponseGeoreferenceCornersItemLonMax = 180;
 
+export const createFloorPlanVersionResponseSourcePageMin = -32768;
+export const createFloorPlanVersionResponseSourcePageMax = 32767;
+
 
 
 export const CreateFloorPlanVersionResponse = zod.object({
@@ -180,7 +187,7 @@ export const CreateFloorPlanVersionResponse = zod.object({
   "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
   "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
 }).optional().describe('Present for a plan drawn from a DXF drawing'),
-  "floorId": zod.string(),
+  "floorId": zod.uuid(),
   "georeference": zod.object({
   "anchor": zod.object({
   "lat": zod.number().min(createFloorPlanVersionResponseGeoreferenceAnchorLatMin).max(createFloorPlanVersionResponseGeoreferenceAnchorLatMax),
@@ -193,17 +200,17 @@ export const CreateFloorPlanVersionResponse = zod.object({
   "pixelSize": zod.number().describe('Real metres covered by one pixel of the raster'),
   "rotation": zod.number().describe('Degrees clockwise from north')
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "raster": zod.object({
-  "assetId": zod.string().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
+  "assetId": zod.uuid().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
   "height": zod.int(),
   "width": zod.int()
 }),
   "source": zod.object({
-  "assetId": zod.string(),
+  "assetId": zod.uuid(),
   "contentType": zod.string(),
   "filename": zod.string(),
-  "page": zod.int().optional().describe('The page of a PDF the plan was drawn from')
+  "page": zod.int().min(createFloorPlanVersionResponseSourcePageMin).max(createFloorPlanVersionResponseSourcePageMax).optional().describe('The page of a PDF the plan was drawn from')
 }),
   "status": zod.enum(['draft', 'active', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -214,7 +221,7 @@ export const CreateFloorPlanVersionResponse = zod.object({
  * @summary Deletes the floor plan version with the provided id
  */
 export const DeleteFloorPlanVersionParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteFloorPlanVersionResponse = zod.void()
@@ -223,7 +230,7 @@ export const DeleteFloorPlanVersionResponse = zod.void()
  * @summary Returns the floor plan version with the provided id
  */
 export const GetFloorPlanVersionParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const getFloorPlanVersionResponseGeoreferenceAnchorLatMin = -85;
@@ -238,6 +245,9 @@ export const getFloorPlanVersionResponseGeoreferenceCornersItemLatMax = 85;
 export const getFloorPlanVersionResponseGeoreferenceCornersItemLonMin = -180;
 export const getFloorPlanVersionResponseGeoreferenceCornersItemLonMax = 180;
 
+export const getFloorPlanVersionResponseSourcePageMin = -32768;
+export const getFloorPlanVersionResponseSourcePageMax = 32767;
+
 
 
 export const GetFloorPlanVersionResponse = zod.object({
@@ -249,7 +259,7 @@ export const GetFloorPlanVersionResponse = zod.object({
   "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
   "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
 }).optional().describe('Present for a plan drawn from a DXF drawing'),
-  "floorId": zod.string(),
+  "floorId": zod.uuid(),
   "georeference": zod.object({
   "anchor": zod.object({
   "lat": zod.number().min(getFloorPlanVersionResponseGeoreferenceAnchorLatMin).max(getFloorPlanVersionResponseGeoreferenceAnchorLatMax),
@@ -262,17 +272,17 @@ export const GetFloorPlanVersionResponse = zod.object({
   "pixelSize": zod.number().describe('Real metres covered by one pixel of the raster'),
   "rotation": zod.number().describe('Degrees clockwise from north')
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "raster": zod.object({
-  "assetId": zod.string().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
+  "assetId": zod.uuid().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
   "height": zod.int(),
   "width": zod.int()
 }),
   "source": zod.object({
-  "assetId": zod.string(),
+  "assetId": zod.uuid(),
   "contentType": zod.string(),
   "filename": zod.string(),
-  "page": zod.int().optional().describe('The page of a PDF the plan was drawn from')
+  "page": zod.int().min(getFloorPlanVersionResponseSourcePageMin).max(getFloorPlanVersionResponseSourcePageMax).optional().describe('The page of a PDF the plan was drawn from')
 }),
   "status": zod.enum(['draft', 'active', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -283,7 +293,7 @@ export const GetFloorPlanVersionResponse = zod.object({
  * @summary Makes the draft floor plan version with the provided id the floor's plan
  */
 export const ActivateFloorPlanVersionParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const activateFloorPlanVersionResponseGeoreferenceAnchorLatMin = -85;
@@ -298,6 +308,9 @@ export const activateFloorPlanVersionResponseGeoreferenceCornersItemLatMax = 85;
 export const activateFloorPlanVersionResponseGeoreferenceCornersItemLonMin = -180;
 export const activateFloorPlanVersionResponseGeoreferenceCornersItemLonMax = 180;
 
+export const activateFloorPlanVersionResponseSourcePageMin = -32768;
+export const activateFloorPlanVersionResponseSourcePageMax = 32767;
+
 
 
 export const ActivateFloorPlanVersionResponse = zod.object({
@@ -309,7 +322,7 @@ export const ActivateFloorPlanVersionResponse = zod.object({
   "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
   "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
 }).optional().describe('Present for a plan drawn from a DXF drawing'),
-  "floorId": zod.string(),
+  "floorId": zod.uuid(),
   "georeference": zod.object({
   "anchor": zod.object({
   "lat": zod.number().min(activateFloorPlanVersionResponseGeoreferenceAnchorLatMin).max(activateFloorPlanVersionResponseGeoreferenceAnchorLatMax),
@@ -322,17 +335,17 @@ export const ActivateFloorPlanVersionResponse = zod.object({
   "pixelSize": zod.number().describe('Real metres covered by one pixel of the raster'),
   "rotation": zod.number().describe('Degrees clockwise from north')
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "raster": zod.object({
-  "assetId": zod.string().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
+  "assetId": zod.uuid().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
   "height": zod.int(),
   "width": zod.int()
 }),
   "source": zod.object({
-  "assetId": zod.string(),
+  "assetId": zod.uuid(),
   "contentType": zod.string(),
   "filename": zod.string(),
-  "page": zod.int().optional().describe('The page of a PDF the plan was drawn from')
+  "page": zod.int().min(activateFloorPlanVersionResponseSourcePageMin).max(activateFloorPlanVersionResponseSourcePageMax).optional().describe('The page of a PDF the plan was drawn from')
 }),
   "status": zod.enum(['draft', 'active', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -343,7 +356,7 @@ export const ActivateFloorPlanVersionResponse = zod.object({
  * @summary Finds the rooms drawn in the DXF drawing of the floor plan version with the provided id
  */
 export const ListFloorPlanDrawingRoomsParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const ListFloorPlanDrawingRoomsQueryParams = zod.object({
@@ -360,7 +373,7 @@ export const ListFloorPlanDrawingRoomsResponseItem = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }).describe('The shape of the room in [longitude, latitude], placed as the plan is'),
-  "overlapsRoomId": zod.string().optional().describe('A room already on the floor that covers more than half of this one'),
+  "overlapsRoomId": zod.uuid().optional().describe('A room already on the floor that covers more than half of this one'),
   "statedArea": zod.number().optional().describe('The square metres a label of the room states')
 })
 export const ListFloorPlanDrawingRoomsResponse = zod.array(ListFloorPlanDrawingRoomsResponseItem)
@@ -370,7 +383,7 @@ export const ListFloorPlanDrawingRoomsResponse = zod.array(ListFloorPlanDrawingR
  * @summary Places the floor plan version with the provided id on the map
  */
 export const UpdateFloorPlanGeoreferenceParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateFloorPlanGeoreferenceBodyAnchorLatMin = -85;
@@ -405,6 +418,9 @@ export const updateFloorPlanGeoreferenceResponseGeoreferenceCornersItemLatMax = 
 export const updateFloorPlanGeoreferenceResponseGeoreferenceCornersItemLonMin = -180;
 export const updateFloorPlanGeoreferenceResponseGeoreferenceCornersItemLonMax = 180;
 
+export const updateFloorPlanGeoreferenceResponseSourcePageMin = -32768;
+export const updateFloorPlanGeoreferenceResponseSourcePageMax = 32767;
+
 
 
 export const UpdateFloorPlanGeoreferenceResponse = zod.object({
@@ -416,7 +432,7 @@ export const UpdateFloorPlanGeoreferenceResponse = zod.object({
   "layers": zod.array(zod.string()).describe('The layers of the DXF drawing the plan was drawn from'),
   "metresPerUnit": zod.number().describe('Real metres one unit of the drawing covers')
 }).optional().describe('Present for a plan drawn from a DXF drawing'),
-  "floorId": zod.string(),
+  "floorId": zod.uuid(),
   "georeference": zod.object({
   "anchor": zod.object({
   "lat": zod.number().min(updateFloorPlanGeoreferenceResponseGeoreferenceAnchorLatMin).max(updateFloorPlanGeoreferenceResponseGeoreferenceAnchorLatMax),
@@ -429,17 +445,17 @@ export const UpdateFloorPlanGeoreferenceResponse = zod.object({
   "pixelSize": zod.number().describe('Real metres covered by one pixel of the raster'),
   "rotation": zod.number().describe('Degrees clockwise from north')
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "raster": zod.object({
-  "assetId": zod.string().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
+  "assetId": zod.uuid().describe('The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge'),
   "height": zod.int(),
   "width": zod.int()
 }),
   "source": zod.object({
-  "assetId": zod.string(),
+  "assetId": zod.uuid(),
   "contentType": zod.string(),
   "filename": zod.string(),
-  "page": zod.int().optional().describe('The page of a PDF the plan was drawn from')
+  "page": zod.int().min(updateFloorPlanGeoreferenceResponseSourcePageMin).max(updateFloorPlanGeoreferenceResponseSourcePageMax).optional().describe('The page of a PDF the plan was drawn from')
 }),
   "status": zod.enum(['draft', 'active', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})

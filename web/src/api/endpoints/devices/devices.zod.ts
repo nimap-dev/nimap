@@ -24,7 +24,7 @@ export const printDeviceLabelsBodySheetStartAtDefault = 1;
 
 
 export const PrintDeviceLabelsBody = zod.object({
-  "deviceIds": zod.array(zod.string()).min(1).max(printDeviceLabelsBodyDeviceIdsMax).describe('Printed in this order'),
+  "deviceIds": zod.array(zod.uuid()).min(1).max(printDeviceLabelsBodyDeviceIdsMax).describe('Printed in this order'),
   "label": zod.object({
   "height": zod.number().min(printDeviceLabelsBodyLabelHeightMin).max(printDeviceLabelsBodyLabelHeightMax).describe('In millimeters'),
   "width": zod.number().min(printDeviceLabelsBodyLabelWidthMin).max(printDeviceLabelsBodyLabelWidthMax).describe('In millimeters')
@@ -43,19 +43,28 @@ export const PrintDeviceLabelsResponse = zod.unknown()
 export const ListDevicesQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active.'),
   "code": zod.string().optional().describe('Only return the device with this short code, regardless of case.'),
-  "deviceTypeId": zod.string().optional().describe('Only return devices of this type, whether it comes from their model or not.'),
-  "deviceModelId": zod.string().optional().describe('Only return devices of this model.'),
-  "manufacturerId": zod.string().optional().describe('Only return devices whose model this manufacturer makes.'),
-  "floorId": zod.string().optional().describe('Only return devices placed on this floor.'),
-  "roomId": zod.string().optional().describe('Only return devices placed in this room.'),
-  "buildingId": zod.string().optional().describe('Only return devices placed in this building.'),
+  "deviceTypeId": zod.uuid().optional().describe('Only return devices of this type, whether it comes from their model or not.'),
+  "deviceModelId": zod.uuid().optional().describe('Only return devices of this model.'),
+  "manufacturerId": zod.uuid().optional().describe('Only return devices whose model this manufacturer makes.'),
+  "floorId": zod.uuid().optional().describe('Only return devices placed on this floor.'),
+  "roomId": zod.uuid().optional().describe('Only return devices placed in this room.'),
+  "buildingId": zod.uuid().optional().describe('Only return devices placed in this building.'),
   "placement": zod.array(zod.enum(['floor', 'logical', 'none'])).optional().describe('Only return devices that are on a floor, in a logical location, or with no known place; any of those given.'),
-  "logicalLocationId": zod.array(zod.string()).optional().describe('Only return devices in one of these logical locations. Together with placement, a device matching either is returned.'),
-  "tagId": zod.array(zod.string()).optional().describe('Only return devices with at least one of these tags.')
+  "logicalLocationId": zod.array(zod.uuid()).optional().describe('Only return devices in one of these logical locations. Together with placement, a device matching either is returned.'),
+  "tagId": zod.array(zod.uuid()).optional().describe('Only return devices with at least one of these tags.')
 })
+
+export const listDevicesResponseDeviceTypeSortOrderMin = -32768;
+export const listDevicesResponseDeviceTypeSortOrderMax = 32767;
+
+export const listDevicesResponsePlacementFloorNumberMin = -32768;
+export const listDevicesResponsePlacementFloorNumberMax = 32767;
 
 export const listDevicesResponsePlacementPositionCoordinatesMin = 2;
 export const listDevicesResponsePlacementPositionCoordinatesMax = 3;
+
+export const listDevicesResponseVlanNumberMin = -32768;
+export const listDevicesResponseVlanNumberMax = 32767;
 
 
 
@@ -68,27 +77,27 @@ export const ListDevicesResponseItem = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(listDevicesResponseDeviceTypeSortOrderMin).max(listDevicesResponseDeviceTypeSortOrderMax)
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "inventoryNumber": zod.string().optional(),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The model\'s manufacturer; a device without a model has none'),
   "model": zod.object({
   "displayName": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "partNumber": zod.string().optional(),
   "variant": zod.string().optional()
@@ -98,13 +107,13 @@ export const ListDevicesResponseItem = zod.object({
   "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
   "placement": zod.object({
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(listDevicesResponsePlacementFloorNumberMin).max(listDevicesResponsePlacementFloorNumberMax)
 }),
   "placedAt": zod.iso.datetime({"offset":true}).describe('When the device was put on this floor or in this room'),
   "position": zod.object({
@@ -112,7 +121,7 @@ export const ListDevicesResponseItem = zod.object({
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
 }).optional().describe('Where on the floor, in [longitude, latitude]; a device can be in a room without an exact position'),
   "room": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
@@ -120,20 +129,20 @@ export const ListDevicesResponseItem = zod.object({
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional(),
   "prefix": zod.string()
 }).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(listDevicesResponseVlanNumberMin).max(listDevicesResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional().describe('The VLAN of that subnet')
 })
@@ -151,8 +160,8 @@ export const createDeviceBodyNameMax = 200;
 
 export const CreateDeviceBody = zod.object({
   "code": zod.string().max(createDeviceBodyCodeMax).optional().describe('Leave it out or empty to get the next code of the device\'s type, such as SW-004. A code given here is used as is and does not move the type\'s counter.'),
-  "deviceModelId": zod.string().optional().describe('Exactly one of deviceModelId and deviceTypeId; the type then comes from the model'),
-  "deviceTypeId": zod.string().optional().describe('Exactly one of deviceModelId and deviceTypeId; for a device without a model'),
+  "deviceModelId": zod.uuid().optional().describe('Exactly one of deviceModelId and deviceTypeId; the type then comes from the model'),
+  "deviceTypeId": zod.uuid().optional().describe('Exactly one of deviceModelId and deviceTypeId; for a device without a model'),
   "hostname": zod.string().optional().describe('DNS name; stored in lowercase'),
   "inventoryNumber": zod.string().optional(),
   "managementIp": zod.string().optional().describe('One IPv4 or IPv6 address, not a network'),
@@ -161,11 +170,20 @@ export const CreateDeviceBody = zod.object({
   "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
-  "tagIds": zod.array(zod.string()).optional().describe('Device tags to put on the device')
+  "tagIds": zod.array(zod.uuid()).optional().describe('Device tags to put on the device')
 })
+
+export const createDeviceResponseDeviceTypeSortOrderMin = -32768;
+export const createDeviceResponseDeviceTypeSortOrderMax = 32767;
+
+export const createDeviceResponsePlacementFloorNumberMin = -32768;
+export const createDeviceResponsePlacementFloorNumberMax = 32767;
 
 export const createDeviceResponsePlacementPositionCoordinatesMin = 2;
 export const createDeviceResponsePlacementPositionCoordinatesMax = 3;
+
+export const createDeviceResponseVlanNumberMin = -32768;
+export const createDeviceResponseVlanNumberMax = 32767;
 
 
 
@@ -178,27 +196,27 @@ export const CreateDeviceResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(createDeviceResponseDeviceTypeSortOrderMin).max(createDeviceResponseDeviceTypeSortOrderMax)
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "inventoryNumber": zod.string().optional(),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The model\'s manufacturer; a device without a model has none'),
   "model": zod.object({
   "displayName": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "partNumber": zod.string().optional(),
   "variant": zod.string().optional()
@@ -208,13 +226,13 @@ export const CreateDeviceResponse = zod.object({
   "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
   "placement": zod.object({
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(createDeviceResponsePlacementFloorNumberMin).max(createDeviceResponsePlacementFloorNumberMax)
 }),
   "placedAt": zod.iso.datetime({"offset":true}).describe('When the device was put on this floor or in this room'),
   "position": zod.object({
@@ -222,7 +240,7 @@ export const CreateDeviceResponse = zod.object({
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
 }).optional().describe('Where on the floor, in [longitude, latitude]; a device can be in a room without an exact position'),
   "room": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
@@ -230,20 +248,20 @@ export const CreateDeviceResponse = zod.object({
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional(),
   "prefix": zod.string()
 }).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(createDeviceResponseVlanNumberMin).max(createDeviceResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional().describe('The VLAN of that subnet')
 })
@@ -257,8 +275,8 @@ export const moveDevicesToLogicalLocationBodyDeviceIdsMax = 500;
 
 
 export const MoveDevicesToLogicalLocationBody = zod.object({
-  "deviceIds": zod.array(zod.string()).min(1).max(moveDevicesToLogicalLocationBodyDeviceIdsMax),
-  "logicalLocationId": zod.string()
+  "deviceIds": zod.array(zod.uuid()).min(1).max(moveDevicesToLogicalLocationBodyDeviceIdsMax),
+  "logicalLocationId": zod.uuid()
 })
 
 export const MoveDevicesToLogicalLocationResponse = zod.void()
@@ -268,7 +286,7 @@ export const MoveDevicesToLogicalLocationResponse = zod.void()
  * @summary Deletes the device with the provided id
  */
 export const DeleteDeviceParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteDeviceResponse = zod.void()
@@ -277,11 +295,20 @@ export const DeleteDeviceResponse = zod.void()
  * @summary Returns the device with the provided id
  */
 export const GetDeviceParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
+
+export const getDeviceResponseDeviceTypeSortOrderMin = -32768;
+export const getDeviceResponseDeviceTypeSortOrderMax = 32767;
+
+export const getDeviceResponsePlacementFloorNumberMin = -32768;
+export const getDeviceResponsePlacementFloorNumberMax = 32767;
 
 export const getDeviceResponsePlacementPositionCoordinatesMin = 2;
 export const getDeviceResponsePlacementPositionCoordinatesMax = 3;
+
+export const getDeviceResponseVlanNumberMin = -32768;
+export const getDeviceResponseVlanNumberMax = 32767;
 
 
 
@@ -294,27 +321,27 @@ export const GetDeviceResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(getDeviceResponseDeviceTypeSortOrderMin).max(getDeviceResponseDeviceTypeSortOrderMax)
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "inventoryNumber": zod.string().optional(),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The model\'s manufacturer; a device without a model has none'),
   "model": zod.object({
   "displayName": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "partNumber": zod.string().optional(),
   "variant": zod.string().optional()
@@ -324,13 +351,13 @@ export const GetDeviceResponse = zod.object({
   "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
   "placement": zod.object({
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(getDeviceResponsePlacementFloorNumberMin).max(getDeviceResponsePlacementFloorNumberMax)
 }),
   "placedAt": zod.iso.datetime({"offset":true}).describe('When the device was put on this floor or in this room'),
   "position": zod.object({
@@ -338,7 +365,7 @@ export const GetDeviceResponse = zod.object({
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
 }).optional().describe('Where on the floor, in [longitude, latitude]; a device can be in a room without an exact position'),
   "room": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
@@ -346,20 +373,20 @@ export const GetDeviceResponse = zod.object({
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional(),
   "prefix": zod.string()
 }).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(getDeviceResponseVlanNumberMin).max(getDeviceResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional().describe('The VLAN of that subnet')
 })
@@ -368,7 +395,7 @@ export const GetDeviceResponse = zod.object({
  * @summary Updates the device with the provided id
  */
 export const UpdateDeviceParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateDeviceBodyCodeMax = 50;
@@ -379,8 +406,8 @@ export const updateDeviceBodyNameMax = 200;
 
 export const UpdateDeviceBody = zod.object({
   "code": zod.string().min(1).max(updateDeviceBodyCodeMax).describe('Changing the model or type never changes the code; only this field does'),
-  "deviceModelId": zod.string().optional().describe('Exactly one of deviceModelId and deviceTypeId; the type then comes from the model'),
-  "deviceTypeId": zod.string().optional().describe('Exactly one of deviceModelId and deviceTypeId; for a device without a model'),
+  "deviceModelId": zod.uuid().optional().describe('Exactly one of deviceModelId and deviceTypeId; the type then comes from the model'),
+  "deviceTypeId": zod.uuid().optional().describe('Exactly one of deviceModelId and deviceTypeId; for a device without a model'),
   "hostname": zod.string().optional().describe('DNS name; stored in lowercase'),
   "inventoryNumber": zod.string().optional(),
   "managementIp": zod.string().optional().describe('One IPv4 or IPv6 address, not a network'),
@@ -388,11 +415,20 @@ export const UpdateDeviceBody = zod.object({
   "notes": zod.string().optional(),
   "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
   "serialNumber": zod.string().optional(),
-  "tagIds": zod.array(zod.string()).optional().describe('The device\'s tags, replacing the ones it has; leave it out to keep them')
+  "tagIds": zod.array(zod.uuid()).optional().describe('The device\'s tags, replacing the ones it has; leave it out to keep them')
 })
+
+export const updateDeviceResponseDeviceTypeSortOrderMin = -32768;
+export const updateDeviceResponseDeviceTypeSortOrderMax = 32767;
+
+export const updateDeviceResponsePlacementFloorNumberMin = -32768;
+export const updateDeviceResponsePlacementFloorNumberMax = 32767;
 
 export const updateDeviceResponsePlacementPositionCoordinatesMin = 2;
 export const updateDeviceResponsePlacementPositionCoordinatesMax = 3;
+
+export const updateDeviceResponseVlanNumberMin = -32768;
+export const updateDeviceResponseVlanNumberMax = 32767;
 
 
 
@@ -405,27 +441,27 @@ export const UpdateDeviceResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(updateDeviceResponseDeviceTypeSortOrderMin).max(updateDeviceResponseDeviceTypeSortOrderMax)
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "inventoryNumber": zod.string().optional(),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The model\'s manufacturer; a device without a model has none'),
   "model": zod.object({
   "displayName": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "partNumber": zod.string().optional(),
   "variant": zod.string().optional()
@@ -435,13 +471,13 @@ export const UpdateDeviceResponse = zod.object({
   "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
   "placement": zod.object({
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(updateDeviceResponsePlacementFloorNumberMin).max(updateDeviceResponsePlacementFloorNumberMax)
 }),
   "placedAt": zod.iso.datetime({"offset":true}).describe('When the device was put on this floor or in this room'),
   "position": zod.object({
@@ -449,7 +485,7 @@ export const UpdateDeviceResponse = zod.object({
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
 }).optional().describe('Where on the floor, in [longitude, latitude]; a device can be in a room without an exact position'),
   "room": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
@@ -457,20 +493,20 @@ export const UpdateDeviceResponse = zod.object({
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional(),
   "prefix": zod.string()
 }).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(updateDeviceResponseVlanNumberMin).max(updateDeviceResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional().describe('The VLAN of that subnet')
 })
@@ -480,15 +516,24 @@ export const UpdateDeviceResponse = zod.object({
  * @summary Moves the device to a logical location, such as storage or service
  */
 export const MoveDeviceToLogicalLocationParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const MoveDeviceToLogicalLocationBody = zod.object({
-  "logicalLocationId": zod.string()
+  "logicalLocationId": zod.uuid()
 })
+
+export const moveDeviceToLogicalLocationResponseDeviceTypeSortOrderMin = -32768;
+export const moveDeviceToLogicalLocationResponseDeviceTypeSortOrderMax = 32767;
+
+export const moveDeviceToLogicalLocationResponsePlacementFloorNumberMin = -32768;
+export const moveDeviceToLogicalLocationResponsePlacementFloorNumberMax = 32767;
 
 export const moveDeviceToLogicalLocationResponsePlacementPositionCoordinatesMin = 2;
 export const moveDeviceToLogicalLocationResponsePlacementPositionCoordinatesMax = 3;
+
+export const moveDeviceToLogicalLocationResponseVlanNumberMin = -32768;
+export const moveDeviceToLogicalLocationResponseVlanNumberMax = 32767;
 
 
 
@@ -501,27 +546,27 @@ export const MoveDeviceToLogicalLocationResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(moveDeviceToLogicalLocationResponseDeviceTypeSortOrderMin).max(moveDeviceToLogicalLocationResponseDeviceTypeSortOrderMax)
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "inventoryNumber": zod.string().optional(),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The model\'s manufacturer; a device without a model has none'),
   "model": zod.object({
   "displayName": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "partNumber": zod.string().optional(),
   "variant": zod.string().optional()
@@ -531,13 +576,13 @@ export const MoveDeviceToLogicalLocationResponse = zod.object({
   "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
   "placement": zod.object({
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(moveDeviceToLogicalLocationResponsePlacementFloorNumberMin).max(moveDeviceToLogicalLocationResponsePlacementFloorNumberMax)
 }),
   "placedAt": zod.iso.datetime({"offset":true}).describe('When the device was put on this floor or in this room'),
   "position": zod.object({
@@ -545,7 +590,7 @@ export const MoveDeviceToLogicalLocationResponse = zod.object({
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
 }).optional().describe('Where on the floor, in [longitude, latitude]; a device can be in a room without an exact position'),
   "room": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
@@ -553,20 +598,20 @@ export const MoveDeviceToLogicalLocationResponse = zod.object({
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional(),
   "prefix": zod.string()
 }).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(moveDeviceToLogicalLocationResponseVlanNumberMin).max(moveDeviceToLogicalLocationResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional().describe('The VLAN of that subnet')
 })
@@ -576,7 +621,7 @@ export const MoveDeviceToLogicalLocationResponse = zod.object({
  * @summary Takes the device off the map or out of its logical location
  */
 export const RemoveDevicePlacementParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const RemoveDevicePlacementResponse = zod.void()
@@ -586,7 +631,7 @@ export const RemoveDevicePlacementResponse = zod.void()
  * @summary Places the device on a floor, optionally in a room and at a position
  */
 export const SetDevicePlacementParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const setDevicePlacementBodyPositionCoordinatesMin = 2;
@@ -596,16 +641,25 @@ export const setDevicePlacementBodyPositionCoordinatesMax = 3;
 
 export const SetDevicePlacementBody = zod.object({
   "autoRoom": zod.boolean().optional().describe('Put the device in whichever room of the floor covers the position, instead of giving roomId'),
-  "floorId": zod.string(),
+  "floorId": zod.uuid(),
   "position": zod.object({
   "coordinates": zod.array(zod.number()).min(setDevicePlacementBodyPositionCoordinatesMin).max(setDevicePlacementBodyPositionCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
 }).optional().describe('Where on the floor, in [longitude, latitude]; leave it out when only the room is known'),
-  "roomId": zod.string().optional().describe('A room on the same floor; leave it out for a device on the floor but in no room')
+  "roomId": zod.uuid().optional().describe('A room on the same floor; leave it out for a device on the floor but in no room')
 })
+
+export const setDevicePlacementResponseDeviceTypeSortOrderMin = -32768;
+export const setDevicePlacementResponseDeviceTypeSortOrderMax = 32767;
+
+export const setDevicePlacementResponsePlacementFloorNumberMin = -32768;
+export const setDevicePlacementResponsePlacementFloorNumberMax = 32767;
 
 export const setDevicePlacementResponsePlacementPositionCoordinatesMin = 2;
 export const setDevicePlacementResponsePlacementPositionCoordinatesMax = 3;
+
+export const setDevicePlacementResponseVlanNumberMin = -32768;
+export const setDevicePlacementResponseVlanNumberMax = 32767;
 
 
 
@@ -618,27 +672,27 @@ export const SetDevicePlacementResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(setDevicePlacementResponseDeviceTypeSortOrderMin).max(setDevicePlacementResponseDeviceTypeSortOrderMax)
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "inventoryNumber": zod.string().optional(),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The model\'s manufacturer; a device without a model has none'),
   "model": zod.object({
   "displayName": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "partNumber": zod.string().optional(),
   "variant": zod.string().optional()
@@ -648,13 +702,13 @@ export const SetDevicePlacementResponse = zod.object({
   "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
   "placement": zod.object({
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(setDevicePlacementResponsePlacementFloorNumberMin).max(setDevicePlacementResponsePlacementFloorNumberMax)
 }),
   "placedAt": zod.iso.datetime({"offset":true}).describe('When the device was put on this floor or in this room'),
   "position": zod.object({
@@ -662,7 +716,7 @@ export const SetDevicePlacementResponse = zod.object({
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
 }).optional().describe('Where on the floor, in [longitude, latitude]; a device can be in a room without an exact position'),
   "room": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
@@ -670,20 +724,20 @@ export const SetDevicePlacementResponse = zod.object({
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional(),
   "prefix": zod.string()
 }).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(setDevicePlacementResponseVlanNumberMin).max(setDevicePlacementResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional().describe('The VLAN of that subnet')
 })
@@ -693,8 +747,11 @@ export const SetDevicePlacementResponse = zod.object({
  * @summary Returns where the device has been, newest first
  */
 export const ListDevicePlacementsParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
+
+export const listDevicePlacementsResponseFloorNumberMin = -32768;
+export const listDevicePlacementsResponseFloorNumberMax = 32767;
 
 export const listDevicePlacementsResponsePositionCoordinatesMin = 2;
 export const listDevicePlacementsResponsePositionCoordinatesMax = 3;
@@ -703,18 +760,18 @@ export const listDevicePlacementsResponsePositionCoordinatesMax = 3;
 
 export const ListDevicePlacementsResponseItem = zod.object({
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(listDevicePlacementsResponseFloorNumberMin).max(listDevicePlacementsResponseFloorNumberMax)
 }).optional().describe('Set for a stay on a floor; missing for a stay in a logical location'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('Set for a stay in a logical location, such as storage'),
   "placedAt": zod.iso.datetime({"offset":true}),
@@ -724,7 +781,7 @@ export const ListDevicePlacementsResponseItem = zod.object({
 }).optional().describe('The last position the device had while placed here'),
   "removedAt": zod.iso.datetime({"offset":true}).optional().describe('When the device left; missing for where it is now'),
   "room": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional()
@@ -735,15 +792,24 @@ export const ListDevicePlacementsResponse = zod.array(ListDevicePlacementsRespon
  * @summary Updates the status of the device with the provided id
  */
 export const UpdateDeviceStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateDeviceStatusBody = zod.object({
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
 
+export const updateDeviceStatusResponseDeviceTypeSortOrderMin = -32768;
+export const updateDeviceStatusResponseDeviceTypeSortOrderMax = 32767;
+
+export const updateDeviceStatusResponsePlacementFloorNumberMin = -32768;
+export const updateDeviceStatusResponsePlacementFloorNumberMax = 32767;
+
 export const updateDeviceStatusResponsePlacementPositionCoordinatesMin = 2;
 export const updateDeviceStatusResponsePlacementPositionCoordinatesMax = 3;
+
+export const updateDeviceStatusResponseVlanNumberMin = -32768;
+export const updateDeviceStatusResponseVlanNumberMax = 32767;
 
 
 
@@ -756,27 +822,27 @@ export const UpdateDeviceStatusResponse = zod.object({
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(updateDeviceStatusResponseDeviceTypeSortOrderMin).max(updateDeviceStatusResponseDeviceTypeSortOrderMax)
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "inventoryNumber": zod.string().optional(),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The logical location the device is in now, such as storage; missing for a device on a floor or with no known place'),
   "managementIp": zod.string().optional().describe('The address the device is managed on, IPv4 or IPv6'),
   "manufacturer": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('The model\'s manufacturer; a device without a model has none'),
   "model": zod.object({
   "displayName": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "partNumber": zod.string().optional(),
   "variant": zod.string().optional()
@@ -786,13 +852,13 @@ export const UpdateDeviceStatusResponse = zod.object({
   "physicalLabel": zod.string().optional().describe('What is actually written on the device'),
   "placement": zod.object({
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(updateDeviceStatusResponsePlacementFloorNumberMin).max(updateDeviceStatusResponsePlacementFloorNumberMax)
 }),
   "placedAt": zod.iso.datetime({"offset":true}).describe('When the device was put on this floor or in this room'),
   "position": zod.object({
@@ -800,7 +866,7 @@ export const UpdateDeviceStatusResponse = zod.object({
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
 }).optional().describe('Where on the floor, in [longitude, latitude]; a device can be in a room without an exact position'),
   "room": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "number": zod.string().optional()
 }).optional().describe('The room the device is in; a device can be on a floor without being in a room')
@@ -808,20 +874,20 @@ export const UpdateDeviceStatusResponse = zod.object({
   "serialNumber": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnet": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string().optional(),
   "prefix": zod.string()
 }).optional().describe('The smallest subnet its management IP falls in'),
   "tags": zod.array(zod.object({
   "color": zod.enum(['gray', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink']),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })).describe('The device\'s tags, by name'),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "vlan": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int(),
+  "number": zod.int().min(updateDeviceStatusResponseVlanNumberMin).max(updateDeviceStatusResponseVlanNumberMax),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 }).optional().describe('The VLAN of that subnet')
 })

@@ -12,7 +12,7 @@ import * as zod from 'zod';
  */
 export const ListBuildingsQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active, which keeps decommissioned and archived buildings off the map and out of the default lists without hiding them from a direct lookup.'),
-  "locationId": zod.string().optional().describe('Only return buildings sitting in this location. Omit it to list buildings across every location.')
+  "locationId": zod.uuid().optional().describe('Only return buildings sitting in this location. Omit it to list buildings across every location.')
 })
 
 export const listBuildingsResponseAddressCountryRegExp = new RegExp('^[A-Za-z]{2}$');
@@ -36,8 +36,8 @@ export const ListBuildingsResponseItem = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }),
-  "id": zod.string(),
-  "locationId": zod.string().optional(),
+  "id": zod.uuid(),
+  "locationId": zod.uuid().optional(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "representativePoint": zod.object({
@@ -68,7 +68,7 @@ export const CreateBuildingBody = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }),
-  "locationId": zod.string().optional().describe('The location this building stands in; omit for one that has not been placed yet'),
+  "locationId": zod.uuid().optional().describe('The location this building stands in; omit for one that has not been placed yet'),
   "name": zod.string().min(1).max(createBuildingBodyNameMax),
   "notes": zod.string().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
@@ -95,8 +95,8 @@ export const CreateBuildingResponse = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }),
-  "id": zod.string(),
-  "locationId": zod.string().optional(),
+  "id": zod.uuid(),
+  "locationId": zod.uuid().optional(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "representativePoint": zod.object({
@@ -111,7 +111,7 @@ export const CreateBuildingResponse = zod.object({
  * @summary Deletes the building with the provided id
  */
 export const DeleteBuildingParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteBuildingResponse = zod.void()
@@ -120,7 +120,7 @@ export const DeleteBuildingResponse = zod.void()
  * @summary Returns building with the provided id
  */
 export const GetBuildingParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const getBuildingResponseAddressCountryRegExp = new RegExp('^[A-Za-z]{2}$');
@@ -144,8 +144,8 @@ export const GetBuildingResponse = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }),
-  "id": zod.string(),
-  "locationId": zod.string().optional(),
+  "id": zod.uuid(),
+  "locationId": zod.uuid().optional(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "representativePoint": zod.object({
@@ -160,7 +160,7 @@ export const GetBuildingResponse = zod.object({
  * @summary Updates the building with the provided id
  */
 export const UpdateBuildingParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateBuildingBodyAddressCountryRegExp = new RegExp('^[A-Za-z]{2}$');
@@ -179,7 +179,7 @@ export const UpdateBuildingBody = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }),
-  "locationId": zod.string().optional().describe('The location this building stands in; omit to detach it from the one it sits in now'),
+  "locationId": zod.uuid().optional().describe('The location this building stands in; omit to detach it from the one it sits in now'),
   "name": zod.string().min(1).max(updateBuildingBodyNameMax),
   "notes": zod.string().optional()
 })
@@ -205,8 +205,8 @@ export const UpdateBuildingResponse = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }),
-  "id": zod.string(),
-  "locationId": zod.string().optional(),
+  "id": zod.uuid(),
+  "locationId": zod.uuid().optional(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "representativePoint": zod.object({
@@ -221,13 +221,13 @@ export const UpdateBuildingResponse = zod.object({
  * @summary Updates the building status of the building with provided id
  */
 export const UpdateBuildingStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateBuildingStatusBody = zod.object({
   "devices": zod.object({
   "action": zod.enum(['move', 'decommission']),
-  "logicalLocationId": zod.string().optional().describe('Where the devices go; required with the move action')
+  "logicalLocationId": zod.uuid().optional().describe('Where the devices go; required with the move action')
 }).optional().describe('What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
@@ -253,8 +253,8 @@ export const UpdateBuildingStatusResponse = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }),
-  "id": zod.string(),
-  "locationId": zod.string().optional(),
+  "id": zod.uuid(),
+  "locationId": zod.uuid().optional(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "representativePoint": zod.object({

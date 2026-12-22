@@ -27,6 +27,8 @@ type Config struct {
 	LogFormat   string `doc:"Log output format" default:"text" enum:"text,json"`
 	AutoMigrate bool   `doc:"Run pending migrations on startup" default:"true"`
 
+	ExposeAPIDocs bool `doc:"Serve the OpenAPI document at /api/openapi.json and the API reference at /api/docs" default:"false"`
+
 	OIDCIssuer         string `doc:"OIDC issuer URL; empty disables single sign-on"`
 	OIDCClientID       string `doc:"OIDC client ID"`
 	OIDCClientSecret   string `doc:"OIDC client secret"`

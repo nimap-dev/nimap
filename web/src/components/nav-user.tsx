@@ -26,6 +26,7 @@ import { useAuth, useCan } from '#/lib/auth'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useLogout } from '#/api/auth/auth'
+import { useGetVersion } from '#/api/version/version'
 import { useTranslation } from 'react-i18next'
 
 export function NavUser() {
@@ -35,6 +36,11 @@ export function NavUser() {
   const canManageUsers = useCan('users:manage')
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { data: versionData } = useGetVersion({
+    query: { staleTime: Infinity, enabled: !!user },
+  })
+  const version =
+    versionData?.status === 200 ? versionData.data.version : undefined
   const logoutMutation = useLogout({
     mutation: {
       onSuccess: () => {
@@ -125,6 +131,14 @@ export function NavUser() {
               <LogOut />
               {t('common:actions.logOut')}
             </DropdownMenuItem>
+            {version && (
+              <>
+                <DropdownMenuSeparator />
+                <div className="px-1.5 py-1 text-xs text-muted-foreground">
+                  {t('version', { version })}
+                </div>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

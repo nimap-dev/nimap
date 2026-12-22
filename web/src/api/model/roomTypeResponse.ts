@@ -11,5 +11,9 @@ export interface RoomTypeResponse {
   icon: string;
   id: string;
   name: string;
+  /**
+     * @minimum -32768
+     * @maximum 32767
+     */
   sortOrder: number;
 }

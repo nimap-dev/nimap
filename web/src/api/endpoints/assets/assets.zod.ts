@@ -12,7 +12,7 @@ import * as zod from 'zod';
  */
 export const ListAssetsQueryParams = zod.object({
   "resourceType": zod.enum(['location', 'building', 'device_model', 'floor', 'room']),
-  "resourceId": zod.string()
+  "resourceId": zod.uuid()
 })
 
 export const ListAssetsResponseItem = zod.object({
@@ -22,14 +22,14 @@ export const ListAssetsResponseItem = zod.object({
   "contentType": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "height": zod.int().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "originalFilename": zod.string(),
   "title": zod.string(),
   "type": zod.enum(['image', 'video', 'audio', 'document', 'other']),
   "width": zod.int().optional()
 }),
   "caption": zod.string().optional(),
-  "id": zod.string()
+  "id": zod.uuid()
 })
 export const ListAssetsResponse = zod.array(ListAssetsResponseItem)
 
@@ -39,7 +39,7 @@ export const ListAssetsResponse = zod.array(ListAssetsResponseItem)
 export const UploadAssetQueryParams = zod.object({
   "title": zod.string().optional(),
   "resourceType": zod.enum(['location', 'building', 'device_model', 'floor', 'room']).optional(),
-  "resourceId": zod.string().optional()
+  "resourceId": zod.uuid().optional()
 })
 
 export const UploadAssetHeader = zod.object({
@@ -52,7 +52,7 @@ export const UploadAssetResponse = zod.object({
   "contentType": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "height": zod.int().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "originalFilename": zod.string(),
   "title": zod.string(),
   "type": zod.enum(['image', 'video', 'audio', 'document', 'other']),
@@ -63,7 +63,7 @@ export const UploadAssetResponse = zod.object({
  * @summary Returns the bytes of the asset with the provided id
  */
 export const GetAssetContentParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const GetAssetContentQueryParams = zod.object({
@@ -77,7 +77,7 @@ export const GetAssetContentResponse = zod.unknown()
  * @summary Removes a file from the location or building it is attached to
  */
 export const DeleteAssetAttachmentParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteAssetAttachmentResponse = zod.void()

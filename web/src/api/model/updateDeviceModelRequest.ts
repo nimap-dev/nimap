@@ -49,7 +49,10 @@ export interface UpdateDeviceModelRequest {
      * @minimum 1
      */
   powerWattsMax?: number;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 32767
+     */
   rackUnits?: number;
   /** The model's tags, replacing the ones it has; leave it out to keep them */
   tagIds?: string[];

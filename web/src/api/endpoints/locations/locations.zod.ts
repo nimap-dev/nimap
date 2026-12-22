@@ -33,10 +33,10 @@ export const ListLocationsResponseItem = zod.object({
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
-  "parentId": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
   "representativePoint": zod.object({
   "coordinates": zod.array(zod.number()).min(listLocationsResponseRepresentativePointCoordinatesMin).max(listLocationsResponseRepresentativePointCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
@@ -71,7 +71,7 @@ export const CreateLocationBody = zod.object({
 }).optional().describe('The boundary of the location; omit for one whose extent nobody has established yet'),
   "name": zod.string().min(1).max(createLocationBodyNameMax),
   "notes": zod.string().optional(),
-  "parentId": zod.string().optional().describe('The location this one sits inside; omit for a location that stands on its own'),
+  "parentId": zod.uuid().optional().describe('The location this one sits inside; omit for a location that stands on its own'),
   "representativePoint": zod.object({
   "coordinates": zod.array(zod.number()).min(createLocationBodyRepresentativePointCoordinatesMin).max(createLocationBodyRepresentativePointCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
@@ -98,10 +98,10 @@ export const CreateLocationResponse = zod.object({
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
-  "parentId": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
   "representativePoint": zod.object({
   "coordinates": zod.array(zod.number()).min(createLocationResponseRepresentativePointCoordinatesMin).max(createLocationResponseRepresentativePointCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
@@ -123,7 +123,7 @@ export const SuggestLocationBody = zod.object({
 
 export const SuggestLocationResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 })
 
@@ -131,7 +131,7 @@ export const SuggestLocationResponse = zod.object({
  * @summary Deletes the location with the provided id
  */
 export const DeleteLocationParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteLocationResponse = zod.void()
@@ -140,7 +140,7 @@ export const DeleteLocationResponse = zod.void()
  * @summary Returns location with the provided id
  */
 export const GetLocationParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const getLocationResponseAddressCountryRegExp = new RegExp('^[A-Za-z]{2}$');
@@ -162,10 +162,10 @@ export const GetLocationResponse = zod.object({
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
-  "parentId": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
   "representativePoint": zod.object({
   "coordinates": zod.array(zod.number()).min(getLocationResponseRepresentativePointCoordinatesMin).max(getLocationResponseRepresentativePointCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
@@ -179,7 +179,7 @@ export const GetLocationResponse = zod.object({
  * @summary Updates the location with the provided id
  */
 export const UpdateLocationParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateLocationBodyAddressCountryRegExp = new RegExp('^[A-Za-z]{2}$');
@@ -203,7 +203,7 @@ export const UpdateLocationBody = zod.object({
 }).optional().describe('The boundary of the location; omit for one whose extent nobody has established yet'),
   "name": zod.string().min(1).max(updateLocationBodyNameMax),
   "notes": zod.string().optional(),
-  "parentId": zod.string().optional().describe('The location this one sits inside; omit to move it to the top level'),
+  "parentId": zod.uuid().optional().describe('The location this one sits inside; omit to move it to the top level'),
   "representativePoint": zod.object({
   "coordinates": zod.array(zod.number()).min(updateLocationBodyRepresentativePointCoordinatesMin).max(updateLocationBodyRepresentativePointCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
@@ -229,10 +229,10 @@ export const UpdateLocationResponse = zod.object({
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
-  "parentId": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
   "representativePoint": zod.object({
   "coordinates": zod.array(zod.number()).min(updateLocationResponseRepresentativePointCoordinatesMin).max(updateLocationResponseRepresentativePointCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')
@@ -246,13 +246,13 @@ export const UpdateLocationResponse = zod.object({
  * @summary Updates the location status of the location with provided id
  */
 export const UpdateLocationStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateLocationStatusBody = zod.object({
   "devices": zod.object({
   "action": zod.enum(['move', 'decommission']),
-  "logicalLocationId": zod.string().optional().describe('Where the devices go; required with the move action')
+  "logicalLocationId": zod.uuid().optional().describe('Where the devices go; required with the move action')
 }).optional().describe('What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
@@ -276,10 +276,10 @@ export const UpdateLocationStatusResponse = zod.object({
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
-  "parentId": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
   "representativePoint": zod.object({
   "coordinates": zod.array(zod.number()).min(updateLocationStatusResponseRepresentativePointCoordinatesMin).max(updateLocationStatusResponseRepresentativePointCoordinatesMax).describe('A [longitude, latitude] position, optionally with elevation'),
   "type": zod.enum(['Point']).describe('GeoJSON geometry type')

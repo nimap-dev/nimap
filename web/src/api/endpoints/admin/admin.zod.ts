@@ -15,10 +15,10 @@ export const ListUsersResponseItem = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "email": zod.string(),
   "hasPassword": zod.boolean().describe('Whether the account has a password; single sign-on accounts may have none'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "identities": zod.array(zod.object({
   "email": zod.string().optional().describe('Email the issuer reported at the last login'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "issuer": zod.string().describe('OIDC issuer the account belongs to'),
   "lastLoginAt": zod.iso.datetime({"offset":true}).describe('When the account last logged in'),
   "linkedAt": zod.iso.datetime({"offset":true}).describe('When the account was first used to log in'),
@@ -53,10 +53,10 @@ export const CreateUserResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "email": zod.string(),
   "hasPassword": zod.boolean().describe('Whether the account has a password; single sign-on accounts may have none'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "identities": zod.array(zod.object({
   "email": zod.string().optional().describe('Email the issuer reported at the last login'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "issuer": zod.string().describe('OIDC issuer the account belongs to'),
   "lastLoginAt": zod.iso.datetime({"offset":true}).describe('When the account last logged in'),
   "linkedAt": zod.iso.datetime({"offset":true}).describe('When the account was first used to log in'),
@@ -72,7 +72,7 @@ export const CreateUserResponse = zod.object({
  * @summary Deletes the user account with the provided id
  */
 export const DeleteUserParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteUserResponse = zod.void()
@@ -81,7 +81,7 @@ export const DeleteUserResponse = zod.void()
  * @summary Returns the user account with the provided id
  */
 export const GetUserParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const GetUserResponse = zod.object({
@@ -89,10 +89,10 @@ export const GetUserResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "email": zod.string(),
   "hasPassword": zod.boolean().describe('Whether the account has a password; single sign-on accounts may have none'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "identities": zod.array(zod.object({
   "email": zod.string().optional().describe('Email the issuer reported at the last login'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "issuer": zod.string().describe('OIDC issuer the account belongs to'),
   "lastLoginAt": zod.iso.datetime({"offset":true}).describe('When the account last logged in'),
   "linkedAt": zod.iso.datetime({"offset":true}).describe('When the account was first used to log in'),
@@ -108,7 +108,7 @@ export const GetUserResponse = zod.object({
  * @summary Updates the username and email of the account with the provided id
  */
 export const UpdateUserParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateUserBodyUsernameMin = 3;
@@ -126,10 +126,10 @@ export const UpdateUserResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "email": zod.string(),
   "hasPassword": zod.boolean().describe('Whether the account has a password; single sign-on accounts may have none'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "identities": zod.array(zod.object({
   "email": zod.string().optional().describe('Email the issuer reported at the last login'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "issuer": zod.string().describe('OIDC issuer the account belongs to'),
   "lastLoginAt": zod.iso.datetime({"offset":true}).describe('When the account last logged in'),
   "linkedAt": zod.iso.datetime({"offset":true}).describe('When the account was first used to log in'),
@@ -146,8 +146,8 @@ export const UpdateUserResponse = zod.object({
  * @summary Unlinks a single sign-on account from the user
  */
 export const UnlinkUserIdentityParams = zod.object({
-  "id": zod.string(),
-  "identityId": zod.string()
+  "id": zod.uuid(),
+  "identityId": zod.uuid()
 })
 
 export const UnlinkUserIdentityResponse = zod.void()
@@ -156,7 +156,7 @@ export const UnlinkUserIdentityResponse = zod.void()
  * @summary Sets a new password on the account with the provided id
  */
 export const ResetUserPasswordParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const resetUserPasswordBodyNewPasswordMin = 8;
@@ -173,7 +173,7 @@ export const ResetUserPasswordResponse = zod.void()
  * @summary Changes the role of the account with the provided id
  */
 export const UpdateUserRoleParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateUserRoleBody = zod.object({
@@ -185,10 +185,10 @@ export const UpdateUserRoleResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "email": zod.string(),
   "hasPassword": zod.boolean().describe('Whether the account has a password; single sign-on accounts may have none'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "identities": zod.array(zod.object({
   "email": zod.string().optional().describe('Email the issuer reported at the last login'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "issuer": zod.string().describe('OIDC issuer the account belongs to'),
   "lastLoginAt": zod.iso.datetime({"offset":true}).describe('When the account last logged in'),
   "linkedAt": zod.iso.datetime({"offset":true}).describe('When the account was first used to log in'),

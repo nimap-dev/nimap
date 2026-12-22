@@ -26,10 +26,10 @@ export const UpdateAccountResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "email": zod.string(),
   "hasPassword": zod.boolean().describe('Whether the account has a password; single sign-on accounts may have none'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "identities": zod.array(zod.object({
   "email": zod.string().optional().describe('Email the issuer reported at the last login'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "issuer": zod.string().describe('OIDC issuer the account belongs to'),
   "lastLoginAt": zod.iso.datetime({"offset":true}).describe('When the account last logged in'),
   "linkedAt": zod.iso.datetime({"offset":true}).describe('When the account was first used to log in'),
@@ -93,7 +93,7 @@ export const UpdateAccountPreferencesResponse = zod.object({
 export const ListApiKeysResponseItem = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "expiresAt": zod.iso.datetime({"offset":true}).optional().describe('When the key stops working; absent never expires'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "lastUsedAt": zod.iso.datetime({"offset":true}).optional().describe('When the key last authenticated a request, to the minute'),
   "name": zod.string(),
   "prefix": zod.string().describe('The start of the key, to tell keys apart')
@@ -117,7 +117,7 @@ export const CreateApiKeyResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "expiresAt": zod.iso.datetime({"offset":true}).optional().describe('When the key stops working; absent never expires'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "lastUsedAt": zod.iso.datetime({"offset":true}).optional().describe('When the key last authenticated a request, to the minute'),
   "name": zod.string(),
   "prefix": zod.string().describe('The start of the key, to tell keys apart'),
@@ -128,7 +128,7 @@ export const CreateApiKeyResponse = zod.object({
  * @summary Revokes one of the current user's API keys
  */
 export const DeleteApiKeyParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteApiKeyResponse = zod.void()
@@ -151,10 +151,10 @@ export const LoginResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "email": zod.string(),
   "hasPassword": zod.boolean().describe('Whether the account has a password; single sign-on accounts may have none'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "identities": zod.array(zod.object({
   "email": zod.string().optional().describe('Email the issuer reported at the last login'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "issuer": zod.string().describe('OIDC issuer the account belongs to'),
   "lastLoginAt": zod.iso.datetime({"offset":true}).describe('When the account last logged in'),
   "linkedAt": zod.iso.datetime({"offset":true}).describe('When the account was first used to log in'),
@@ -179,10 +179,10 @@ export const GetCurrentUserResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "email": zod.string(),
   "hasPassword": zod.boolean().describe('Whether the account has a password; single sign-on accounts may have none'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "identities": zod.array(zod.object({
   "email": zod.string().optional().describe('Email the issuer reported at the last login'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "issuer": zod.string().describe('OIDC issuer the account belongs to'),
   "lastLoginAt": zod.iso.datetime({"offset":true}).describe('When the account last logged in'),
   "linkedAt": zod.iso.datetime({"offset":true}).describe('When the account was first used to log in'),

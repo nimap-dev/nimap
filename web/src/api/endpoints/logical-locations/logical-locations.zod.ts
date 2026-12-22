@@ -16,7 +16,7 @@ export const ListLogicalLocationsResponseItem = zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "deviceCount": zod.int().describe('Devices that are in this place now'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "isDefault": zod.boolean().describe('The place offered first when devices leave the map; exactly one place is the default'),
   "name": zod.string(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
@@ -40,7 +40,7 @@ export const CreateLogicalLocationResponse = zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "deviceCount": zod.int().describe('Devices that are in this place now'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "isDefault": zod.boolean().describe('The place offered first when devices leave the map; exactly one place is the default'),
   "name": zod.string(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
@@ -52,7 +52,7 @@ export const CreateLogicalLocationResponse = zod.object({
  * @summary Deletes the logical location with the provided id
  */
 export const DeleteLogicalLocationParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteLogicalLocationResponse = zod.void()
@@ -62,7 +62,7 @@ export const DeleteLogicalLocationResponse = zod.void()
  * @summary Renames the logical location with the provided id
  */
 export const UpdateLogicalLocationParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateLogicalLocationBodyNameMax = 100;
@@ -78,7 +78,7 @@ export const UpdateLogicalLocationResponse = zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "deviceCount": zod.int().describe('Devices that are in this place now'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "isDefault": zod.boolean().describe('The place offered first when devices leave the map; exactly one place is the default'),
   "name": zod.string(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
@@ -90,7 +90,7 @@ export const UpdateLogicalLocationResponse = zod.object({
  * @summary Makes the logical location with the provided id the default
  */
 export const SetDefaultLogicalLocationParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const SetDefaultLogicalLocationResponse = zod.object({
@@ -98,7 +98,7 @@ export const SetDefaultLogicalLocationResponse = zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "deviceCount": zod.int().describe('Devices that are in this place now'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "isDefault": zod.boolean().describe('The place offered first when devices leave the map; exactly one place is the default'),
   "name": zod.string(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
@@ -110,7 +110,7 @@ export const SetDefaultLogicalLocationResponse = zod.object({
  * @summary Updates the status of the logical location with the provided id
  */
 export const UpdateLogicalLocationStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateLogicalLocationStatusBody = zod.object({
@@ -122,7 +122,7 @@ export const UpdateLogicalLocationStatusResponse = zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "deviceCount": zod.int().describe('Devices that are in this place now'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "isDefault": zod.boolean().describe('The place offered first when devices leave the map; exactly one place is the default'),
   "name": zod.string(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),

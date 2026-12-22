@@ -20,6 +20,7 @@ export interface CreateFloorPlanVersionRequest {
   /**
      * The page of a PDF to draw the plan from; defaults to the first
      * @minimum 1
+     * @maximum 32767
      */
   page?: number;
   /** Place a DXF drawing drawn in S-JTSK (EPSG:5514) on the map by its coordinates */

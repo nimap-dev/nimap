@@ -14,6 +14,7 @@ nimap is configured with environment variables, set in the `environment` section
 | [`SERVICE_PORT`](#service_port) | `8080` | HTTP port inside the container |
 | [`SERVICE_MEDIA_DIR`](#service_media_dir) | `./data/media` | Directory for uploaded files |
 | [`SERVICE_AUTO_MIGRATE`](#service_auto_migrate) | `true` | Update the database schema on start |
+| [`SERVICE_EXPOSE_API_DOCS`](#service_expose_api_docs) | `false` | Serve the OpenAPI document and the API reference |
 | [`SERVICE_LOG_LEVEL`](#service_log_level) | `info` | How much to log |
 | [`SERVICE_LOG_FORMAT`](#service_log_format) | `text` | Log format |
 | [`SERVICE_BASE_URL`](#service_base_url) | — | Public URL of the instance; needed for single sign-on and QR labels |
@@ -58,6 +59,14 @@ Back it up together with the database, as the database only references the files
 `true` or `false`. Default: `true`.
 
 When enabled, nimap brings the database schema up to date on every start, including after an update to a newer image. Turn it off only if you want to run migrations manually with `/nimap migrate up`.
+
+## `SERVICE_EXPOSE_API_DOCS`
+
+`true` or `false`. Default: `false`.
+
+When enabled, nimap serves the OpenAPI document at `/api/openapi.json` (also `.yaml`) and a browsable API reference at `/api/docs`, both without signing in. Enable it when you build an integration against the [API](../../user/api-keys/); leave it off otherwise, so the instance does not publish a map of its API.
+
+The API itself works either way. The version of the server is shown in the user menu and returned by `GET /api/version` to anyone signed in.
 
 ## `SERVICE_LOG_LEVEL`
 

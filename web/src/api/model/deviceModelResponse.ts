@@ -43,6 +43,10 @@ export interface DeviceModelResponse {
   poeOutStandard?: DeviceModelResponsePoeOutStandard;
   /** Maximum power draw in watts */
   powerWattsMax?: number;
+  /**
+     * @minimum -32768
+     * @maximum 32767
+     */
   rackUnits?: number;
   status: DeviceModelResponseStatus;
   /** The model's tags, by name */

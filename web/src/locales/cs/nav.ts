@@ -17,6 +17,7 @@ export default {
   administration: 'Správa',
   manageUsers: 'Správa uživatelů',
   users: 'Uživatelé',
+  version: 'nimap {{version}}',
   palette: {
     placeholder: 'Hledat nebo přejít na…',
     empty: 'Nic nenalezeno.',

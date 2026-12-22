@@ -11,6 +11,7 @@ components:
           format: date-time
           type: string
         id:
+          format: uuid
           type: string
         lastUsedAt:
           description: When the key last authenticated a request, to the minute
@@ -63,6 +64,7 @@ components:
         caption:
           type: string
         id:
+          format: uuid
           type: string
       required:
         - id
@@ -145,6 +147,7 @@ components:
           format: int32
           type: integer
         id:
+          format: uuid
           type: string
         originalFilename:
           type: string
@@ -193,6 +196,7 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -226,8 +230,10 @@ components:
         footprint:
           $ref: "#/components/schemas/MultiPolygon"
         id:
+          format: uuid
           type: string
         locationId:
+          format: uuid
           type: string
         name:
           type: string
@@ -294,6 +300,7 @@ components:
           $ref: "#/components/schemas/MultiPolygon"
         locationId:
           description: The location this building stands in; omit for one that has not been placed yet
+          format: uuid
           type: string
         name:
           maxLength: 200
@@ -328,6 +335,7 @@ components:
           minimum: 1
           type: integer
         deviceTypeId:
+          format: uuid
           type: string
         displayName:
           description: A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC
@@ -345,6 +353,7 @@ components:
           minimum: 1
           type: integer
         manufacturerId:
+          format: uuid
           type: string
         mounting:
           enum:
@@ -399,6 +408,7 @@ components:
           type: integer
         rackUnits:
           format: int32
+          maximum: 32767
           minimum: 1
           type: integer
         status:
@@ -411,6 +421,7 @@ components:
         tagIds:
           description: Device model tags to put on the model
           items:
+            format: uuid
             type: string
           type: array
         variant:
@@ -445,9 +456,11 @@ components:
           type: string
         deviceModelId:
           description: Exactly one of deviceModelId and deviceTypeId; the type then comes from the model
+          format: uuid
           type: string
         deviceTypeId:
           description: Exactly one of deviceModelId and deviceTypeId; for a device without a model
+          format: uuid
           type: string
         hostname:
           description: DNS name; stored in lowercase
@@ -478,6 +491,7 @@ components:
         tagIds:
           description: Device tags to put on the device
           items:
+            format: uuid
             type: string
           type: array
       required:
@@ -510,6 +524,7 @@ components:
         page:
           description: The page of a PDF to draw the plan from; defaults to the first
           format: int32
+          maximum: 32767
           minimum: 1
           type: integer
         placeFromCoordinates:
@@ -517,6 +532,7 @@ components:
           type: boolean
         sourceAssetId:
           description: An uploaded PDF, SVG, DXF or image
+          format: uuid
           type: string
       required:
         - sourceAssetId
@@ -533,6 +549,7 @@ components:
           type: string
         buildingId:
           description: The building the floor belongs to; it cannot be changed later
+          format: uuid
           type: string
         elevation:
           description: Height of the floor level in metres
@@ -545,6 +562,8 @@ components:
         number:
           description: Unique within the building; 0 is usually the ground floor and basements are negative
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
         status:
           enum:
@@ -582,6 +601,7 @@ components:
           type: string
         parentId:
           description: The location this one sits inside; omit for a location that stands on its own
+          format: uuid
           type: string
         representativePoint:
           $ref: "#/components/schemas/Point"
@@ -613,6 +633,7 @@ components:
           type: string
         floorId:
           description: The floor the room is on; it cannot be changed later
+          format: uuid
           type: string
         name:
           maxLength: 200
@@ -627,6 +648,7 @@ components:
           $ref: "#/components/schemas/MultiPolygon"
           description: The shape of the room in [longitude, latitude]
         roomTypeId:
+          format: uuid
           type: string
         status:
           enum:
@@ -651,6 +673,7 @@ components:
           readOnly: true
           type: string
         buildingId:
+          format: uuid
           type: string
         description:
           type: string
@@ -661,6 +684,7 @@ components:
           type: string
         locationId:
           description: Where the subnet is used; at most one of locationId and buildingId
+          format: uuid
           type: string
         name:
           maxLength: 200
@@ -686,6 +710,7 @@ components:
             - archived
           type: string
         vlanId:
+          format: uuid
           type: string
       required:
         - prefix
@@ -826,6 +851,7 @@ components:
           format: date-time
           type: string
         id:
+          format: uuid
           type: string
         lastUsedAt:
           description: When the key last authenticated a request, to the minute
@@ -856,6 +882,7 @@ components:
           type: string
         logicalLocationId:
           description: Where the devices go; required with the move action
+          format: uuid
           type: string
       required:
         - action
@@ -866,6 +893,7 @@ components:
         displayName:
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -910,6 +938,7 @@ components:
           format: int32
           type: integer
         id:
+          format: uuid
           type: string
         manufacturer:
           $ref: "#/components/schemas/ManufacturerResponse"
@@ -962,6 +991,8 @@ components:
           type: integer
         rackUnits:
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
         status:
           enum:
@@ -1008,6 +1039,7 @@ components:
           $ref: "#/components/schemas/FloorRef"
           description: Set for a stay on a floor; missing for a stay in a logical location
         id:
+          format: uuid
           type: string
         logicalLocation:
           $ref: "#/components/schemas/LogicalLocationRef"
@@ -1072,6 +1104,7 @@ components:
         hostname:
           type: string
         id:
+          format: uuid
           type: string
         inventoryNumber:
           type: string
@@ -1143,6 +1176,7 @@ components:
           description: A lucide icon name
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -1151,6 +1185,8 @@ components:
           type: string
         sortOrder:
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
       required:
         - id
@@ -1230,6 +1266,7 @@ components:
           description: The shape of the room in [longitude, latitude], placed as the plan is
         overlapsRoomId:
           description: A room already on the floor that covers more than half of this one
+          format: uuid
           type: string
         statedArea:
           description: The square metres a label of the room states
@@ -1343,6 +1380,7 @@ components:
       properties:
         assetId:
           description: The image the map draws; the plan-small variant of the asset is at most 4096 pixels on its longest edge
+          format: uuid
           type: string
         height:
           format: int32
@@ -1359,6 +1397,7 @@ components:
       additionalProperties: false
       properties:
         assetId:
+          format: uuid
           type: string
         contentType:
           type: string
@@ -1367,6 +1406,8 @@ components:
         page:
           description: The page of a PDF the plan was drawn from
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
       required:
         - assetId
@@ -1395,10 +1436,12 @@ components:
           $ref: "#/components/schemas/FloorPlanDrawing"
           description: Present for a plan drawn from a DXF drawing
         floorId:
+          format: uuid
           type: string
         georeference:
           $ref: "#/components/schemas/FloorPlanGeoreference"
         id:
+          format: uuid
           type: string
         raster:
           $ref: "#/components/schemas/FloorPlanRaster"
@@ -1427,11 +1470,14 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           type: string
         number:
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
       required:
         - id
@@ -1458,12 +1504,15 @@ components:
           format: double
           type: number
         id:
+          format: uuid
           type: string
         name:
           type: string
         number:
           description: Order of the floor in its building; 0 is usually the ground floor and basements are negative
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
         roomCount:
           description: Rooms on the floor, whatever their status
@@ -1493,6 +1542,7 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           description: The name when the change was made; missing once the user or key is gone
@@ -1548,6 +1598,7 @@ components:
             - asset_attachments
           type: string
         parentId:
+          format: uuid
           type: string
         parentKind:
           enum:
@@ -1574,11 +1625,13 @@ components:
             - asset_attachments
           type: string
         recordId:
+          format: uuid
           type: string
         recordLabel:
           type: string
         requestId:
           description: Shared by every change of one request
+          format: uuid
           type: string
         user:
           $ref: "#/components/schemas/HistoryActor"
@@ -1672,6 +1725,7 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -1685,6 +1739,7 @@ components:
           description: Email the issuer reported at the last login
           type: string
         id:
+          format: uuid
           type: string
         issuer:
           description: OIDC issuer the account belongs to
@@ -1721,6 +1776,7 @@ components:
           $ref: "#/components/schemas/MultiPolygon"
           description: The shape of the room in [longitude, latitude]
         roomTypeId:
+          format: uuid
           type: string
       required:
         - name
@@ -1758,6 +1814,7 @@ components:
         ids:
           description: The created rooms, in the order they were given
           items:
+            format: uuid
             type: string
           type: array
       required:
@@ -1807,6 +1864,7 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -1832,12 +1890,14 @@ components:
           format: date-time
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
         notes:
           type: string
         parentId:
+          format: uuid
           type: string
         representativePoint:
           $ref: "#/components/schemas/Point"
@@ -1868,6 +1928,7 @@ components:
           description: Set on the places nimap starts with, until they are renamed; clients translate the name by it
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -1913,6 +1974,7 @@ components:
           format: int64
           type: integer
         id:
+          format: uuid
           type: string
         isDefault:
           description: The place offered first when devices leave the map; exactly one place is the default
@@ -1983,6 +2045,7 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2009,6 +2072,7 @@ components:
         tagIds:
           description: Manufacturer tags, replacing the ones it has; leave it out to keep them
           items:
+            format: uuid
             type: string
           type: array
         website:
@@ -2030,6 +2094,7 @@ components:
           format: date-time
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2063,6 +2128,7 @@ components:
           readOnly: true
           type: string
         logicalLocationId:
+          format: uuid
           type: string
       required:
         - logicalLocationId
@@ -2079,11 +2145,13 @@ components:
           type: string
         deviceIds:
           items:
+            format: uuid
             type: string
           maxItems: 500
           minItems: 1
           type: array
         logicalLocationId:
+          format: uuid
           type: string
       required:
         - deviceIds
@@ -2283,6 +2351,7 @@ components:
         deviceIds:
           description: Printed in this order
           items:
+            format: uuid
             type: string
           maxItems: 500
           minItems: 1
@@ -2333,6 +2402,7 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2365,6 +2435,7 @@ components:
         floor:
           $ref: "#/components/schemas/FloorRef"
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2406,6 +2477,7 @@ components:
           description: A lucide icon name
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2424,11 +2496,14 @@ components:
           description: A lucide icon name
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
         sortOrder:
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
       required:
         - id
@@ -2441,6 +2516,7 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2469,6 +2545,7 @@ components:
           description: The device or room type's icon
           type: string
         id:
+          format: uuid
           type: string
         kind:
           enum:
@@ -2545,12 +2622,14 @@ components:
           description: Put the device in whichever room of the floor covers the position, instead of giving roomId
           type: boolean
         floorId:
+          format: uuid
           type: string
         position:
           $ref: "#/components/schemas/Point"
           description: Where on the floor, in [longitude, latitude]; leave it out when only the room is known
         roomId:
           description: A room on the same floor; leave it out for a device on the floor but in no room
+          format: uuid
           type: string
       required:
         - floorId
@@ -2631,6 +2710,7 @@ components:
         code:
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2651,6 +2731,7 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2682,6 +2763,7 @@ components:
         gateway:
           type: string
         id:
+          format: uuid
           type: string
         location:
           $ref: "#/components/schemas/LocationRef"
@@ -2689,6 +2771,7 @@ components:
           type: string
         parentId:
           description: The smallest subnet that contains this one, worked out from the prefixes
+          format: uuid
           type: string
         prefix:
           description: The network in CIDR notation, such as 10.20.0.0/24
@@ -2788,6 +2871,7 @@ components:
           readOnly: true
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2819,6 +2903,7 @@ components:
             - pink
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
@@ -2861,6 +2946,7 @@ components:
           format: date-time
           type: string
         id:
+          format: uuid
           type: string
         kind:
           description: Which records the tag is for; each kind has a list of its own
@@ -2942,6 +3028,7 @@ components:
           $ref: "#/components/schemas/MultiPolygon"
         locationId:
           description: The location this building stands in; omit to detach it from the one it sits in now
+          format: uuid
           type: string
         name:
           maxLength: 200
@@ -2991,6 +3078,7 @@ components:
           minimum: 1
           type: integer
         deviceTypeId:
+          format: uuid
           type: string
         displayName:
           description: A friendlier name shown instead of the model name, such as hAP ax² for C52iG-5HaxD2HaxD-TC
@@ -3008,6 +3096,7 @@ components:
           minimum: 1
           type: integer
         manufacturerId:
+          format: uuid
           type: string
         mounting:
           enum:
@@ -3062,11 +3151,13 @@ components:
           type: integer
         rackUnits:
           format: int32
+          maximum: 32767
           minimum: 1
           type: integer
         tagIds:
           description: The model's tags, replacing the ones it has; leave it out to keep them
           items:
+            format: uuid
             type: string
           type: array
         variant:
@@ -3121,9 +3212,11 @@ components:
           type: string
         deviceModelId:
           description: Exactly one of deviceModelId and deviceTypeId; the type then comes from the model
+          format: uuid
           type: string
         deviceTypeId:
           description: Exactly one of deviceModelId and deviceTypeId; for a device without a model
+          format: uuid
           type: string
         hostname:
           description: DNS name; stored in lowercase
@@ -3147,6 +3240,7 @@ components:
         tagIds:
           description: The device's tags, replacing the ones it has; leave it out to keep them
           items:
+            format: uuid
             type: string
           type: array
       required:
@@ -3225,6 +3319,8 @@ components:
         number:
           description: Unique within the building; 0 is usually the ground floor and basements are negative
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
       required:
         - name
@@ -3276,6 +3372,7 @@ components:
           type: string
         parentId:
           description: The location this one sits inside; omit to move it to the top level
+          format: uuid
           type: string
         representativePoint:
           $ref: "#/components/schemas/Point"
@@ -3373,6 +3470,7 @@ components:
           $ref: "#/components/schemas/MultiPolygon"
           description: The shape of the room in [longitude, latitude]; omit to remove it
         roomTypeId:
+          format: uuid
           type: string
       required:
         - name
@@ -3411,6 +3509,7 @@ components:
           readOnly: true
           type: string
         buildingId:
+          format: uuid
           type: string
         description:
           type: string
@@ -3421,6 +3520,7 @@ components:
           type: string
         locationId:
           description: Where the subnet is used; at most one of locationId and buildingId
+          format: uuid
           type: string
         name:
           maxLength: 200
@@ -3439,6 +3539,7 @@ components:
             $ref: "#/components/schemas/ReservedRange"
           type: array
         vlanId:
+          format: uuid
           type: string
       required:
         - prefix
@@ -3609,6 +3710,7 @@ components:
           description: Whether the account has a password; single sign-on accounts may have none
           type: boolean
         id:
+          format: uuid
           type: string
         identities:
           description: Single sign-on accounts linked to this user
@@ -3645,11 +3747,14 @@ components:
       additionalProperties: false
       properties:
         id:
+          format: uuid
           type: string
         name:
           type: string
         number:
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
         status:
           enum:
@@ -3680,12 +3785,15 @@ components:
         description:
           type: string
         id:
+          format: uuid
           type: string
         name:
           type: string
         number:
           description: The VLAN ID, 1–4094
           format: int32
+          maximum: 32767
+          minimum: -32768
           type: integer
         status:
           enum:
@@ -3709,6 +3817,24 @@ components:
         - subnetCount
         - createdAt
         - updatedAt
+      type: object
+    VersionOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/api/schemas/VersionOutputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        version:
+          description: The release the server was built from, such as 0.1.0, or dev for a local build
+          examples:
+            - 0.1.0
+          type: string
+      required:
+        - version
       type: object
   securitySchemes:
     apiKey:
@@ -3782,6 +3908,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -3804,6 +3931,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -3830,6 +3958,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -3864,11 +3993,13 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
         - in: path
           name: identityId
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -3892,6 +4023,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -3921,6 +4053,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -3967,6 +4100,7 @@ paths:
           name: resourceId
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -4017,6 +4151,7 @@ paths:
           in: query
           name: resourceId
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -4053,6 +4188,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
         - explode: false
           in: query
@@ -4093,6 +4229,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -4121,6 +4258,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
         - description: The layers to draw; defaults to the visible ones
           explode: true
@@ -4160,6 +4298,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -4188,6 +4327,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
         - in: path
           name: page
@@ -4226,6 +4366,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -4399,6 +4540,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -4519,6 +4661,7 @@ paths:
           name: locationId
           schema:
             description: Only return buildings sitting in this location. Omit it to list buildings across every location.
+            format: uuid
             type: string
       responses:
         "200":
@@ -4576,6 +4719,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -4599,6 +4743,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -4626,6 +4771,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -4660,6 +4806,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -4751,6 +4898,7 @@ paths:
           name: deviceTypeId
           schema:
             description: Only return models of this device type. Omit it to list models of every type.
+            format: uuid
             type: string
         - description: Only return models made by this manufacturer. Omit it to list models of every manufacturer.
           explode: false
@@ -4758,6 +4906,7 @@ paths:
           name: manufacturerId
           schema:
             description: Only return models made by this manufacturer. Omit it to list models of every manufacturer.
+            format: uuid
             type: string
         - description: Only return models mounted this way. Omit it to list models however they are mounted.
           explode: false
@@ -4782,6 +4931,7 @@ paths:
           schema:
             description: Only return models with at least one of these tags.
             items:
+              format: uuid
               type: string
             type: array
       responses:
@@ -4841,6 +4991,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -4864,6 +5015,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -4891,6 +5043,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -4925,6 +5078,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -5006,6 +5160,7 @@ paths:
           name: deviceTypeId
           schema:
             description: Only return devices of this type, whether it comes from their model or not.
+            format: uuid
             type: string
         - description: Only return devices of this model.
           explode: false
@@ -5013,6 +5168,7 @@ paths:
           name: deviceModelId
           schema:
             description: Only return devices of this model.
+            format: uuid
             type: string
         - description: Only return devices whose model this manufacturer makes.
           explode: false
@@ -5020,6 +5176,7 @@ paths:
           name: manufacturerId
           schema:
             description: Only return devices whose model this manufacturer makes.
+            format: uuid
             type: string
         - description: Only return devices placed on this floor.
           explode: false
@@ -5027,6 +5184,7 @@ paths:
           name: floorId
           schema:
             description: Only return devices placed on this floor.
+            format: uuid
             type: string
         - description: Only return devices placed in this room.
           explode: false
@@ -5034,6 +5192,7 @@ paths:
           name: roomId
           schema:
             description: Only return devices placed in this room.
+            format: uuid
             type: string
         - description: Only return devices placed in this building.
           explode: false
@@ -5041,6 +5200,7 @@ paths:
           name: buildingId
           schema:
             description: Only return devices placed in this building.
+            format: uuid
             type: string
         - description: Only return devices that are on a floor, in a logical location, or with no known place; any of those given.
           explode: false
@@ -5062,6 +5222,7 @@ paths:
           schema:
             description: Only return devices in one of these logical locations. Together with placement, a device matching either is returned.
             items:
+              format: uuid
               type: string
             type: array
         - description: Only return devices with at least one of these tags.
@@ -5071,6 +5232,7 @@ paths:
           schema:
             description: Only return devices with at least one of these tags.
             items:
+              format: uuid
               type: string
             type: array
       responses:
@@ -5156,6 +5318,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -5179,6 +5342,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -5206,6 +5370,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -5241,6 +5406,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -5276,6 +5442,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -5300,6 +5467,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -5335,6 +5503,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -5365,6 +5534,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -5415,6 +5585,7 @@ paths:
           name: buildingId
           schema:
             description: Only return the floors of this building.
+            format: uuid
             type: string
       responses:
         "200":
@@ -5473,6 +5644,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -5496,6 +5668,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -5523,6 +5696,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -5557,6 +5731,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -5587,6 +5762,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -5622,6 +5798,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -5656,6 +5833,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -5693,6 +5871,7 @@ paths:
           name: recordId
           schema:
             description: A record; its child records' changes, such as a floor's rooms, are included. Without it the history of all records is listed, which only an administrator may do.
+            format: uuid
             type: string
         - explode: false
           in: query
@@ -5725,6 +5904,7 @@ paths:
           in: query
           name: userId
           schema:
+            format: uuid
             type: string
         - explode: false
           in: query
@@ -5739,6 +5919,7 @@ paths:
           in: query
           name: requestId
           schema:
+            format: uuid
             type: string
         - description: Changes at or after this time
           explode: false
@@ -5836,6 +6017,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -5958,6 +6140,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -5981,6 +6164,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -6008,6 +6192,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -6042,6 +6227,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -6129,6 +6315,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -6153,6 +6340,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -6188,6 +6376,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -6217,6 +6406,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -6254,6 +6444,7 @@ paths:
           schema:
             description: Only return manufacturers with at least one of these tags.
             items:
+              format: uuid
               type: string
             type: array
       responses:
@@ -6313,6 +6504,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -6336,6 +6528,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -6363,6 +6556,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -6398,6 +6592,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -6421,6 +6616,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -6450,6 +6646,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -6479,6 +6676,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
         - description: Layers whose closed shapes are room outlines
           explode: true
@@ -6537,6 +6735,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -6611,6 +6810,7 @@ paths:
           name: floorId
           schema:
             description: Only return the rooms on this floor.
+            format: uuid
             type: string
         - description: Only return the rooms in this building, on any of its floors.
           explode: false
@@ -6618,6 +6818,7 @@ paths:
           name: buildingId
           schema:
             description: Only return the rooms in this building, on any of its floors.
+            format: uuid
             type: string
         - description: Only return rooms of this type.
           explode: false
@@ -6625,6 +6826,7 @@ paths:
           name: roomTypeId
           schema:
             description: Only return rooms of this type.
+            format: uuid
             type: string
       responses:
         "200":
@@ -6683,6 +6885,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -6706,6 +6909,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -6733,6 +6937,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -6767,6 +6972,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -6876,6 +7082,7 @@ paths:
           name: vlanId
           schema:
             description: Only return subnets on this VLAN.
+            format: uuid
             type: string
       responses:
         "200":
@@ -6959,6 +7166,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -6982,6 +7190,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -7009,6 +7218,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -7044,6 +7254,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -7074,6 +7285,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -7172,6 +7384,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -7196,6 +7409,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -7222,6 +7436,28 @@ paths:
       summary: Renames or recolours the tag with the provided id
       tags:
         - tags
+  /api/version:
+    get:
+      operationId: get-version
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionOutputBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+        - apiKey: []
+      summary: Return the version of the server
+      tags:
+        - version
   /api/vlans:
     get:
       operationId: list-vlans
@@ -7297,6 +7533,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "204":
@@ -7320,6 +7557,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -7347,6 +7585,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:
@@ -7381,6 +7620,7 @@ paths:
           name: id
           required: true
           schema:
+            format: uuid
             type: string
       requestBody:
         content:

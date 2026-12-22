@@ -12,20 +12,25 @@ import * as zod from 'zod';
  */
 export const ListFloorsQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active.'),
-  "buildingId": zod.string().optional().describe('Only return the floors of this building.')
+  "buildingId": zod.uuid().optional().describe('Only return the floors of this building.')
 })
+
+export const listFloorsResponseNumberMin = -32768;
+export const listFloorsResponseNumberMax = 32767;
+
+
 
 export const ListFloorsResponseItem = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "elevation": zod.number().optional().describe('Height of the floor level in metres'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
+  "number": zod.int().min(listFloorsResponseNumberMin).max(listFloorsResponseNumberMax).describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
   "roomCount": zod.int().describe('Rooms on the floor, whatever their status'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -37,27 +42,35 @@ export const ListFloorsResponse = zod.array(ListFloorsResponseItem)
  */
 export const createFloorBodyNameMax = 200;
 
+export const createFloorBodyNumberMin = -32768;
+export const createFloorBodyNumberMax = 32767;
+
 
 
 export const CreateFloorBody = zod.object({
-  "buildingId": zod.string().describe('The building the floor belongs to; it cannot be changed later'),
+  "buildingId": zod.uuid().describe('The building the floor belongs to; it cannot be changed later'),
   "elevation": zod.number().optional().describe('Height of the floor level in metres'),
   "name": zod.string().min(1).max(createFloorBodyNameMax),
-  "number": zod.int().describe('Unique within the building; 0 is usually the ground floor and basements are negative'),
+  "number": zod.int().min(createFloorBodyNumberMin).max(createFloorBodyNumberMax).describe('Unique within the building; 0 is usually the ground floor and basements are negative'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
+
+export const createFloorResponseNumberMin = -32768;
+export const createFloorResponseNumberMax = 32767;
+
+
 
 export const CreateFloorResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "elevation": zod.number().optional().describe('Height of the floor level in metres'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
+  "number": zod.int().min(createFloorResponseNumberMin).max(createFloorResponseNumberMax).describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
   "roomCount": zod.int().describe('Rooms on the floor, whatever their status'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -68,7 +81,7 @@ export const CreateFloorResponse = zod.object({
  * @summary Deletes the floor with the provided id
  */
 export const DeleteFloorParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteFloorResponse = zod.void()
@@ -77,20 +90,25 @@ export const DeleteFloorResponse = zod.void()
  * @summary Returns the floor with the provided id
  */
 export const GetFloorParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
+
+export const getFloorResponseNumberMin = -32768;
+export const getFloorResponseNumberMax = 32767;
+
+
 
 export const GetFloorResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "elevation": zod.number().optional().describe('Height of the floor level in metres'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
+  "number": zod.int().min(getFloorResponseNumberMin).max(getFloorResponseNumberMax).describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
   "roomCount": zod.int().describe('Rooms on the floor, whatever their status'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -100,30 +118,38 @@ export const GetFloorResponse = zod.object({
  * @summary Updates the floor with the provided id
  */
 export const UpdateFloorParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateFloorBodyNameMax = 200;
+
+export const updateFloorBodyNumberMin = -32768;
+export const updateFloorBodyNumberMax = 32767;
 
 
 
 export const UpdateFloorBody = zod.object({
   "elevation": zod.number().optional().describe('Height of the floor level in metres'),
   "name": zod.string().min(1).max(updateFloorBodyNameMax),
-  "number": zod.int().describe('Unique within the building; 0 is usually the ground floor and basements are negative')
+  "number": zod.int().min(updateFloorBodyNumberMin).max(updateFloorBodyNumberMax).describe('Unique within the building; 0 is usually the ground floor and basements are negative')
 })
+
+export const updateFloorResponseNumberMin = -32768;
+export const updateFloorResponseNumberMax = 32767;
+
+
 
 export const UpdateFloorResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "elevation": zod.number().optional().describe('Height of the floor level in metres'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
+  "number": zod.int().min(updateFloorResponseNumberMin).max(updateFloorResponseNumberMax).describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
   "roomCount": zod.int().describe('Rooms on the floor, whatever their status'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -133,28 +159,33 @@ export const UpdateFloorResponse = zod.object({
  * @summary Updates the status of the floor with the provided id
  */
 export const UpdateFloorStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateFloorStatusBody = zod.object({
   "devices": zod.object({
   "action": zod.enum(['move', 'decommission']),
-  "logicalLocationId": zod.string().optional().describe('Where the devices go; required with the move action')
+  "logicalLocationId": zod.uuid().optional().describe('Where the devices go; required with the move action')
 }).optional().describe('What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
 
+export const updateFloorStatusResponseNumberMin = -32768;
+export const updateFloorStatusResponseNumberMax = 32767;
+
+
+
 export const UpdateFloorStatusResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "elevation": zod.number().optional().describe('Height of the floor level in metres'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
+  "number": zod.int().min(updateFloorStatusResponseNumberMin).max(updateFloorStatusResponseNumberMax).describe('Order of the floor in its building; 0 is usually the ground floor and basements are negative'),
   "roomCount": zod.int().describe('Rooms on the floor, whatever their status'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "updatedAt": zod.iso.datetime({"offset":true})

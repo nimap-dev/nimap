@@ -26,23 +26,23 @@ export const SearchQueryParams = zod.object({
 
 export const SearchResponseItem = zod.object({
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional().describe('Where the record is: a device\'s current building, a floor\'s or room\'s building'),
   "code": zod.string().optional().describe('A device\'s short code, a room\'s number or a VLAN\'s ID'),
   "color": zod.string().optional().describe('The device type\'s or tag\'s color'),
   "detail": zod.string().optional().describe('A short second line: a device\'s model, a building\'s location, a model\'s manufacturer or a subnet\'s name'),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "icon": zod.string().optional().describe('The device or room type\'s icon'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "kind": zod.enum(['device', 'location', 'building', 'floor', 'room', 'deviceModel', 'manufacturer', 'vlan', 'subnet', 'tag']),
   "matchedField": zod.enum(['name', 'code', 'ip', 'serialNumber', 'inventoryNumber', 'physicalLabel', 'hostname', 'model', 'manufacturer', 'address', 'number', 'partNumber', 'prefix', 'contains']).describe('Which field matched; contains means the subnet holds the searched address'),
   "matchedValue": zod.string().describe('That field\'s value'),
   "room": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']).optional().describe('Absent for records without a lifecycle, such as manufacturers and tags'),

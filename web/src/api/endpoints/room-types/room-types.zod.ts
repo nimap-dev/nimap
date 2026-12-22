@@ -10,12 +10,17 @@ import * as zod from 'zod';
 /**
  * @summary Returns all room types
  */
+export const listRoomTypesResponseSortOrderMin = -32768;
+export const listRoomTypesResponseSortOrderMax = 32767;
+
+
+
 export const ListRoomTypesResponseItem = zod.object({
   "code": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(listRoomTypesResponseSortOrderMin).max(listRoomTypesResponseSortOrderMax)
 })
 export const ListRoomTypesResponse = zod.array(ListRoomTypesResponseItem)
 

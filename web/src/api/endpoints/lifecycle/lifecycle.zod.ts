@@ -13,7 +13,7 @@ import * as zod from 'zod';
  */
 export const GetSpaceImpactQueryParams = zod.object({
   "kind": zod.enum(['location', 'building', 'floor', 'room']),
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const GetSpaceImpactResponse = zod.object({

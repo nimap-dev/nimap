@@ -12,7 +12,7 @@ import * as zod from 'zod';
  * @summary Creates many active rooms on the floor with the provided id at once
  */
 export const ImportRoomsParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const importRoomsBodyRoomsItemNameMax = 200;
@@ -29,13 +29,13 @@ export const ImportRoomsBody = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }).describe('The shape of the room in [longitude, latitude]'),
-  "roomTypeId": zod.string().optional()
+  "roomTypeId": zod.uuid().optional()
 })).min(1).max(importRoomsBodyRoomsMax)
 })
 
 export const ImportRoomsResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
-  "ids": zod.array(zod.string()).describe('The created rooms, in the order they were given')
+  "ids": zod.array(zod.uuid()).describe('The created rooms, in the order they were given')
 })
 
 /**
@@ -43,26 +43,31 @@ export const ImportRoomsResponse = zod.object({
  */
 export const ListRoomsQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active.'),
-  "floorId": zod.string().optional().describe('Only return the rooms on this floor.'),
-  "buildingId": zod.string().optional().describe('Only return the rooms in this building, on any of its floors.'),
-  "roomTypeId": zod.string().optional().describe('Only return rooms of this type.')
+  "floorId": zod.uuid().optional().describe('Only return the rooms on this floor.'),
+  "buildingId": zod.uuid().optional().describe('Only return the rooms in this building, on any of its floors.'),
+  "roomTypeId": zod.uuid().optional().describe('Only return rooms of this type.')
 })
+
+export const listRoomsResponseFloorNumberMin = -32768;
+export const listRoomsResponseFloorNumberMax = 32767;
+
+
 
 export const ListRoomsResponseItem = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "department": zod.string().optional().describe('Department or person responsible for the room'),
   "description": zod.string().optional(),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(listRoomsResponseFloorNumberMin).max(listRoomsResponseFloorNumberMax)
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "number": zod.string().optional().describe('The room number as it is written on the door'),
@@ -73,7 +78,7 @@ export const ListRoomsResponseItem = zod.object({
   "roomType": zod.object({
   "code": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
@@ -91,7 +96,7 @@ export const createRoomBodyNameMax = 200;
 export const CreateRoomBody = zod.object({
   "department": zod.string().optional().describe('Department or person responsible for the room'),
   "description": zod.string().optional(),
-  "floorId": zod.string().describe('The floor the room is on; it cannot be changed later'),
+  "floorId": zod.uuid().describe('The floor the room is on; it cannot be changed later'),
   "name": zod.string().min(1).max(createRoomBodyNameMax),
   "notes": zod.string().optional(),
   "number": zod.string().optional().describe('The room number as it is written on the door'),
@@ -99,25 +104,30 @@ export const CreateRoomBody = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }).optional().describe('The shape of the room in [longitude, latitude]'),
-  "roomTypeId": zod.string().optional(),
+  "roomTypeId": zod.uuid().optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
+
+export const createRoomResponseFloorNumberMin = -32768;
+export const createRoomResponseFloorNumberMax = 32767;
+
+
 
 export const CreateRoomResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "department": zod.string().optional().describe('Department or person responsible for the room'),
   "description": zod.string().optional(),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(createRoomResponseFloorNumberMin).max(createRoomResponseFloorNumberMax)
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "number": zod.string().optional().describe('The room number as it is written on the door'),
@@ -128,7 +138,7 @@ export const CreateRoomResponse = zod.object({
   "roomType": zod.object({
   "code": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
@@ -140,7 +150,7 @@ export const CreateRoomResponse = zod.object({
  * @summary Deletes the room with the provided id
  */
 export const DeleteRoomParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteRoomResponse = zod.void()
@@ -149,24 +159,29 @@ export const DeleteRoomResponse = zod.void()
  * @summary Returns the room with the provided id
  */
 export const GetRoomParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
+
+export const getRoomResponseFloorNumberMin = -32768;
+export const getRoomResponseFloorNumberMax = 32767;
+
+
 
 export const GetRoomResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "department": zod.string().optional().describe('Department or person responsible for the room'),
   "description": zod.string().optional(),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(getRoomResponseFloorNumberMin).max(getRoomResponseFloorNumberMax)
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "number": zod.string().optional().describe('The room number as it is written on the door'),
@@ -177,7 +192,7 @@ export const GetRoomResponse = zod.object({
   "roomType": zod.object({
   "code": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
@@ -188,7 +203,7 @@ export const GetRoomResponse = zod.object({
  * @summary Updates the room with the provided id
  */
 export const UpdateRoomParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateRoomBodyNameMax = 200;
@@ -205,24 +220,29 @@ export const UpdateRoomBody = zod.object({
   "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).describe('An array of polygons, each an array of linear rings of [longitude, latitude] positions; a ring\'s first entry is its exterior boundary and the rest are holes'),
   "type": zod.enum(['MultiPolygon']).describe('GeoJSON geometry type')
 }).optional().describe('The shape of the room in [longitude, latitude]; omit to remove it'),
-  "roomTypeId": zod.string().optional()
+  "roomTypeId": zod.uuid().optional()
 })
+
+export const updateRoomResponseFloorNumberMin = -32768;
+export const updateRoomResponseFloorNumberMax = 32767;
+
+
 
 export const UpdateRoomResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "department": zod.string().optional().describe('Department or person responsible for the room'),
   "description": zod.string().optional(),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(updateRoomResponseFloorNumberMin).max(updateRoomResponseFloorNumberMax)
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "number": zod.string().optional().describe('The room number as it is written on the door'),
@@ -233,7 +253,7 @@ export const UpdateRoomResponse = zod.object({
   "roomType": zod.object({
   "code": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
@@ -244,32 +264,37 @@ export const UpdateRoomResponse = zod.object({
  * @summary Updates the status of the room with the provided id
  */
 export const UpdateRoomStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateRoomStatusBody = zod.object({
   "devices": zod.object({
   "action": zod.enum(['move', 'decommission']),
-  "logicalLocationId": zod.string().optional().describe('Where the devices go; required with the move action')
+  "logicalLocationId": zod.uuid().optional().describe('Where the devices go; required with the move action')
 }).optional().describe('What happens to the devices placed inside when the new status is decommissioned or archived; required while there are any'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
 
+export const updateRoomStatusResponseFloorNumberMin = -32768;
+export const updateRoomStatusResponseFloorNumberMax = 32767;
+
+
+
 export const UpdateRoomStatusResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "building": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }),
   "createdAt": zod.iso.datetime({"offset":true}),
   "department": zod.string().optional().describe('Department or person responsible for the room'),
   "description": zod.string().optional(),
   "floor": zod.object({
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int()
+  "number": zod.int().min(updateRoomStatusResponseFloorNumberMin).max(updateRoomStatusResponseFloorNumberMax)
 }),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "notes": zod.string().optional(),
   "number": zod.string().optional().describe('The room number as it is written on the door'),
@@ -280,7 +305,7 @@ export const UpdateRoomStatusResponse = zod.object({
   "roomType": zod.object({
   "code": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string()
 }).optional(),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),

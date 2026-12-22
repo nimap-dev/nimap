@@ -16,7 +16,11 @@ export interface FloorResponse {
   elevation?: number;
   id: string;
   name: string;
-  /** Order of the floor in its building; 0 is usually the ground floor and basements are negative */
+  /**
+     * Order of the floor in its building; 0 is usually the ground floor and basements are negative
+     * @minimum -32768
+     * @maximum 32767
+     */
   number: number;
   /** Rooms on the floor, whatever their status */
   roomCount: number;

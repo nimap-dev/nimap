@@ -8,5 +8,9 @@
 export interface FloorRef {
   id: string;
   name: string;
+  /**
+     * @minimum -32768
+     * @maximum 32767
+     */
   number: number;
 }

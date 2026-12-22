@@ -10,15 +10,20 @@ import * as zod from 'zod';
 /**
  * @summary Returns all device types.
  */
+export const listDeviceTypesResponseSortOrderMin = -32768;
+export const listDeviceTypesResponseSortOrderMax = 32767;
+
+
+
 export const ListDeviceTypesResponseItem = zod.object({
   "code": zod.string(),
   "codePrefix": zod.string().describe('Fixed prefix of the codes of devices of this type, such as SW'),
   "color": zod.string(),
   "icon": zod.string().describe('A lucide icon name'),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
   "nextCode": zod.string().optional().describe('The code the next device of this type would get, such as SW-004; only in the type list, and a preview: the number is taken when a device is created'),
-  "sortOrder": zod.int()
+  "sortOrder": zod.int().min(listDeviceTypesResponseSortOrderMin).max(listDeviceTypesResponseSortOrderMax)
 })
 export const ListDeviceTypesResponse = zod.array(ListDeviceTypesResponseItem)
 

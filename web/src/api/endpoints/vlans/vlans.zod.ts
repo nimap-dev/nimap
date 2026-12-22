@@ -14,13 +14,18 @@ export const ListVlansQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active.')
 })
 
+export const listVlansResponseNumberMin = -32768;
+export const listVlansResponseNumberMax = 32767;
+
+
+
 export const ListVlansResponseItem = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('The VLAN ID, 1–4094'),
+  "number": zod.int().min(listVlansResponseNumberMin).max(listVlansResponseNumberMax).describe('The VLAN ID, 1–4094'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnetCount": zod.int().describe('How many subnets are on the VLAN'),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -43,13 +48,18 @@ export const CreateVlanBody = zod.object({
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
 
+export const createVlanResponseNumberMin = -32768;
+export const createVlanResponseNumberMax = 32767;
+
+
+
 export const CreateVlanResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('The VLAN ID, 1–4094'),
+  "number": zod.int().min(createVlanResponseNumberMin).max(createVlanResponseNumberMax).describe('The VLAN ID, 1–4094'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnetCount": zod.int().describe('How many subnets are on the VLAN'),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -60,7 +70,7 @@ export const CreateVlanResponse = zod.object({
  * @summary Deletes the VLAN with the provided id
  */
 export const DeleteVlanParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const DeleteVlanResponse = zod.void()
@@ -69,16 +79,21 @@ export const DeleteVlanResponse = zod.void()
  * @summary Returns the VLAN with the provided id
  */
 export const GetVlanParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
+
+export const getVlanResponseNumberMin = -32768;
+export const getVlanResponseNumberMax = 32767;
+
+
 
 export const GetVlanResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('The VLAN ID, 1–4094'),
+  "number": zod.int().min(getVlanResponseNumberMin).max(getVlanResponseNumberMax).describe('The VLAN ID, 1–4094'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnetCount": zod.int().describe('How many subnets are on the VLAN'),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -88,7 +103,7 @@ export const GetVlanResponse = zod.object({
  * @summary Updates the VLAN with the provided id
  */
 export const UpdateVlanParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const updateVlanBodyNameMax = 200;
@@ -103,13 +118,18 @@ export const UpdateVlanBody = zod.object({
   "number": zod.int().min(1).max(updateVlanBodyNumberMax).describe('The VLAN ID, unique in the instance')
 })
 
+export const updateVlanResponseNumberMin = -32768;
+export const updateVlanResponseNumberMax = 32767;
+
+
+
 export const UpdateVlanResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('The VLAN ID, 1–4094'),
+  "number": zod.int().min(updateVlanResponseNumberMin).max(updateVlanResponseNumberMax).describe('The VLAN ID, 1–4094'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnetCount": zod.int().describe('How many subnets are on the VLAN'),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -119,20 +139,25 @@ export const UpdateVlanResponse = zod.object({
  * @summary Updates the status of the VLAN with the provided id
  */
 export const UpdateVlanStatusParams = zod.object({
-  "id": zod.string()
+  "id": zod.uuid()
 })
 
 export const UpdateVlanStatusBody = zod.object({
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived'])
 })
 
+export const updateVlanStatusResponseNumberMin = -32768;
+export const updateVlanStatusResponseNumberMax = 32767;
+
+
+
 export const UpdateVlanStatusResponse = zod.object({
   "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "description": zod.string().optional(),
-  "id": zod.string(),
+  "id": zod.uuid(),
   "name": zod.string(),
-  "number": zod.int().describe('The VLAN ID, 1–4094'),
+  "number": zod.int().min(updateVlanStatusResponseNumberMin).max(updateVlanStatusResponseNumberMax).describe('The VLAN ID, 1–4094'),
   "status": zod.enum(['planned', 'active', 'decommissioned', 'archived']),
   "subnetCount": zod.int().describe('How many subnets are on the VLAN'),
   "updatedAt": zod.iso.datetime({"offset":true})

@@ -15,6 +15,10 @@ export interface UpdateFloorRequest {
      * @maxLength 200
      */
   name: string;
-  /** Unique within the building; 0 is usually the ground floor and basements are negative */
+  /**
+     * Unique within the building; 0 is usually the ground floor and basements are negative
+     * @minimum -32768
+     * @maximum 32767
+     */
   number: number;
 }

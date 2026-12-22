@@ -222,6 +222,7 @@ export * from './uploadAssetParams.ts';
 export * from './uploadAssetResourceType.ts';
 export * from './user.ts';
 export * from './userRole.ts';
+export * from './versionOutputBody.ts';
 export * from './vLANRef.ts';
 export * from './vLANRefStatus.ts';
 export * from './vLANResponse.ts';
