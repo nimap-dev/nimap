@@ -4,6 +4,7 @@ import {
   Building2,
   ChevronRight,
   Command,
+  Ellipsis,
   Factory,
   LandPlot,
   Map,
@@ -18,13 +19,14 @@ import {
 } from 'lucide-react'
 
 import { CommandPalette } from '@/components/command-palette'
-import { NavUser } from '@/components/nav-user'
+import { NavUser, UserMenuItems } from '@/components/nav-user'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
@@ -37,8 +39,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from '@/components/ui/sidebar'
+import { useAuth } from '#/lib/auth'
 import { cn } from '@/lib/utils'
 import { Link, useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -116,6 +118,10 @@ const navMain = [
   },
 ] as const
 
+type NavEntry = (typeof navMain)[number]
+type NavGroup = Extract<NavEntry, { children: unknown }>
+type NavLink = Exclude<NavEntry, NavGroup> | NavGroup['children'][number]
+
 /**
  * Whether the page at `pathname` belongs under the nav entry `to`. Floors and
  * rooms belong to buildings, and an entry with a longer match elsewhere in
@@ -139,132 +145,230 @@ function isUnder(pathname: string, to: string, others: readonly string[]) {
   return matches(to) || (sections[to] ?? []).some(matches)
 }
 
-// A rail down the left on desktop, a bottom bar on mobile: same items, and the
-// logo drops out where the bar has no room for it.
+/** A rail down the left on desktop, a bottom bar on mobile. */
 export function AppSidebarNav() {
-  const { isMobile } = useSidebar()
   const { t } = useTranslation('nav')
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false)
   const pathname = useLocation({ select: (location) => location.pathname })
 
   return (
-    <Sidebar
-      collapsible="none"
-      className="order-last h-16 w-full shrink-0 flex-row items-center justify-around border-t md:order-0 md:h-svh md:w-[calc(var(--sidebar-width-icon)+1px)]! md:flex-col md:items-stretch md:justify-start md:border-t-0 md:border-r"
-    >
-      <SidebarHeader className="hidden md:flex">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              className="md:h-8 md:p-0"
-              tooltip={{
-                children: `${t('commandPalette')} ⌘K`,
-                hidden: false,
-              }}
-              onClick={() => setCommandPaletteOpen(true)}
-            >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <Command className="size-4" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">NIMAP</span>
-              </div>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
+    <>
+      <Sidebar
+        collapsible="none"
+        className="hidden h-svh w-[calc(var(--sidebar-width-icon)+1px)]! shrink-0 border-r md:flex"
+      >
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                size="lg"
+                className="h-8 p-0"
+                tooltip={{
+                  children: `${t('commandPalette')} ⌘K`,
+                  hidden: false,
+                }}
+                onClick={() => setCommandPaletteOpen(true)}
+              >
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                  <Command className="size-4" />
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-medium">NIMAP</span>
+                </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {navMain.map((item) => (
+                  <SidebarMenuItem key={item.to}>
+                    {'children' in item ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          openOnHover
+                          delay={50}
+                          closeDelay={150}
+                          render={
+                            <SidebarMenuButton
+                              isActive={isUnder(pathname, item.to, [])}
+                              className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
+                            />
+                          }
+                        >
+                          <item.icon />
+                          <span>{t(item.title)}</span>
+                          <ChevronRight className="ml-auto" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          className="min-w-48"
+                          side="right"
+                          align="start"
+                          sideOffset={8}
+                        >
+                          <DropdownMenuGroup>
+                            <DropdownMenuLabel>
+                              {t(item.title)}
+                            </DropdownMenuLabel>
+                            {item.children.map((child) => (
+                              <DropdownMenuItem
+                                key={child.to}
+                                render={<Link to={child.to} />}
+                                className={cn(
+                                  isUnder(
+                                    pathname,
+                                    child.to,
+                                    item.children.map((other) => other.to),
+                                  ) && 'bg-accent font-medium',
+                                )}
+                              >
+                                <child.icon />
+                                {t(child.title)}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    ) : (
+                      <SidebarMenuButton
+                        isActive={isUnder(pathname, item.to, [])}
+                        tooltip={{
+                          children: t(item.title),
+                          hidden: false,
+                        }}
+                        render={<Link to={item.to} />}
+                      >
+                        <item.icon />
+                        <span>{t(item.title)}</span>
+                      </SidebarMenuButton>
+                    )}
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter>
+          <NavUser />
+        </SidebarFooter>
+      </Sidebar>
+      <MobileNav onSearch={() => setCommandPaletteOpen(true)} />
       <CommandPalette
         open={commandPaletteOpen}
         onOpenChange={setCommandPaletteOpen}
       />
-      <SidebarContent className="flex-none md:flex-1">
-        <SidebarGroup className="p-0 md:p-2">
-          <SidebarGroupContent className="px-1.5 md:px-0">
-            <SidebarMenu className="flex-row gap-1 md:flex-col md:gap-0">
-              <SidebarMenuItem className="md:hidden">
-                <SidebarMenuButton
-                  className="size-11 justify-center p-0 [&_svg]:size-6"
-                  onClick={() => setCommandPaletteOpen(true)}
-                >
-                  <Search />
-                  <span className="sr-only">{t('palette.search')}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              {navMain.map((item) => (
-                <SidebarMenuItem key={item.to}>
-                  {'children' in item ? (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        openOnHover
-                        delay={50}
-                        closeDelay={150}
-                        render={
-                          <SidebarMenuButton
-                            isActive={isUnder(pathname, item.to, [])}
-                            className="size-11 justify-center p-0 max-md:[&_svg]:size-6 data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground md:h-8 md:w-full md:justify-start md:px-2"
-                          />
-                        }
-                      >
-                        <item.icon />
-                        <span className="sr-only md:not-sr-only">
-                          {t(item.title)}
-                        </span>
-                        <ChevronRight className="ml-auto hidden md:block" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        className="min-w-48"
-                        side={isMobile ? 'top' : 'right'}
-                        align={isMobile ? 'center' : 'start'}
-                        sideOffset={8}
-                      >
-                        <DropdownMenuGroup>
-                          <DropdownMenuLabel>{t(item.title)}</DropdownMenuLabel>
-                          {item.children.map((child) => (
-                            <DropdownMenuItem
-                              key={child.to}
-                              render={<Link to={child.to} />}
-                              className={cn(
-                                isUnder(
-                                  pathname,
-                                  child.to,
-                                  item.children.map((other) => other.to),
-                                ) && 'bg-accent font-medium',
-                              )}
-                            >
-                              <child.icon />
-                              {t(child.title)}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuGroup>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  ) : (
-                    <SidebarMenuButton
-                      isActive={isUnder(pathname, item.to, [])}
-                      tooltip={{
-                        children: t(item.title),
-                        hidden: false,
-                      }}
-                      className="size-11 justify-center p-0 max-md:[&_svg]:size-6 md:h-8 md:w-full md:justify-start md:px-2"
-                      render={<Link to={item.to} />}
-                    >
-                      <item.icon />
-                      <span className="sr-only md:not-sr-only">
-                        {t(item.title)}
-                      </span>
-                    </SidebarMenuButton>
-                  )}
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-      <SidebarFooter>
-        <NavUser />
-      </SidebarFooter>
-    </Sidebar>
+    </>
+  )
+}
+
+const mobileTab =
+  'flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset data-active:text-sidebar-accent-foreground data-popup-open:text-sidebar-accent-foreground [&_svg]:size-6'
+
+const mobileMenu = 'min-w-56 **:data-[slot=dropdown-menu-item]:min-h-11'
+
+const mobileMore = [[navMain[1], navMain[2]], navMain[4].children] as const
+
+function MobileNav({ onSearch }: { onSearch: () => void }) {
+  const { t } = useTranslation('nav')
+  const { user } = useAuth()
+  const pathname = useLocation({ select: (location) => location.pathname })
+  const moreActive = [
+    '/locations',
+    '/buildings',
+    '/network',
+    '/auth/account',
+    '/admin',
+    '/history',
+  ].some((to) => isUnder(pathname, to, []))
+
+  const tab = (item: NavLink) => (
+    <Link
+      to={item.to}
+      className={mobileTab}
+      data-active={isUnder(pathname, item.to, []) || undefined}
+    >
+      <item.icon />
+      {t(item.title)}
+    </Link>
+  )
+
+  return (
+    <nav className="order-last flex h-16 w-full shrink-0 border-t bg-sidebar px-1 md:hidden">
+      {tab(navMain[0])}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className={mobileTab}
+          data-active={isUnder(pathname, '/devices', []) || undefined}
+        >
+          <Router />
+          {t('devices')}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className={mobileMenu} side="top" sideOffset={8}>
+          <MobileMenuLinks items={navMain[3].children} />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {tab(navMain[5])}
+      <button type="button" className={mobileTab} onClick={onSearch}>
+        <Search />
+        {t('palette.search')}
+      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className={mobileTab}
+          data-active={moreActive || undefined}
+        >
+          <Ellipsis />
+          {t('more')}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          className={mobileMenu}
+          side="top"
+          align="end"
+          sideOffset={8}
+        >
+          {mobileMore.map((items) => (
+            <React.Fragment key={items[0].to}>
+              <MobileMenuLinks items={items} />
+              <DropdownMenuSeparator />
+            </React.Fragment>
+          ))}
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="truncate">
+              {user?.username}
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
+          <UserMenuItems />
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </nav>
+  )
+}
+
+function MobileMenuLinks({ items }: { items: readonly NavLink[] }) {
+  const { t } = useTranslation('nav')
+  const pathname = useLocation({ select: (location) => location.pathname })
+
+  return (
+    <DropdownMenuGroup>
+      {items.map((item) => (
+        <DropdownMenuItem
+          key={item.to}
+          render={<Link to={item.to} />}
+          className={cn(
+            isUnder(
+              pathname,
+              item.to,
+              items.map((other) => other.to),
+            ) && 'bg-accent font-medium',
+          )}
+        >
+          <item.icon />
+          {t(item.title)}
+        </DropdownMenuItem>
+      ))}
+    </DropdownMenuGroup>
   )
 }
 

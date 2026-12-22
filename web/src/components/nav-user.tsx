@@ -20,7 +20,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from '@/components/ui/sidebar'
 import { useAuth, useCan } from '#/lib/auth'
 import { useQueryClient } from '@tanstack/react-query'
@@ -29,15 +28,14 @@ import { useLogout } from '#/api/auth/auth'
 import { useGetVersion } from '#/api/version/version'
 import { useTranslation } from 'react-i18next'
 
-export function NavUser() {
-  const { isMobile } = useSidebar()
-  const { user } = useAuth()
+/** Account, administration and logout, for the user menu and the mobile More menu. */
+export function UserMenuItems() {
   const { t } = useTranslation(['nav', 'common'])
   const canManageUsers = useCan('users:manage')
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { data: versionData } = useGetVersion({
-    query: { staleTime: Infinity, enabled: !!user },
+    query: { staleTime: Infinity },
   })
   const version =
     versionData?.status === 200 ? versionData.data.version : undefined
@@ -50,20 +48,70 @@ export function NavUser() {
     },
   })
 
+  return (
+    <>
+      <DropdownMenuGroup>
+        <DropdownMenuItem render={<Link to="/auth/account" />}>
+          <BadgeCheck />
+          {t('account')}
+        </DropdownMenuItem>
+      </DropdownMenuGroup>
+      {canManageUsers && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="text-xs text-muted-foreground">
+              {t('administration')}
+            </DropdownMenuLabel>
+            <DropdownMenuItem render={<Link to="/admin/users" />}>
+              <Users />
+              {t('manageUsers')}
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link to="/history" />}>
+              <History />
+              {t('history')}
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </>
+      )}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        onClick={() => {
+          logoutMutation.mutate()
+        }}
+      >
+        <LogOut />
+        {t('common:actions.logOut')}
+      </DropdownMenuItem>
+      {version && (
+        <>
+          <DropdownMenuSeparator />
+          <div className="px-1.5 py-1 text-xs text-muted-foreground">
+            {t('version', { version })}
+          </div>
+        </>
+      )}
+    </>
+  )
+}
+
+export function NavUser() {
+  const { user } = useAuth()
+
   if (!user) return
   return (
-    <SidebarMenu className="w-8 max-md:w-10">
+    <SidebarMenu className="w-8">
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               <SidebarMenuButton
                 size="lg"
-                className="size-8 p-0 max-md:size-10 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                className="size-8 p-0 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               />
             }
           >
-            <Avatar className="h-8 w-8 rounded-lg max-md:size-10">
+            <Avatar className="h-8 w-8 rounded-lg">
               <AvatarFallback className="rounded-lg">
                 {user.username.slice(0, 2).toUpperCase()}
               </AvatarFallback>
@@ -76,7 +124,7 @@ export function NavUser() {
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className="min-w-56 rounded-lg"
-            side={isMobile ? 'bottom' : 'right'}
+            side="right"
             align="end"
             sideOffset={4}
           >
@@ -98,47 +146,7 @@ export function NavUser() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem render={<Link to="/auth/account" />}>
-                <BadgeCheck />
-                {t('account')}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            {canManageUsers && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    {t('administration')}
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem render={<Link to="/admin/users" />}>
-                    <Users />
-                    {t('manageUsers')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem render={<Link to="/history" />}>
-                    <History />
-                    {t('history')}
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-              </>
-            )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => {
-                logoutMutation.mutate()
-              }}
-            >
-              <LogOut />
-              {t('common:actions.logOut')}
-            </DropdownMenuItem>
-            {version && (
-              <>
-                <DropdownMenuSeparator />
-                <div className="px-1.5 py-1 text-xs text-muted-foreground">
-                  {t('version', { version })}
-                </div>
-              </>
-            )}
+            <UserMenuItems />
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

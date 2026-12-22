@@ -1,11 +1,10 @@
 /** The login page. */
 export default {
   login: {
-    title: 'Login',
-    description: 'Login by providing your username and password below.',
+    title: 'Log in to NIMAP',
     username: 'Username',
     password: 'Password',
-    submit: 'Login',
+    submit: 'Log in',
     invalid: 'Invalid username or password',
     success: 'Logged in successfully',
     or: 'or',

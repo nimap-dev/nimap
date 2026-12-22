@@ -1,11 +1,3 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '#/components/ui/card'
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -13,9 +5,10 @@ import { LoginBody } from '#/api/endpoints/auth/auth.zod'
 import { toast } from '#/components/ui/toast'
 import { getListAuthProvidersQueryOptions, useLogin } from '#/api/auth/auth'
 import { currentUserQueryOptions } from '#/lib/auth'
+import { LoginFloorPlan } from '#/components/login-floor-plan'
 import { TextField } from '#/components/form/text-field'
 import { Button } from '#/components/ui/button'
-import { Field, FieldGroup, FieldSeparator } from '#/components/ui/field'
+import { FieldGroup, FieldSeparator } from '#/components/ui/field'
 import { applyLanguage, browserLanguage } from '#/lib/i18n'
 import { useTranslation } from 'react-i18next'
 
@@ -95,13 +88,15 @@ function Login() {
     },
   })
   return (
-    <div className="flex min-h-screen w-full items-center">
-      <Card className="mx-auto w-full sm:max-w-md">
-        <CardHeader>
-          <CardTitle>{t('login.title')}</CardTitle>
-          <CardDescription>{t('login.description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <main className="flex min-h-dvh flex-col md:flex-row">
+      <div className="relative min-h-44 flex-1 max-md:landscape:hidden">
+        <LoginFloorPlan className="absolute inset-0 size-full max-md:mask-b-from-70%" />
+      </div>
+      <div className="flex flex-col justify-center px-6 pt-4 pb-10 max-md:landscape:pt-10 md:w-104 md:px-12 md:py-10">
+        <div className="mx-auto w-full max-w-sm">
+          <h1 className="mb-6 text-2xl font-semibold tracking-tight text-balance">
+            {t('login.title')}
+          </h1>
           {search.error && (
             <p role="alert" className="mb-4 text-sm text-destructive">
               {t(`login.ssoErrors.${search.error}`)}
@@ -109,7 +104,6 @@ function Login() {
           )}
           <form
             noValidate
-            id="login-form"
             onSubmit={(e) => {
               e.preventDefault()
               form.handleSubmit()
@@ -122,8 +116,10 @@ function Login() {
                   <TextField
                     field={field}
                     label={t('login.username')}
-                    placeholder="admin"
                     autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    className="h-11"
                   />
                 )}
               />
@@ -134,29 +130,24 @@ function Login() {
                     field={field}
                     label={t('login.password')}
                     type="password"
-                    placeholder="my-secure-password"
                     autoComplete="current-password"
+                    className="h-11"
                   />
                 )}
               />
-            </FieldGroup>
-          </form>
-        </CardContent>
-        <CardFooter>
-          <FieldGroup>
-            <Field orientation="horizontal">
-              <Button type="submit" form="login-form">
+              <Button
+                type="submit"
+                className="h-11 w-full text-base"
+                disabled={loginMutation.isPending}
+              >
                 {t('login.submit')}
               </Button>
-            </Field>
-            {sso && (
-              <>
-                <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                  {t('login.or')}
-                </FieldSeparator>
-                <Field>
+              {sso && (
+                <>
+                  <FieldSeparator>{t('login.or')}</FieldSeparator>
                   <Button
                     variant="outline"
+                    className="h-11 w-full text-base"
                     nativeButton={false}
                     render={
                       <a
@@ -166,12 +157,12 @@ function Login() {
                   >
                     {t('login.sso', { name: sso.name })}
                   </Button>
-                </Field>
-              </>
-            )}
-          </FieldGroup>
-        </CardFooter>
-      </Card>
-    </div>
+                </>
+              )}
+            </FieldGroup>
+          </form>
+        </div>
+      </div>
+    </main>
   )
 }

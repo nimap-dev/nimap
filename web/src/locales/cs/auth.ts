@@ -1,7 +1,6 @@
 export default {
   login: {
-    title: 'Přihlášení',
-    description: 'Přihlaste se svým uživatelským jménem a heslem.',
+    title: 'Přihlášení do NIMAPu',
     username: 'Uživatelské jméno',
     password: 'Heslo',
     submit: 'Přihlásit se',

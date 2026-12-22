@@ -12,6 +12,7 @@ export default {
   subnets: 'Subnets',
   vlans: 'VLANs',
   scan: 'Scan',
+  more: 'More',
   history: 'History',
   commandPalette: 'Command palette',
   account: 'Account',
