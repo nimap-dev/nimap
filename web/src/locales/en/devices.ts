@@ -16,7 +16,6 @@ export default {
     subnet: 'Subnet',
     vlan: 'VLAN',
     notes: 'Notes',
-    updated: 'Updated',
   },
   form: {
     device: 'Device',

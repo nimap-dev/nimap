@@ -20,9 +20,9 @@ WHERE (
     OR record_id = $1
     OR parent_id = $1
   )
-  AND ($2::text IS NULL OR record_kind = $2)
-  AND ($3::uuid IS NULL OR user_id = $3)
-  AND ($4::audit_action IS NULL OR action = $4)
+  AND ($2::text[] IS NULL OR record_kind = ANY($2::text[]))
+  AND ($3::uuid[] IS NULL OR user_id = ANY($3::uuid[]))
+  AND ($4::text[] IS NULL OR action::text = ANY($4::text[]))
   AND ($5::uuid IS NULL OR request_id = $5)
   AND ($6::timestamptz IS NULL OR changed_at >= $6)
   AND ($7::timestamptz IS NULL OR changed_at < $7)
@@ -33,9 +33,9 @@ LIMIT $9
 
 type ListAuditLogParams struct {
 	RecordID    *uuid.UUID
-	RecordKind  *string
-	UserID      *uuid.UUID
-	Action      NullAuditAction
+	RecordKinds []string
+	UserIds     []uuid.UUID
+	Actions     []string
 	RequestID   *uuid.UUID
 	ChangedFrom *time.Time
 	ChangedTo   *time.Time
@@ -46,9 +46,9 @@ type ListAuditLogParams struct {
 func (q *Queries) ListAuditLog(ctx context.Context, arg ListAuditLogParams) ([]AuditLog, error) {
 	rows, err := q.db.Query(ctx, listAuditLog,
 		arg.RecordID,
-		arg.RecordKind,
-		arg.UserID,
-		arg.Action,
+		arg.RecordKinds,
+		arg.UserIds,
+		arg.Actions,
 		arg.RequestID,
 		arg.ChangedFrom,
 		arg.ChangedTo,

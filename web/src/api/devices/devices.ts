@@ -221,7 +221,7 @@ export const getListDevicesUrl = (params?: ListDevicesParams,) => {
 }
 
 /**
- * @summary Returns all devices, optionally narrowed to a type, model, manufacturer or place
+ * @summary Returns all devices, optionally narrowed to types, models, manufacturers or places
  */
 export const listDevices = async (params?: ListDevicesParams, options?: RequestInit): Promise<listDevicesResponse> => {
 
@@ -299,7 +299,7 @@ export function useListDevices<TData = Awaited<ReturnType<typeof listDevices>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Returns all devices, optionally narrowed to a type, model, manufacturer or place
+ * @summary Returns all devices, optionally narrowed to types, models, manufacturers or places
  */
 
 export function useListDevices<TData = Awaited<ReturnType<typeof listDevices>>, TError = ErrorModel>(

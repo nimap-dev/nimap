@@ -5,14 +5,15 @@ sidebar:
   order: 8
 ---
 
-API klíč umožní skriptu nebo jinému nástroji volat API nimapu bez přihlášení. Klíč patří jednomu uživateli a chová se přesně jako on: má stejnou roli, takže může číst a měnit to, co uživatel může číst a měnit ve webovém rozhraní.
+API klíč umožní skriptu nebo jinému nástroji volat API nimapu bez přihlášení. Klíč patří jednomu uživateli a chová se jako on: má stejnou roli, takže může číst a měnit to, co uživatel může číst a měnit ve webovém rozhraní. Klíč jen pro čtení může jen číst, ať je role jakákoli.
 
 ## Vytvoření klíče
 
 1. Otevřete svůj účet z uživatelského menu.
 2. V sekci **API klíče** pojmenujte klíč podle toho, co ho používá, třeba `Ansible`.
-3. Vyberte, kdy vyprší, nebo nechte **Nikdy**.
-4. Zvolte **Vytvořit klíč**.
+3. V poli **Přístup** vyberte **Jen pro čtení** pro vše, co data jen čte, třeba synchronizaci do monitoringu. Přístup klíče už později změnit nejde.
+4. Vyberte, kdy vyprší, nebo nechte **Nikdy**.
+5. Zvolte **Vytvořit klíč**.
 
 Celý klíč se zobrazí jen jednou, hned po vytvoření. Tehdy si ho zkopírujte a uložte na bezpečné místo, třeba do správce hesel nebo do úložiště tajemství vašeho nástroje. nimap si drží jen hash klíče a znovu ho ukázat neumí. Když klíč ztratíte, zrušte ho a vytvořte nový.
 
@@ -34,6 +35,8 @@ Aby uniklý klíč nemohl převzít účet, některé věci vyžadují přihlá�
 - změna hesla,
 - změna uživatelského jména nebo e-mailu,
 - správa uživatelů, a to ani s klíčem administrátora.
+
+Klíč jen pro čtení skončí chybou `403` při každém pokusu něco změnit. Tisknout QR štítky s ním jde, protože se tím nic nemění.
 
 ## Změna role a zrušení klíče
 

@@ -76,7 +76,7 @@ function ViewRoom() {
   const [retiring, setRetiring] = useState<LifecycleStatus | null>(null)
   const { tab = 'overview' } = Route.useSearch()
   const { data: devicesData } = useListDevices({
-    roomId,
+    roomId: [roomId],
     status: ALL_LIFECYCLE_STATUSES,
   })
   const navigate = Route.useNavigate()

@@ -63,7 +63,7 @@ Two devices can have the same management IP, for example behind different NATs o
 
 ## The list
 
-The list shows the code, name, type, model, serial and inventory numbers, status and last change. The search box matches codes, names, labels, models, manufacturers, serial and inventory numbers, IP addresses and hostnames. Filter by type, manufacturer or status. The filters stay in the address, so you can bookmark or share a filtered list.
+The list shows the code, name, type, model, placement, tags, serial and inventory numbers and status. The search box matches codes, names, labels, models, manufacturers, serial and inventory numbers, IP addresses and hostnames. Filter by type, manufacturer, model, tag, placement or status; each filter takes several values, such as switches and routers together. The filters stay in the address, so you can bookmark or share a filtered list.
 
 By default the list shows planned and active devices. Use the status filter to include decommissioned and archived ones.
 

@@ -17,6 +17,8 @@ export interface CreatedAPIKey {
   name: string;
   /** The start of the key, to tell keys apart */
   prefix: string;
+  /** Whether the key may only read, whatever its user may do */
+  readOnly: boolean;
   /** The whole key. It is shown only this once; send it as Authorization: Bearer <token> */
   token: string;
 }

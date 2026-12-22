@@ -26,7 +26,6 @@ import {
   useDeviceModelFormatters,
   useMountingOptions,
 } from '#/lib/device-models'
-import { RelativeDate } from '#/components/formatted-date'
 import {
   DEFAULT_LIFECYCLE_STATUSES,
   isDefaultLifecycleStatuses,
@@ -52,9 +51,13 @@ const searchSchema = zod.object({
     .min(1)
     .optional()
     .catch(undefined),
-  deviceTypeId: zod.string().optional().catch(undefined),
-  manufacturerId: zod.string().optional().catch(undefined),
-  mounting: zod.enum(DeviceModelResponseMounting).optional().catch(undefined),
+  deviceTypeId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
+  manufacturerId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
+  mounting: zod
+    .array(zod.enum(DeviceModelResponseMounting))
+    .min(1)
+    .optional()
+    .catch(undefined),
   tagId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
 })
 
@@ -189,22 +192,6 @@ function useColumns() {
           ),
           meta: { width: '9rem' },
           cell: ({ getValue }) => <LifecycleBadge status={getValue()} />,
-        }),
-        columnHelper.accessor('updatedAt', {
-          header: ({ column }) => (
-            <DataTableColumnHeader column={column}>
-              {t('fields.updated')}
-            </DataTableColumnHeader>
-          ),
-          sortFn: 'datetime',
-          sortDescFirst: true,
-          meta: { width: '9rem' },
-          cell: ({ getValue }) => (
-            <RelativeDate
-              value={getValue()}
-              className="text-muted-foreground"
-            />
-          ),
         }),
       ]),
     [t, formatFormFactor, formatPoe],

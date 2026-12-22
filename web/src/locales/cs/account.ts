@@ -42,9 +42,12 @@ export default {
   apiKeys: {
     title: 'API klíče',
     description:
-      'Klíč umožní skriptu volat API za vás, s vaší rolí. Klíčem nejde spravovat klíče, měnit účet ani spravovat uživatele.',
+      'Klíč umožní skriptu volat API za vás, s vaší rolí nebo jen pro čtení. Klíčem nejde spravovat klíče, měnit účet ani spravovat uživatele.',
     name: 'Název',
     namePlaceholder: 'Ansible, Zabbix sync…',
+    access: 'Přístup',
+    accessFull: 'Stejný jako váš',
+    accessRead: 'Jen pro čtení',
     expiry: 'Platnost',
     expiryDays: 'Za {{count}} dní',
     expiryYear: 'Za rok',

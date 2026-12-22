@@ -916,6 +916,7 @@ type AuthApiKey struct {
 	CreatedAt  time.Time
 	LastUsedAt *time.Time
 	ExpiresAt  *time.Time
+	ReadOnly   bool
 }
 
 type AuthRole struct {

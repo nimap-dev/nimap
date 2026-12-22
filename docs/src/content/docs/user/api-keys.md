@@ -5,14 +5,15 @@ sidebar:
   order: 8
 ---
 
-An API key lets a script or another tool call the nimap API without logging in. A key belongs to one user and acts exactly as that user: it has the same role, so it can read and change what the user can read and change in the web interface.
+An API key lets a script or another tool call the nimap API without logging in. A key belongs to one user and acts as that user: it has the same role, so it can read and change what the user can read and change in the web interface. A read-only key can only read, whatever the role.
 
 ## Create a key
 
 1. Open your account from the user menu.
 2. Under **API keys**, give the key a name that says what uses it, such as `Ansible`.
-3. Pick when it expires, or leave it at **Never**.
-4. Select **Create key**.
+3. Under **Access**, pick **Read-only** for anything that only reads, such as a monitoring sync. The access of a key cannot be changed later.
+4. Pick when it expires, or leave it at **Never**.
+5. Select **Create key**.
 
 The whole key is shown only once, right after you create it. Copy it then and store it somewhere safe, such as a password manager or your tool's secret store. nimap keeps only a hash of the key and cannot show it again. If you lose it, revoke it and create a new one.
 
@@ -34,6 +35,8 @@ To keep a leaked key from taking over the account, some things need you to be lo
 - changing your password,
 - changing your username or email,
 - managing users, even with an administrator's key.
+
+A read-only key is refused with `403` whenever it tries to change something. It can still print QR labels, which changes nothing.
 
 ## Role changes and revoking
 

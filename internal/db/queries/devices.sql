@@ -100,24 +100,24 @@ WHERE d.status::text = ANY(sqlc.arg(statuses)::text[])
     OR lower(d.code) = lower(sqlc.narg(code)::text)
   )
   AND (
-    sqlc.narg(device_type_id)::uuid IS NULL
-    OR dt.id = sqlc.narg(device_type_id)::uuid
+    sqlc.narg(device_type_ids)::uuid[] IS NULL
+    OR dt.id = ANY(sqlc.narg(device_type_ids)::uuid[])
   )
   AND (
-    sqlc.narg(device_model_id)::uuid IS NULL
-    OR d.device_model_id = sqlc.narg(device_model_id)::uuid
+    sqlc.narg(device_model_ids)::uuid[] IS NULL
+    OR d.device_model_id = ANY(sqlc.narg(device_model_ids)::uuid[])
   )
   AND (
-    sqlc.narg(manufacturer_id)::uuid IS NULL
-    OR m.id = sqlc.narg(manufacturer_id)::uuid
+    sqlc.narg(manufacturer_ids)::uuid[] IS NULL
+    OR m.id = ANY(sqlc.narg(manufacturer_ids)::uuid[])
   )
   AND (
     sqlc.narg(floor_id)::uuid IS NULL
     OR p.floor_id = sqlc.narg(floor_id)::uuid
   )
   AND (
-    sqlc.narg(room_id)::uuid IS NULL
-    OR p.room_id = sqlc.narg(room_id)::uuid
+    sqlc.narg(room_ids)::uuid[] IS NULL
+    OR p.room_id = ANY(sqlc.narg(room_ids)::uuid[])
   )
   AND (
     sqlc.narg(building_id)::uuid IS NULL

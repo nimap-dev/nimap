@@ -15,7 +15,6 @@ export default {
     subnet: 'Podsíť',
     vlan: 'VLAN',
     notes: 'Poznámky',
-    updated: 'Upraveno',
   },
   form: {
     device: 'Zařízení',

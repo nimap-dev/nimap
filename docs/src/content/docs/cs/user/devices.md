@@ -63,7 +63,7 @@ Dvě zařízení mohou mít stejnou management IP, třeba za různými NATy nebo
 
 ## Seznam
 
-Seznam ukazuje kód, název, typ, model, sériové a inventární číslo, stav a poslední změnu. Vyhledávání prochází kódy, názvy, štítky, modely, výrobce, sériová a inventární čísla, IP adresy a hostname. Filtrovat lze podle typu, výrobce a stavu. Filtry se drží v adrese, takže filtrovaný seznam jde uložit do záložek nebo poslat.
+Seznam ukazuje kód, název, typ, model, umístění, štítky, sériové a inventární číslo a stav. Vyhledávání prochází kódy, názvy, štítky, modely, výrobce, sériová a inventární čísla, IP adresy a hostname. Filtrovat lze podle typu, výrobce, modelu, štítku, umístění a stavu; v každém filtru jde vybrat více hodnot, třeba switche a routery najednou. Filtry se drží v adrese, takže filtrovaný seznam jde uložit do záložek nebo poslat.
 
 Ve výchozím stavu seznam ukazuje plánovaná a aktivní zařízení. Vyřazená a archivovaná přidáte filtrem stavu.
 

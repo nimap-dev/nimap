@@ -15,4 +15,6 @@ export interface APIKey {
   name: string;
   /** The start of the key, to tell keys apart */
   prefix: string;
+  /** Whether the key may only read, whatever its user may do */
+  readOnly: boolean;
 }

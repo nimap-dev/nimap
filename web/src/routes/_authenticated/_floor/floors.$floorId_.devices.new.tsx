@@ -28,7 +28,7 @@ export const Route = createFileRoute(
   validateSearch: zod.object({
     lon: zod.number().optional().catch(undefined),
     lat: zod.number().optional().catch(undefined),
-    roomId: zod.string().optional().catch(undefined),
+    placeInRoomId: zod.string().optional().catch(undefined),
   }),
   beforeLoad: ({ context }) => {
     if (!can(context.queryClient, 'records:write')) {
@@ -47,7 +47,7 @@ function NewDeviceOnFloor() {
   const { t } = useTranslation(['devices', 'common'])
   const { floorId } = Route.useParams()
   const floorPlaceholder = useFloorPlaceholder(floorId)
-  const { lon, lat, roomId } = Route.useSearch()
+  const { lon, lat, placeInRoomId } = Route.useSearch()
   const createDevice = useCreateDevice()
   const { place } = usePlaceDevice()
   const queryClient = useQueryClient()
@@ -85,7 +85,7 @@ function NewDeviceOnFloor() {
 
       const placed = await place(res.data, {
         floorId,
-        roomId,
+        roomId: placeInRoomId,
         position:
           lon !== undefined && lat !== undefined
             ? { type: 'Point', coordinates: [lon, lat] }

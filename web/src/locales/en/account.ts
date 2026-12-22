@@ -44,9 +44,12 @@ export default {
   apiKeys: {
     title: 'API keys',
     description:
-      'A key lets a script call the API as you, with your role. It cannot manage keys, change your account or manage users.',
+      'A key lets a script call the API as you, with your role, or only read. It cannot manage keys, change your account or manage users.',
     name: 'Name',
     namePlaceholder: 'Ansible, Zabbix sync…',
+    access: 'Access',
+    accessFull: 'Same as you',
+    accessRead: 'Read-only',
     expiry: 'Expires',
     expiryDays: 'In {{count}} days',
     expiryYear: 'In a year',

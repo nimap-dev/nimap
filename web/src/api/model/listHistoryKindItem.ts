@@ -5,10 +5,10 @@
  * OpenAPI spec version: dev
  */
 
-export type ListHistoryKind = typeof ListHistoryKind[keyof typeof ListHistoryKind];
+export type ListHistoryKindItem = typeof ListHistoryKindItem[keyof typeof ListHistoryKindItem];
 
 
-export const ListHistoryKind = {
+export const ListHistoryKindItem = {
   locations: 'locations',
   buildings: 'buildings',
   floors: 'floors',

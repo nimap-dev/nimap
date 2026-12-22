@@ -52,7 +52,7 @@ func NewAPI(router *http.ServeMux, version string, exposeDocs bool, pool *pgxpoo
 		"apiKey": {
 			Type:        "http",
 			Scheme:      "bearer",
-			Description: "An API key from the account page, sent as Authorization: Bearer <key>. It acts as its user, except for the operations that need a session.",
+			Description: "An API key from the account page, sent as Authorization: Bearer <key>. It acts as its user, except for the operations that need a session; a read-only key cannot change anything.",
 		},
 	}
 

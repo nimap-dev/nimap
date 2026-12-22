@@ -19,11 +19,11 @@ export type FloorLayer = (typeof FLOOR_LAYERS)[number]
  */
 export const floorViewSearchSchema = zod.object({
   hide: zod.array(zod.enum(FLOOR_LAYERS)).min(1).optional().catch(undefined),
-  deviceTypeId: zod.uuid().optional().catch(undefined),
-  deviceModelId: zod.uuid().optional().catch(undefined),
-  manufacturerId: zod.uuid().optional().catch(undefined),
+  deviceTypeId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
+  deviceModelId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
+  manufacturerId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
   tagId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
-  roomId: zod.uuid().optional().catch(undefined),
+  roomId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
 })
 
 export type FloorViewSearch = zod.infer<typeof floorViewSearchSchema>

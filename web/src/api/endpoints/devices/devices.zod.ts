@@ -38,16 +38,16 @@ export const PrintDeviceLabelsBody = zod.object({
 export const PrintDeviceLabelsResponse = zod.unknown()
 
 /**
- * @summary Returns all devices, optionally narrowed to a type, model, manufacturer or place
+ * @summary Returns all devices, optionally narrowed to types, models, manufacturers or places
  */
 export const ListDevicesQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active.'),
   "code": zod.string().optional().describe('Only return the device with this short code, regardless of case.'),
-  "deviceTypeId": zod.uuid().optional().describe('Only return devices of this type, whether it comes from their model or not.'),
-  "deviceModelId": zod.uuid().optional().describe('Only return devices of this model.'),
-  "manufacturerId": zod.uuid().optional().describe('Only return devices whose model this manufacturer makes.'),
+  "deviceTypeId": zod.array(zod.uuid()).optional().describe('Only return devices of one of these types, whether it comes from their model or not.'),
+  "deviceModelId": zod.array(zod.uuid()).optional().describe('Only return devices of one of these models.'),
+  "manufacturerId": zod.array(zod.uuid()).optional().describe('Only return devices whose model one of these manufacturers makes.'),
   "floorId": zod.uuid().optional().describe('Only return devices placed on this floor.'),
-  "roomId": zod.uuid().optional().describe('Only return devices placed in this room.'),
+  "roomId": zod.array(zod.uuid()).optional().describe('Only return devices placed in one of these rooms.'),
   "buildingId": zod.uuid().optional().describe('Only return devices placed in this building.'),
   "placement": zod.array(zod.enum(['floor', 'logical', 'none'])).optional().describe('Only return devices that are on a floor, in a logical location, or with no known place; any of those given.'),
   "logicalLocationId": zod.array(zod.uuid()).optional().describe('Only return devices in one of these logical locations. Together with placement, a device matching either is returned.'),

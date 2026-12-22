@@ -4,17 +4,26 @@
  * nimap API
  * OpenAPI spec version: dev
  */
-import type { ListHistoryAction } from './listHistoryAction.ts';
-import type { ListHistoryKind } from './listHistoryKind.ts';
+import type { ListHistoryActionItem } from './listHistoryActionItem.ts';
+import type { ListHistoryKindItem } from './listHistoryKindItem.ts';
 
 export type ListHistoryParams = {
 /**
  * A record; its child records' changes, such as a floor's rooms, are included. Without it the history of all records is listed, which only an administrator may do.
  */
 recordId?: string;
-kind?: ListHistoryKind;
-userId?: string;
-action?: ListHistoryAction;
+/**
+ * Only changes of these kinds of records
+ */
+kind?: ListHistoryKindItem[];
+/**
+ * Only changes made by one of these users
+ */
+userId?: string[];
+/**
+ * Only these kinds of changes
+ */
+action?: ListHistoryActionItem[];
 requestId?: string;
 /**
  * Changes at or after this time

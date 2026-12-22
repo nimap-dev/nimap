@@ -17,25 +17,25 @@ status?: ListDevicesStatusItem[];
  */
 code?: string;
 /**
- * Only return devices of this type, whether it comes from their model or not.
+ * Only return devices of one of these types, whether it comes from their model or not.
  */
-deviceTypeId?: string;
+deviceTypeId?: string[];
 /**
- * Only return devices of this model.
+ * Only return devices of one of these models.
  */
-deviceModelId?: string;
+deviceModelId?: string[];
 /**
- * Only return devices whose model this manufacturer makes.
+ * Only return devices whose model one of these manufacturers makes.
  */
-manufacturerId?: string;
+manufacturerId?: string[];
 /**
  * Only return devices placed on this floor.
  */
 floorId?: string;
 /**
- * Only return devices placed in this room.
+ * Only return devices placed in one of these rooms.
  */
-roomId?: string;
+roomId?: string[];
 /**
  * Only return devices placed in this building.
  */

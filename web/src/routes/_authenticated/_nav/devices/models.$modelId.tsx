@@ -89,7 +89,7 @@ function ViewDeviceModel() {
   })
   const assets = assetsData?.status === 200 ? assetsData.data : undefined
   const { data: devicesData } = useListDevices({
-    deviceModelId: modelId,
+    deviceModelId: [modelId],
     status: ALL_LIFECYCLE_STATUSES,
   })
   const devices = devicesData?.status === 200 ? devicesData.data : undefined

@@ -208,16 +208,16 @@ JOIN device_types dt ON dt.id = dm.device_type_id
 JOIN manufacturers m ON m.id = dm.manufacturer_id
 WHERE dm.status::text = ANY($1::text[])
   AND (
-    $2::uuid IS NULL
-    OR dm.device_type_id = $2::uuid
+    $2::uuid[] IS NULL
+    OR dm.device_type_id = ANY($2::uuid[])
   )
   AND (
-    $3::uuid IS NULL
-    OR dm.manufacturer_id = $3::uuid
+    $3::uuid[] IS NULL
+    OR dm.manufacturer_id = ANY($3::uuid[])
   )
   AND (
-    $4::mounting_type IS NULL
-    OR dm.mounting = $4::mounting_type
+    $4::text[] IS NULL
+    OR dm.mounting::text = ANY($4::text[])
   )
   AND (
     $5::uuid[] IS NULL
@@ -232,11 +232,11 @@ ORDER BY lower(m.name), lower(coalesce(dm.display_name, dm.name)), lower(coalesc
 `
 
 type ListDeviceModelsParams struct {
-	Statuses       []string
-	DeviceTypeID   *uuid.UUID
-	ManufacturerID *uuid.UUID
-	Mounting       NullMountingType
-	TagIds         []uuid.UUID
+	Statuses        []string
+	DeviceTypeIds   []uuid.UUID
+	ManufacturerIds []uuid.UUID
+	Mountings       []string
+	TagIds          []uuid.UUID
 }
 
 type ListDeviceModelsRow struct {
@@ -248,9 +248,9 @@ type ListDeviceModelsRow struct {
 func (q *Queries) ListDeviceModels(ctx context.Context, arg ListDeviceModelsParams) ([]ListDeviceModelsRow, error) {
 	rows, err := q.db.Query(ctx, listDeviceModels,
 		arg.Statuses,
-		arg.DeviceTypeID,
-		arg.ManufacturerID,
-		arg.Mounting,
+		arg.DeviceTypeIds,
+		arg.ManufacturerIds,
+		arg.Mountings,
 		arg.TagIds,
 	)
 	if err != nil {

@@ -5,10 +5,10 @@
  * OpenAPI spec version: dev
  */
 
-export type ListHistoryAction = typeof ListHistoryAction[keyof typeof ListHistoryAction];
+export type ListHistoryActionItem = typeof ListHistoryActionItem[keyof typeof ListHistoryActionItem];
 
 
-export const ListHistoryAction = {
+export const ListHistoryActionItem = {
   create: 'create',
   update: 'update',
   delete: 'delete',

@@ -4,7 +4,7 @@
  * nimap API
  * OpenAPI spec version: dev
  */
-import type { ListDeviceModelsMounting } from './listDeviceModelsMounting.ts';
+import type { ListDeviceModelsMountingItem } from './listDeviceModelsMountingItem.ts';
 import type { ListDeviceModelsStatusItem } from './listDeviceModelsStatusItem.ts';
 
 export type ListDeviceModelsParams = {
@@ -13,17 +13,17 @@ export type ListDeviceModelsParams = {
  */
 status?: ListDeviceModelsStatusItem[];
 /**
- * Only return models of this device type. Omit it to list models of every type.
+ * Only return models of one of these device types. Omit it to list models of every type.
  */
-deviceTypeId?: string;
+deviceTypeId?: string[];
 /**
- * Only return models made by this manufacturer. Omit it to list models of every manufacturer.
+ * Only return models made by one of these manufacturers. Omit it to list models of every manufacturer.
  */
-manufacturerId?: string;
+manufacturerId?: string[];
 /**
- * Only return models mounted this way. Omit it to list models however they are mounted.
+ * Only return models mounted in one of these ways. Omit it to list models however they are mounted.
  */
-mounting?: ListDeviceModelsMounting;
+mounting?: ListDeviceModelsMountingItem[];
 /**
  * Only return models with at least one of these tags.
  */

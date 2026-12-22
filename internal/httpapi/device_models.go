@@ -57,9 +57,9 @@ type GetDeviceModelInput struct {
 
 type ListDeviceModelsInput struct {
 	Status         []apitypes.LifecycleStatus `query:"status" doc:"Lifecycle statuses to include. Defaults to planned and active, which keeps models that are no longer available/used out of the default lists without hiding them from a direct lookup."`
-	DeviceTypeID   uuid.UUID                  `query:"deviceTypeId" doc:"Only return models of this device type. Omit it to list models of every type."`
-	ManufacturerID uuid.UUID                  `query:"manufacturerId" doc:"Only return models made by this manufacturer. Omit it to list models of every manufacturer."`
-	Mounting       apitypes.MountingType      `query:"mounting" doc:"Only return models mounted this way. Omit it to list models however they are mounted."`
+	DeviceTypeID   []uuid.UUID                `query:"deviceTypeId" doc:"Only return models of one of these device types. Omit it to list models of every type."`
+	ManufacturerID []uuid.UUID                `query:"manufacturerId" doc:"Only return models made by one of these manufacturers. Omit it to list models of every manufacturer."`
+	Mounting       []apitypes.MountingType    `query:"mounting" doc:"Only return models mounted in one of these ways. Omit it to list models however they are mounted."`
 	TagID          []uuid.UUID                `query:"tagId" doc:"Only return models with at least one of these tags."`
 }
 
@@ -190,7 +190,7 @@ func RegisterDeviceModels(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		OperationID: "list-device-models",
 		Method:      http.MethodGet,
 		Path:        "/api/device-models",
-		Summary:     "Returns all device models, optionally narrowed to a device type or a manufacturer",
+		Summary:     "Returns all device models, optionally narrowed to device types or manufacturers",
 		Tags:        []string{"device-models"},
 		Metadata:    map[string]any{requirePermissionMetaKey: auth.ReadRecords},
 	}, func(
@@ -198,14 +198,11 @@ func RegisterDeviceModels(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		in *ListDeviceModelsInput,
 	) (*ListDeviceModelsOutput, error) {
 		rows, err := q.ListDeviceModels(ctx, gen.ListDeviceModelsParams{
-			Statuses:       apitypes.LifecycleStatusStrings(in.Status),
-			DeviceTypeID:   utils.UUIDFilter(in.DeviceTypeID),
-			ManufacturerID: utils.UUIDFilter(in.ManufacturerID),
-			Mounting: gen.NullMountingType{
-				MountingType: gen.MountingType(in.Mounting),
-				Valid:        in.Mounting != "",
-			},
-			TagIds: in.TagID,
+			Statuses:        apitypes.LifecycleStatusStrings(in.Status),
+			DeviceTypeIds:   in.DeviceTypeID,
+			ManufacturerIds: in.ManufacturerID,
+			Mountings:       utils.EnumFilter(in.Mounting),
+			TagIds:          in.TagID,
 		})
 		if err != nil {
 			return nil, huma.Error500InternalServerError(

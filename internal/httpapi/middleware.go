@@ -70,6 +70,7 @@ type sessionUser struct {
 	roleID    int16
 	viaAPIKey bool
 	apiKeyID  uuid.UUID
+	readOnly  bool
 }
 
 type rawIO struct {
@@ -81,7 +82,8 @@ type rawIO struct {
 // Authorization header or else from the session, and stores its id and role on
 // the context, so handlers can read the id with UserIDFromContext without
 // repeating the lookup or the access check. A request with a key is the key's
-// user in every way but requireSession.
+// user in every way but requireSession, and a read-only one cannot change
+// anything.
 func NewAuthMiddleware(api huma.API, sm *scs.SessionManager, q *gen.Queries) func(huma.Context, func(huma.Context)) {
 	return func(ctx huma.Context, next func(huma.Context)) {
 		op := ctx.Operation()
@@ -113,6 +115,11 @@ func NewAuthMiddleware(api huma.API, sm *scs.SessionManager, q *gen.Queries) fun
 
 			if user.viaAPIKey && requiresSession(op) {
 				_ = huma.WriteErr(api, ctx, http.StatusForbidden, "not allowed with an API key, log in instead")
+				return
+			}
+
+			if user.readOnly && op.Method != http.MethodGet && permission != auth.ReadRecords {
+				_ = huma.WriteErr(api, ctx, http.StatusForbidden, "not allowed with a read-only API key")
 				return
 			}
 
@@ -195,7 +202,13 @@ func resolveAPIKeyUser(ctx context.Context, q *gen.Queries, token string) (sessi
 		_ = q.TouchAPIKey(ctx, key.ID)
 	}
 
-	return sessionUser{id: key.UserID, roleID: key.RoleID, viaAPIKey: true, apiKeyID: key.ID}, true
+	return sessionUser{
+		id:        key.UserID,
+		roleID:    key.RoleID,
+		viaAPIKey: true,
+		apiKeyID:  key.ID,
+		readOnly:  key.ReadOnly,
+	}, true
 }
 
 // UserIDFromContext returns the authenticated user's id. ok is false when the

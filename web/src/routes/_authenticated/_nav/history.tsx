@@ -1,5 +1,5 @@
 import { useListHistoryUsers } from '#/api/history/history'
-import { ListHistoryAction, ListHistoryKind } from '#/api/model'
+import { ListHistoryActionItem, ListHistoryKindItem } from '#/api/model'
 import { FilterSelect } from '#/components/filter-select'
 import { HistoryList } from '#/components/history-list'
 import { Panel } from '#/components/panel'
@@ -15,9 +15,17 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 export const Route = createFileRoute('/_authenticated/_nav/history')({
   validateSearch: zod.object({
-    userId: zod.string().optional().catch(undefined),
-    kind: zod.enum(ListHistoryKind).optional().catch(undefined),
-    action: zod.enum(ListHistoryAction).optional().catch(undefined),
+    userId: zod.array(zod.string()).min(1).optional().catch(undefined),
+    kind: zod
+      .array(zod.enum(ListHistoryKindItem))
+      .min(1)
+      .optional()
+      .catch(undefined),
+    action: zod
+      .array(zod.enum(ListHistoryActionItem))
+      .min(1)
+      .optional()
+      .catch(undefined),
     requestId: zod.string().optional().catch(undefined),
     from: zod.string().regex(DAY).optional().catch(undefined),
     to: zod.string().regex(DAY).optional().catch(undefined),
@@ -43,7 +51,7 @@ function History() {
   const { data: usersData } = useListHistoryUsers()
   const users = usersData?.status === 200 ? usersData.data : []
   const kinds = t('kinds', { returnObjects: true }) as Record<
-    ListHistoryKind,
+    ListHistoryKindItem,
     string
   >
 
@@ -70,7 +78,7 @@ function History() {
             anyLabel={t('filters.anyKind')}
             value={search.kind}
             onChange={(kind) => filter({ kind })}
-            options={Object.values(ListHistoryKind).map((kind) => ({
+            options={Object.values(ListHistoryKindItem).map((kind) => ({
               value: kind,
               label: kinds[kind],
             }))}
@@ -80,7 +88,7 @@ function History() {
             anyLabel={t('filters.anyAction')}
             value={search.action}
             onChange={(action) => filter({ action })}
-            options={Object.values(ListHistoryAction).map((action) => ({
+            options={Object.values(ListHistoryActionItem).map((action) => ({
               value: action,
               label: t(`actions.${action}`),
             }))}

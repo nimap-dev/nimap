@@ -20,9 +20,9 @@ export const listHistoryQueryLimitMax = 200;
 
 export const ListHistoryQueryParams = zod.object({
   "recordId": zod.uuid().optional().describe('A record; its child records\' changes, such as a floor\'s rooms, are included. Without it the history of all records is listed, which only an administrator may do.'),
-  "kind": zod.enum(['locations', 'buildings', 'floors', 'rooms', 'room_types', 'floor_plan_versions', 'devices', 'device_placements', 'device_models', 'device_types', 'manufacturers', 'tags', 'device_tags', 'device_model_tags', 'manufacturer_tags', 'vlans', 'subnets', 'subnet_reserved_ranges', 'logical_locations', 'assets', 'asset_attachments']).optional(),
-  "userId": zod.uuid().optional(),
-  "action": zod.enum(['create', 'update', 'delete']).optional(),
+  "kind": zod.array(zod.enum(['locations', 'buildings', 'floors', 'rooms', 'room_types', 'floor_plan_versions', 'devices', 'device_placements', 'device_models', 'device_types', 'manufacturers', 'tags', 'device_tags', 'device_model_tags', 'manufacturer_tags', 'vlans', 'subnets', 'subnet_reserved_ranges', 'logical_locations', 'assets', 'asset_attachments'])).optional().describe('Only changes of these kinds of records'),
+  "userId": zod.array(zod.uuid()).optional().describe('Only changes made by one of these users'),
+  "action": zod.array(zod.enum(['create', 'update', 'delete'])).optional().describe('Only these kinds of changes'),
   "requestId": zod.uuid().optional(),
   "from": zod.iso.datetime({"offset":true}).optional().describe('Changes at or after this time'),
   "to": zod.iso.datetime({"offset":true}).optional().describe('Changes before this time'),

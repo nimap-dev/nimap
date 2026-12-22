@@ -22,6 +22,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 type Expiry = '' | '30' | '90' | '365'
+type Access = 'full' | 'read'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -77,11 +78,16 @@ function CreateApiKeyForm({
   ]
 
   const form = useForm({
-    defaultValues: { name: '', expiry: '' as Expiry },
+    defaultValues: {
+      name: '',
+      access: 'full' as Access,
+      expiry: '' as Expiry,
+    },
     onSubmit: async ({ value }) => {
       const res = await createKey.mutateAsync({
         data: {
           name: value.name,
+          readOnly: value.access === 'read',
           expiresAt:
             value.expiry === ''
               ? undefined
@@ -115,7 +121,7 @@ function CreateApiKeyForm({
         e.preventDefault()
         form.handleSubmit()
       }}
-      className="grid items-start gap-3 @lg/section:grid-cols-[minmax(0,1fr)_12rem_auto]"
+      className="grid items-start gap-3 @2xl/section:grid-cols-[minmax(0,1fr)_12rem_10rem_auto]"
     >
       <form.Field
         name="name"
@@ -129,6 +135,19 @@ function CreateApiKeyForm({
             label={t('apiKeys.name')}
             placeholder={t('apiKeys.namePlaceholder')}
             autoComplete="off"
+          />
+        )}
+      />
+      <form.Field
+        name="access"
+        children={(field) => (
+          <SelectField
+            field={field}
+            label={t('apiKeys.access')}
+            options={[
+              { value: 'full', label: t('apiKeys.accessFull') },
+              { value: 'read', label: t('apiKeys.accessRead') },
+            ]}
           />
         )}
       />
@@ -149,7 +168,7 @@ function CreateApiKeyForm({
         children={([canSubmit, isSubmitting]) => (
           <Button
             type="submit"
-            className="@lg/section:mt-5.5"
+            className="@2xl/section:mt-5.5"
             disabled={!canSubmit || isSubmitting}
           >
             {isSubmitting ? t('apiKeys.submitting') : t('apiKeys.submit')}
@@ -207,6 +226,9 @@ function ApiKeyRow({ apiKey }: { apiKey: APIKey }) {
           </span>
         </div>
         <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+          <span>
+            {t(apiKey.readOnly ? 'apiKeys.accessRead' : 'apiKeys.accessFull')}
+          </span>
           <RelativeDate value={apiKey.createdAt}>
             {(when) => t('apiKeys.createdWhen', { when })}
           </RelativeDate>

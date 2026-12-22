@@ -41,7 +41,7 @@ Variantu existujícího modelu přidáte tak, že model otevřete a použijete *
 
 ## Seznam
 
-Seznam ukazuje typ, model s katalogovým číslem, výrobce, provedení, PoE, stav a poslední změnu. Vyhledávání prochází názvy, zobrazované názvy, varianty, katalogová čísla, výrobce a typy. Filtrovat lze podle typu, výrobce, montáže a stavu. Filtry se drží v adrese, takže filtrovaný seznam jde uložit do záložek nebo poslat.
+Seznam ukazuje typ, model s katalogovým číslem, výrobce, provedení, PoE, štítky a stav. Vyhledávání prochází názvy, zobrazované názvy, varianty, katalogová čísla, výrobce a typy. Filtrovat lze podle typu, výrobce, montáže, štítku a stavu; v každém filtru jde vybrat více hodnot. Filtry se drží v adrese, takže filtrovaný seznam jde uložit do záložek nebo poslat.
 
 Ve výchozím stavu seznam ukazuje plánované a aktivní modely. Vyřazené a archivované přidáte filtrem stavu.
 

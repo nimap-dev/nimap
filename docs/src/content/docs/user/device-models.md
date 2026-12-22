@@ -41,7 +41,7 @@ To add a variant of an existing model, open the model and use **Duplicate**. Eve
 
 ## The list
 
-The list shows the type, model with its part number, manufacturer, form factor, PoE, status and last change. The search box matches names, display names, variants, part numbers, manufacturers and types. Filter by type, manufacturer, mounting or status. The filters stay in the address, so you can bookmark or share a filtered list.
+The list shows the type, model with its part number, manufacturer, form factor, PoE, tags and status. The search box matches names, display names, variants, part numbers, manufacturers and types. Filter by type, manufacturer, mounting, tag or status; each filter takes several values. The filters stay in the address, so you can bookmark or share a filtered list.
 
 By default the list shows planned and active models. Use the status filter to include decommissioned and archived ones.
 

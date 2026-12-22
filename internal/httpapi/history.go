@@ -16,6 +16,7 @@ import (
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
 	"github.com/nimap-dev/nimap/internal/httpapi/apitypes"
+	"github.com/nimap-dev/nimap/internal/utils"
 )
 
 // hiddenHistoryFields are columns that say nothing to a reader: they change on
@@ -70,15 +71,15 @@ type HistoryResponse struct {
 }
 
 type ListHistoryInput struct {
-	RecordID  uuid.UUID            `query:"recordId" doc:"A record; its child records' changes, such as a floor's rooms, are included. Without it the history of all records is listed, which only an administrator may do."`
-	Kind      apitypes.RecordKind  `query:"kind"`
-	UserID    uuid.UUID            `query:"userId"`
-	Action    apitypes.AuditAction `query:"action"`
-	RequestID uuid.UUID            `query:"requestId"`
-	From      time.Time            `query:"from" doc:"Changes at or after this time"`
-	To        time.Time            `query:"to" doc:"Changes before this time"`
-	Cursor    int64                `query:"cursor" minimum:"0"`
-	Limit     int32                `query:"limit" minimum:"1" maximum:"200" default:"50"`
+	RecordID  uuid.UUID              `query:"recordId" doc:"A record; its child records' changes, such as a floor's rooms, are included. Without it the history of all records is listed, which only an administrator may do."`
+	Kind      []apitypes.RecordKind  `query:"kind" doc:"Only changes of these kinds of records"`
+	UserID    []uuid.UUID            `query:"userId" doc:"Only changes made by one of these users"`
+	Action    []apitypes.AuditAction `query:"action" doc:"Only these kinds of changes"`
+	RequestID uuid.UUID              `query:"requestId"`
+	From      time.Time              `query:"from" doc:"Changes at or after this time"`
+	To        time.Time              `query:"to" doc:"Changes before this time"`
+	Cursor    int64                  `query:"cursor" minimum:"0"`
+	Limit     int32                  `query:"limit" minimum:"1" maximum:"200" default:"50"`
 }
 
 type HistoryOutput struct {
@@ -108,19 +109,14 @@ func RegisterHistory(api huma.API, q *gen.Queries) {
 			return nil, huma.Error403Forbidden("give recordId; the history of all records is for administrators")
 		}
 
-		params := gen.ListAuditLogParams{RowLimit: in.Limit + 1}
+		params := gen.ListAuditLogParams{
+			RecordKinds: utils.EnumFilter(in.Kind),
+			UserIds:     in.UserID,
+			Actions:     utils.EnumFilter(in.Action),
+			RowLimit:    in.Limit + 1,
+		}
 		if in.RecordID != uuid.Nil() {
 			params.RecordID = &in.RecordID
-		}
-		if in.Kind != "" {
-			kind := string(in.Kind)
-			params.RecordKind = &kind
-		}
-		if in.UserID != uuid.Nil() {
-			params.UserID = &in.UserID
-		}
-		if in.Action != "" {
-			params.Action = gen.NullAuditAction{AuditAction: gen.AuditAction(in.Action), Valid: true}
 		}
 		if in.RequestID != uuid.Nil() {
 			params.RequestID = &in.RequestID

@@ -730,7 +730,7 @@ function QuickCreate({
             <Link
               to="/floors/$floorId/devices/new"
               params={{ floorId }}
-              search={{ lon: point[0], lat: point[1], roomId }}
+              search={{ lon: point[0], lat: point[1], placeInRoomId: roomId }}
             />
           }
           nativeButton={false}

@@ -8,13 +8,13 @@ import * as zod from 'zod';
 
 
 /**
- * @summary Returns all device models, optionally narrowed to a device type or a manufacturer
+ * @summary Returns all device models, optionally narrowed to device types or manufacturers
  */
 export const ListDeviceModelsQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active, which keeps models that are no longer available\/used out of the default lists without hiding them from a direct lookup.'),
-  "deviceTypeId": zod.uuid().optional().describe('Only return models of this device type. Omit it to list models of every type.'),
-  "manufacturerId": zod.uuid().optional().describe('Only return models made by this manufacturer. Omit it to list models of every manufacturer.'),
-  "mounting": zod.enum(['rack', 'wall', 'desktop', 'din_rail', 'ceiling', 'pole', 'embedded', 'other']).optional().describe('Only return models mounted this way. Omit it to list models however they are mounted.'),
+  "deviceTypeId": zod.array(zod.uuid()).optional().describe('Only return models of one of these device types. Omit it to list models of every type.'),
+  "manufacturerId": zod.array(zod.uuid()).optional().describe('Only return models made by one of these manufacturers. Omit it to list models of every manufacturer.'),
+  "mounting": zod.array(zod.enum(['rack', 'wall', 'desktop', 'din_rail', 'ceiling', 'pole', 'embedded', 'other'])).optional().describe('Only return models mounted in one of these ways. Omit it to list models however they are mounted.'),
   "tagId": zod.array(zod.uuid()).optional().describe('Only return models with at least one of these tags.')
 })
 

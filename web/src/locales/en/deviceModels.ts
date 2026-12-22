@@ -48,7 +48,6 @@ export default {
     endOfSupport: 'End of support (EOL)',
     poeBudget: 'PoE budget',
     notes: 'Notes',
-    updated: 'Updated',
   },
   form: {
     displayNameDescription:

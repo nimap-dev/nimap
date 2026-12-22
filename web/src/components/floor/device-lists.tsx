@@ -257,7 +257,7 @@ export function RoomDeviceList({ room }: { room: RoomResponse }) {
   const [adding, setAdding] = useState(false)
 
   const { data } = useListDevices({
-    roomId: room.id,
+    roomId: [room.id],
     status: ALL_LIFECYCLE_STATUSES,
   })
   const devices = data?.status === 200 ? data.data : []

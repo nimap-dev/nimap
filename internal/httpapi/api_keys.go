@@ -32,6 +32,7 @@ type APIKey struct {
 	ID         uuid.UUID  `json:"id"`
 	Name       string     `json:"name"`
 	Prefix     string     `json:"prefix" doc:"The start of the key, to tell keys apart"`
+	ReadOnly   bool       `json:"readOnly" doc:"Whether the key may only read, whatever its user may do"`
 	CreatedAt  time.Time  `json:"createdAt"`
 	LastUsedAt *time.Time `json:"lastUsedAt,omitempty" doc:"When the key last authenticated a request, to the minute"`
 	ExpiresAt  *time.Time `json:"expiresAt,omitempty" doc:"When the key stops working; absent never expires"`
@@ -46,6 +47,7 @@ type CreateAPIKeyInput struct {
 	Body struct {
 		Name      string     `json:"name" minLength:"1" maxLength:"100" doc:"What the key is for, such as Ansible"`
 		ExpiresAt *time.Time `json:"expiresAt,omitempty" doc:"When the key stops working, in the future; omit it for a key that never expires"`
+		ReadOnly  bool       `json:"readOnly,omitempty" doc:"Refuse every change made with the key, whatever the user's role"`
 	}
 }
 
@@ -84,6 +86,7 @@ func RegisterAPIKeys(api huma.API, q *gen.Queries) {
 				ID:         row.ID,
 				Name:       row.Name,
 				Prefix:     row.Prefix,
+				ReadOnly:   row.ReadOnly,
 				CreatedAt:  row.CreatedAt,
 				LastUsedAt: row.LastUsedAt,
 				ExpiresAt:  row.ExpiresAt,
@@ -96,7 +99,7 @@ func RegisterAPIKeys(api huma.API, q *gen.Queries) {
 		Method:        http.MethodPost,
 		Path:          "/api/auth/api-keys",
 		Summary:       "Creates an API key for the current user",
-		Description:   "The key acts as the user, with the user's role, everywhere but the operations that need a session. The response is the only time the whole key is returned.",
+		Description:   "The key acts as the user, with the user's role, everywhere but the operations that need a session; a read-only key is also refused every change. The response is the only time the whole key is returned.",
 		Tags:          []string{"auth"},
 		DefaultStatus: http.StatusCreated,
 		Metadata:      map[string]any{requireSessionMetaKey: true},
@@ -126,6 +129,7 @@ func RegisterAPIKeys(api huma.API, q *gen.Queries) {
 			Prefix:    token[:apiKeyShownLength],
 			TokenHash: hash[:],
 			ExpiresAt: in.Body.ExpiresAt,
+			ReadOnly:  in.Body.ReadOnly,
 		})
 		if err != nil {
 			return nil, huma.Error500InternalServerError("could not create API key")
@@ -136,6 +140,7 @@ func RegisterAPIKeys(api huma.API, q *gen.Queries) {
 				ID:         row.ID,
 				Name:       row.Name,
 				Prefix:     row.Prefix,
+				ReadOnly:   row.ReadOnly,
 				CreatedAt:  row.CreatedAt,
 				LastUsedAt: row.LastUsedAt,
 				ExpiresAt:  row.ExpiresAt,

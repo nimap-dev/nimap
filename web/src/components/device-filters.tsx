@@ -2,24 +2,26 @@ import { useListDeviceModels } from '#/api/device-models/device-models'
 import { useListDeviceTypes } from '#/api/device-types/device-types'
 import { useListManufacturers } from '#/api/manufacturers/manufacturers'
 import { ListDeviceModelsStatusItem } from '#/api/model'
+import type { DeviceModelResponse } from '#/api/model'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
 import { FilterSelect } from '#/components/filter-select'
 import { TagFilter } from '#/components/tag-filter'
 import { formatModelFullName } from '#/lib/device-models'
 import { compareText } from '#/lib/utils'
+import { keepPreviousData } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 export type DeviceFilterValue = {
-  deviceTypeId?: string
-  deviceModelId?: string
-  manufacturerId?: string
+  deviceTypeId?: string[]
+  deviceModelId?: string[]
+  manufacturerId?: string[]
   tagId?: string[]
 }
 
 /**
  * The type, manufacturer, model and tag filters shared by the device list
- * and the floor map. Picking a type or manufacturer the chosen model does not
- * have lets go of the model, so the filters never contradict each other.
+ * and the floor map. Picking types or manufacturers lets go of the chosen models
+ * that have none of them, so the filters never contradict each other.
  */
 export function DeviceFilters({
   value,
@@ -33,11 +35,14 @@ export function DeviceFilters({
 
   const { data: types } = useListDeviceTypes()
   const { data: manufacturers } = useListManufacturers()
-  const { data: models } = useListDeviceModels({
-    status: Object.values(ListDeviceModelsStatusItem),
-    deviceTypeId,
-    manufacturerId,
-  })
+  const { data: models } = useListDeviceModels(
+    {
+      status: Object.values(ListDeviceModelsStatusItem),
+      deviceTypeId,
+      manufacturerId,
+    },
+    { query: { placeholderData: keepPreviousData } },
+  )
 
   const typeOptions =
     types?.status === 200
@@ -64,10 +69,15 @@ export function DeviceFilters({
           .sort((a, b) => compareText(a.label, b.label))
       : []
 
-  const pickedModel =
-    models?.status === 200
-      ? models.data.find((model) => model.id === deviceModelId)
-      : undefined
+  function keptModels(keeps: (model: DeviceModelResponse) => boolean) {
+    if (models?.status !== 200) return deviceModelId
+
+    const kept = models.data
+      .filter((model) => deviceModelId?.includes(model.id) && keeps(model))
+      .map((model) => model.id)
+
+    return kept.length > 0 ? kept : undefined
+  }
 
   return (
     <>
@@ -75,28 +85,28 @@ export function DeviceFilters({
         label={t('list.filterType')}
         anyLabel={t('list.anyType')}
         value={deviceTypeId}
-        onChange={(next) => {
-          const keepsModel =
-            pickedModel && (!next || pickedModel.deviceType.id === next)
+        onChange={(next) =>
           onChange({
             deviceTypeId: next,
-            deviceModelId: keepsModel ? deviceModelId : undefined,
+            deviceModelId: keptModels(
+              (model) => !next || next.includes(model.deviceType.id),
+            ),
           })
-        }}
+        }
         options={typeOptions}
       />
       <FilterSelect
         label={t('list.filterManufacturer')}
         anyLabel={t('list.anyManufacturer')}
         value={manufacturerId}
-        onChange={(next) => {
-          const keepsModel =
-            pickedModel && (!next || pickedModel.manufacturer.id === next)
+        onChange={(next) =>
           onChange({
             manufacturerId: next,
-            deviceModelId: keepsModel ? deviceModelId : undefined,
+            deviceModelId: keptModels(
+              (model) => !next || next.includes(model.manufacturer.id),
+            ),
           })
-        }}
+        }
         options={manufacturerOptions}
       />
       <FilterSelect

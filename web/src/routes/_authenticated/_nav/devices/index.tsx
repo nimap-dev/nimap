@@ -9,7 +9,6 @@ import { MutedCell } from '#/components/data-table/muted-cell'
 import { TableSkeleton } from '#/components/data-table/table-skeleton'
 import { DeviceFilters } from '#/components/device-filters'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
-import { RelativeDate } from '#/components/formatted-date'
 import { LifecycleBadge } from '#/components/lifecycle-badge'
 import {
   LogicalLocationLabel,
@@ -43,9 +42,9 @@ const searchSchema = zod.object({
     .min(1)
     .optional()
     .catch(undefined),
-  deviceTypeId: zod.uuid().optional().catch(undefined),
-  deviceModelId: zod.uuid().optional().catch(undefined),
-  manufacturerId: zod.uuid().optional().catch(undefined),
+  deviceTypeId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
+  deviceModelId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
+  manufacturerId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
   tagId: zod.array(zod.uuid()).min(1).optional().catch(undefined),
   placement: zod
     .array(zod.enum(['floor', 'logical', 'none']))
@@ -224,22 +223,6 @@ function useColumns() {
           ),
           meta: { width: '9rem' },
           cell: ({ getValue }) => <LifecycleBadge status={getValue()} />,
-        }),
-        columnHelper.accessor('updatedAt', {
-          header: ({ column }) => (
-            <DataTableColumnHeader column={column}>
-              {t('fields.updated')}
-            </DataTableColumnHeader>
-          ),
-          sortFn: 'datetime',
-          sortDescFirst: true,
-          meta: { width: '9rem' },
-          cell: ({ getValue }) => (
-            <RelativeDate
-              value={getValue()}
-              className="text-muted-foreground"
-            />
-          ),
         }),
       ]),
     [t, logicalLocationName],

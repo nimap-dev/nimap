@@ -18,16 +18,16 @@ JOIN device_types dt ON dt.id = dm.device_type_id
 JOIN manufacturers m ON m.id = dm.manufacturer_id
 WHERE dm.status::text = ANY(sqlc.arg(statuses)::text[])
   AND (
-    sqlc.narg(device_type_id)::uuid IS NULL
-    OR dm.device_type_id = sqlc.narg(device_type_id)::uuid
+    sqlc.narg(device_type_ids)::uuid[] IS NULL
+    OR dm.device_type_id = ANY(sqlc.narg(device_type_ids)::uuid[])
   )
   AND (
-    sqlc.narg(manufacturer_id)::uuid IS NULL
-    OR dm.manufacturer_id = sqlc.narg(manufacturer_id)::uuid
+    sqlc.narg(manufacturer_ids)::uuid[] IS NULL
+    OR dm.manufacturer_id = ANY(sqlc.narg(manufacturer_ids)::uuid[])
   )
   AND (
-    sqlc.narg(mounting)::mounting_type IS NULL
-    OR dm.mounting = sqlc.narg(mounting)::mounting_type
+    sqlc.narg(mountings)::text[] IS NULL
+    OR dm.mounting::text = ANY(sqlc.narg(mountings)::text[])
   )
   AND (
     sqlc.narg(tag_ids)::uuid[] IS NULL

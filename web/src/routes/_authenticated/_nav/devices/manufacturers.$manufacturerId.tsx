@@ -56,7 +56,7 @@ function ViewManufacturer() {
   const { tab = 'overview' } = Route.useSearch()
   const navigate = Route.useNavigate()
   const { data: modelsData } = useListDeviceModels({
-    manufacturerId,
+    manufacturerId: [manufacturerId],
     status: ALL_LIFECYCLE_STATUSES,
   })
   const models = modelsData?.status === 200 ? modelsData.data : undefined
@@ -218,7 +218,7 @@ function ViewManufacturer() {
                 action={
                   <Link
                     to="/devices/models"
-                    search={{ manufacturerId }}
+                    search={{ manufacturerId: [manufacturerId] }}
                     className="text-xs text-muted-foreground hover:text-foreground hover:underline"
                   >
                     {t('models.openList')}

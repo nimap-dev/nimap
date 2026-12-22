@@ -96,12 +96,13 @@ export const ListApiKeysResponseItem = zod.object({
   "id": zod.uuid(),
   "lastUsedAt": zod.iso.datetime({"offset":true}).optional().describe('When the key last authenticated a request, to the minute'),
   "name": zod.string(),
-  "prefix": zod.string().describe('The start of the key, to tell keys apart')
+  "prefix": zod.string().describe('The start of the key, to tell keys apart'),
+  "readOnly": zod.boolean().describe('Whether the key may only read, whatever its user may do')
 })
 export const ListApiKeysResponse = zod.array(ListApiKeysResponseItem)
 
 /**
- * The key acts as the user, with the user's role, everywhere but the operations that need a session. The response is the only time the whole key is returned.
+ * The key acts as the user, with the user's role, everywhere but the operations that need a session; a read-only key is also refused every change. The response is the only time the whole key is returned.
  * @summary Creates an API key for the current user
  */
 export const createApiKeyBodyNameMax = 100;
@@ -110,7 +111,8 @@ export const createApiKeyBodyNameMax = 100;
 
 export const CreateApiKeyBody = zod.object({
   "expiresAt": zod.iso.datetime({"offset":true}).optional().describe('When the key stops working, in the future; omit it for a key that never expires'),
-  "name": zod.string().min(1).max(createApiKeyBodyNameMax).describe('What the key is for, such as Ansible')
+  "name": zod.string().min(1).max(createApiKeyBodyNameMax).describe('What the key is for, such as Ansible'),
+  "readOnly": zod.boolean().optional().describe('Refuse every change made with the key, whatever the user\'s role')
 })
 
 export const CreateApiKeyResponse = zod.object({
@@ -121,6 +123,7 @@ export const CreateApiKeyResponse = zod.object({
   "lastUsedAt": zod.iso.datetime({"offset":true}).optional().describe('When the key last authenticated a request, to the minute'),
   "name": zod.string(),
   "prefix": zod.string().describe('The start of the key, to tell keys apart'),
+  "readOnly": zod.boolean().describe('Whether the key may only read, whatever its user may do'),
   "token": zod.string().describe('The whole key. It is shown only this once; send it as Authorization: Bearer <token>')
 })
 

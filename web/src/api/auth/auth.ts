@@ -657,7 +657,7 @@ export const getCreateApiKeyUrl = () => {
 }
 
 /**
- * The key acts as the user, with the user's role, everywhere but the operations that need a session. The response is the only time the whole key is returned.
+ * The key acts as the user, with the user's role, everywhere but the operations that need a session; a read-only key is also refused every change. The response is the only time the whole key is returned.
  * @summary Creates an API key for the current user
  */
 export const createApiKey = async (createAPIKeyInputBody: NonReadonly<CreateAPIKeyInputBody>, options?: RequestInit): Promise<createApiKeyResponse> => {

@@ -80,11 +80,11 @@ type GetDeviceInput struct {
 type ListDevicesInput struct {
 	Status            []apitypes.LifecycleStatus `query:"status" doc:"Lifecycle statuses to include. Defaults to planned and active."`
 	Code              string                     `query:"code" doc:"Only return the device with this short code, regardless of case."`
-	DeviceTypeID      uuid.UUID                  `query:"deviceTypeId" doc:"Only return devices of this type, whether it comes from their model or not."`
-	DeviceModelID     uuid.UUID                  `query:"deviceModelId" doc:"Only return devices of this model."`
-	ManufacturerID    uuid.UUID                  `query:"manufacturerId" doc:"Only return devices whose model this manufacturer makes."`
+	DeviceTypeID      []uuid.UUID                `query:"deviceTypeId" doc:"Only return devices of one of these types, whether it comes from their model or not."`
+	DeviceModelID     []uuid.UUID                `query:"deviceModelId" doc:"Only return devices of one of these models."`
+	ManufacturerID    []uuid.UUID                `query:"manufacturerId" doc:"Only return devices whose model one of these manufacturers makes."`
 	FloorID           uuid.UUID                  `query:"floorId" doc:"Only return devices placed on this floor."`
-	RoomID            uuid.UUID                  `query:"roomId" doc:"Only return devices placed in this room."`
+	RoomID            []uuid.UUID                `query:"roomId" doc:"Only return devices placed in one of these rooms."`
 	BuildingID        uuid.UUID                  `query:"buildingId" doc:"Only return devices placed in this building."`
 	Placement         []string                   `query:"placement" enum:"floor,logical,none" doc:"Only return devices that are on a floor, in a logical location, or with no known place; any of those given."`
 	LogicalLocationID []uuid.UUID                `query:"logicalLocationId" doc:"Only return devices in one of these logical locations. Together with placement, a device matching either is returned."`
@@ -183,7 +183,7 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		OperationID: "list-devices",
 		Method:      http.MethodGet,
 		Path:        "/api/devices",
-		Summary:     "Returns all devices, optionally narrowed to a type, model, manufacturer or place",
+		Summary:     "Returns all devices, optionally narrowed to types, models, manufacturers or places",
 		Tags:        []string{"devices"},
 		Metadata:    map[string]any{requirePermissionMetaKey: auth.ReadRecords},
 	}, func(ctx context.Context, in *ListDevicesInput) (*ListDevicesOutput, error) {
@@ -195,11 +195,11 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		rows, err := q.ListDevices(ctx, gen.ListDevicesParams{
 			Code:               code,
 			Statuses:           apitypes.LifecycleStatusStrings(in.Status),
-			DeviceTypeID:       utils.UUIDFilter(in.DeviceTypeID),
-			DeviceModelID:      utils.UUIDFilter(in.DeviceModelID),
-			ManufacturerID:     utils.UUIDFilter(in.ManufacturerID),
+			DeviceTypeIds:      in.DeviceTypeID,
+			DeviceModelIds:     in.DeviceModelID,
+			ManufacturerIds:    in.ManufacturerID,
 			FloorID:            utils.UUIDFilter(in.FloorID),
-			RoomID:             utils.UUIDFilter(in.RoomID),
+			RoomIds:            in.RoomID,
 			BuildingID:         utils.UUIDFilter(in.BuildingID),
 			Placements:         in.Placement,
 			LogicalLocationIds: in.LogicalLocationID,

@@ -22,10 +22,14 @@ components:
         prefix:
           description: The start of the key, to tell keys apart
           type: string
+        readOnly:
+          description: Whether the key may only read, whatever its user may do
+          type: boolean
       required:
         - id
         - name
         - prefix
+        - readOnly
         - createdAt
       type: object
     Address:
@@ -281,6 +285,9 @@ components:
           maxLength: 100
           minLength: 1
           type: string
+        readOnly:
+          description: Refuse every change made with the key, whatever the user's role
+          type: boolean
       required:
         - name
       type: object
@@ -862,6 +869,9 @@ components:
         prefix:
           description: The start of the key, to tell keys apart
           type: string
+        readOnly:
+          description: Whether the key may only read, whatever its user may do
+          type: boolean
         token:
           description: "The whole key. It is shown only this once; send it as Authorization: Bearer <token>"
           type: string
@@ -870,6 +880,7 @@ components:
         - id
         - name
         - prefix
+        - readOnly
         - createdAt
       type: object
     DecommissionDevices:
@@ -3838,7 +3849,7 @@ components:
       type: object
   securitySchemes:
     apiKey:
-      description: "An API key from the account page, sent as Authorization: Bearer <key>. It acts as its user, except for the operations that need a session."
+      description: "An API key from the account page, sent as Authorization: Bearer <key>. It acts as its user, except for the operations that need a session; a read-only key cannot change anything."
       scheme: bearer
       type: http
     session:
@@ -4506,7 +4517,7 @@ paths:
       tags:
         - auth
     post:
-      description: The key acts as the user, with the user's role, everywhere but the operations that need a session. The response is the only time the whole key is returned.
+      description: The key acts as the user, with the user's role, everywhere but the operations that need a session; a read-only key is also refused every change. The response is the only time the whole key is returned.
       operationId: create-api-key
       requestBody:
         content:
@@ -4892,38 +4903,44 @@ paths:
                 - archived
               type: string
             type: array
-        - description: Only return models of this device type. Omit it to list models of every type.
+        - description: Only return models of one of these device types. Omit it to list models of every type.
           explode: false
           in: query
           name: deviceTypeId
           schema:
-            description: Only return models of this device type. Omit it to list models of every type.
-            format: uuid
-            type: string
-        - description: Only return models made by this manufacturer. Omit it to list models of every manufacturer.
+            description: Only return models of one of these device types. Omit it to list models of every type.
+            items:
+              format: uuid
+              type: string
+            type: array
+        - description: Only return models made by one of these manufacturers. Omit it to list models of every manufacturer.
           explode: false
           in: query
           name: manufacturerId
           schema:
-            description: Only return models made by this manufacturer. Omit it to list models of every manufacturer.
-            format: uuid
-            type: string
-        - description: Only return models mounted this way. Omit it to list models however they are mounted.
+            description: Only return models made by one of these manufacturers. Omit it to list models of every manufacturer.
+            items:
+              format: uuid
+              type: string
+            type: array
+        - description: Only return models mounted in one of these ways. Omit it to list models however they are mounted.
           explode: false
           in: query
           name: mounting
           schema:
-            description: Only return models mounted this way. Omit it to list models however they are mounted.
-            enum:
-              - rack
-              - wall
-              - desktop
-              - din_rail
-              - ceiling
-              - pole
-              - embedded
-              - other
-            type: string
+            description: Only return models mounted in one of these ways. Omit it to list models however they are mounted.
+            items:
+              enum:
+                - rack
+                - wall
+                - desktop
+                - din_rail
+                - ceiling
+                - pole
+                - embedded
+                - other
+              type: string
+            type: array
         - description: Only return models with at least one of these tags.
           explode: false
           in: query
@@ -4952,7 +4969,7 @@ paths:
       security:
         - session: []
         - apiKey: []
-      summary: Returns all device models, optionally narrowed to a device type or a manufacturer
+      summary: Returns all device models, optionally narrowed to device types or manufacturers
       tags:
         - device-models
     post:
@@ -5154,30 +5171,36 @@ paths:
           schema:
             description: Only return the device with this short code, regardless of case.
             type: string
-        - description: Only return devices of this type, whether it comes from their model or not.
+        - description: Only return devices of one of these types, whether it comes from their model or not.
           explode: false
           in: query
           name: deviceTypeId
           schema:
-            description: Only return devices of this type, whether it comes from their model or not.
-            format: uuid
-            type: string
-        - description: Only return devices of this model.
+            description: Only return devices of one of these types, whether it comes from their model or not.
+            items:
+              format: uuid
+              type: string
+            type: array
+        - description: Only return devices of one of these models.
           explode: false
           in: query
           name: deviceModelId
           schema:
-            description: Only return devices of this model.
-            format: uuid
-            type: string
-        - description: Only return devices whose model this manufacturer makes.
+            description: Only return devices of one of these models.
+            items:
+              format: uuid
+              type: string
+            type: array
+        - description: Only return devices whose model one of these manufacturers makes.
           explode: false
           in: query
           name: manufacturerId
           schema:
-            description: Only return devices whose model this manufacturer makes.
-            format: uuid
-            type: string
+            description: Only return devices whose model one of these manufacturers makes.
+            items:
+              format: uuid
+              type: string
+            type: array
         - description: Only return devices placed on this floor.
           explode: false
           in: query
@@ -5186,14 +5209,16 @@ paths:
             description: Only return devices placed on this floor.
             format: uuid
             type: string
-        - description: Only return devices placed in this room.
+        - description: Only return devices placed in one of these rooms.
           explode: false
           in: query
           name: roomId
           schema:
-            description: Only return devices placed in this room.
-            format: uuid
-            type: string
+            description: Only return devices placed in one of these rooms.
+            items:
+              format: uuid
+              type: string
+            type: array
         - description: Only return devices placed in this building.
           explode: false
           in: query
@@ -5253,7 +5278,7 @@ paths:
       security:
         - session: []
         - apiKey: []
-      summary: Returns all devices, optionally narrowed to a type, model, manufacturer or place
+      summary: Returns all devices, optionally narrowed to types, models, manufacturers or places
       tags:
         - devices
     post:
@@ -5873,48 +5898,60 @@ paths:
             description: A record; its child records' changes, such as a floor's rooms, are included. Without it the history of all records is listed, which only an administrator may do.
             format: uuid
             type: string
-        - explode: false
+        - description: Only changes of these kinds of records
+          explode: false
           in: query
           name: kind
           schema:
-            enum:
-              - locations
-              - buildings
-              - floors
-              - rooms
-              - room_types
-              - floor_plan_versions
-              - devices
-              - device_placements
-              - device_models
-              - device_types
-              - manufacturers
-              - tags
-              - device_tags
-              - device_model_tags
-              - manufacturer_tags
-              - vlans
-              - subnets
-              - subnet_reserved_ranges
-              - logical_locations
-              - assets
-              - asset_attachments
-            type: string
-        - explode: false
+            description: Only changes of these kinds of records
+            items:
+              enum:
+                - locations
+                - buildings
+                - floors
+                - rooms
+                - room_types
+                - floor_plan_versions
+                - devices
+                - device_placements
+                - device_models
+                - device_types
+                - manufacturers
+                - tags
+                - device_tags
+                - device_model_tags
+                - manufacturer_tags
+                - vlans
+                - subnets
+                - subnet_reserved_ranges
+                - logical_locations
+                - assets
+                - asset_attachments
+              type: string
+            type: array
+        - description: Only changes made by one of these users
+          explode: false
           in: query
           name: userId
           schema:
-            format: uuid
-            type: string
-        - explode: false
+            description: Only changes made by one of these users
+            items:
+              format: uuid
+              type: string
+            type: array
+        - description: Only these kinds of changes
+          explode: false
           in: query
           name: action
           schema:
-            enum:
-              - create
-              - update
-              - delete
-            type: string
+            description: Only these kinds of changes
+            items:
+              enum:
+                - create
+                - update
+                - delete
+              type: string
+            type: array
         - explode: false
           in: query
           name: requestId

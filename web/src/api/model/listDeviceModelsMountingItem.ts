@@ -5,10 +5,10 @@
  * OpenAPI spec version: dev
  */
 
-export type ListDeviceModelsMounting = typeof ListDeviceModelsMounting[keyof typeof ListDeviceModelsMounting];
+export type ListDeviceModelsMountingItem = typeof ListDeviceModelsMountingItem[keyof typeof ListDeviceModelsMountingItem];
 
 
-export const ListDeviceModelsMounting = {
+export const ListDeviceModelsMountingItem = {
   rack: 'rack',
   wall: 'wall',
   desktop: 'desktop',

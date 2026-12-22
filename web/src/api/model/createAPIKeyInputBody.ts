@@ -16,4 +16,6 @@ export interface CreateAPIKeyInputBody {
      * @maxLength 100
      */
   name: string;
+  /** Refuse every change made with the key, whatever the user's role */
+  readOnly?: boolean;
 }

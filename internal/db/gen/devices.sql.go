@@ -348,24 +348,24 @@ WHERE d.status::text = ANY($1::text[])
     OR lower(d.code) = lower($2::text)
   )
   AND (
-    $3::uuid IS NULL
-    OR dt.id = $3::uuid
+    $3::uuid[] IS NULL
+    OR dt.id = ANY($3::uuid[])
   )
   AND (
-    $4::uuid IS NULL
-    OR d.device_model_id = $4::uuid
+    $4::uuid[] IS NULL
+    OR d.device_model_id = ANY($4::uuid[])
   )
   AND (
-    $5::uuid IS NULL
-    OR m.id = $5::uuid
+    $5::uuid[] IS NULL
+    OR m.id = ANY($5::uuid[])
   )
   AND (
     $6::uuid IS NULL
     OR p.floor_id = $6::uuid
   )
   AND (
-    $7::uuid IS NULL
-    OR p.room_id = $7::uuid
+    $7::uuid[] IS NULL
+    OR p.room_id = ANY($7::uuid[])
   )
   AND (
     $8::uuid IS NULL
@@ -400,11 +400,11 @@ ORDER BY lower(d.code)
 type ListDevicesParams struct {
 	Statuses           []string
 	Code               *string
-	DeviceTypeID       *uuid.UUID
-	DeviceModelID      *uuid.UUID
-	ManufacturerID     *uuid.UUID
+	DeviceTypeIds      []uuid.UUID
+	DeviceModelIds     []uuid.UUID
+	ManufacturerIds    []uuid.UUID
 	FloorID            *uuid.UUID
-	RoomID             *uuid.UUID
+	RoomIds            []uuid.UUID
 	BuildingID         *uuid.UUID
 	Placements         []string
 	LogicalLocationIds []uuid.UUID
@@ -446,11 +446,11 @@ func (q *Queries) ListDevices(ctx context.Context, arg ListDevicesParams) ([]Lis
 	rows, err := q.db.Query(ctx, listDevices,
 		arg.Statuses,
 		arg.Code,
-		arg.DeviceTypeID,
-		arg.DeviceModelID,
-		arg.ManufacturerID,
+		arg.DeviceTypeIds,
+		arg.DeviceModelIds,
+		arg.ManufacturerIds,
 		arg.FloorID,
-		arg.RoomID,
+		arg.RoomIds,
 		arg.BuildingID,
 		arg.Placements,
 		arg.LogicalLocationIds,

@@ -46,7 +46,6 @@ export default {
     endOfSupport: 'Konec podpory (EOL)',
     poeBudget: 'PoE rozpočet',
     notes: 'Poznámky',
-    updated: 'Upraveno',
   },
   form: {
     displayNameDescription:

@@ -13,15 +13,16 @@ import (
 )
 
 const createAPIKey = `-- name: CreateAPIKey :one
-INSERT INTO auth.api_keys (user_id, name, prefix, token_hash, expires_at)
+INSERT INTO auth.api_keys (user_id, name, prefix, token_hash, expires_at, read_only)
 VALUES (
   $1,
   $2,
   $3,
   $4,
-  $5
+  $5,
+  $6
 )
-RETURNING id, name, prefix, created_at, last_used_at, expires_at
+RETURNING id, name, prefix, created_at, last_used_at, expires_at, read_only
 `
 
 type CreateAPIKeyParams struct {
@@ -30,6 +31,7 @@ type CreateAPIKeyParams struct {
 	Prefix    string
 	TokenHash []byte
 	ExpiresAt *time.Time
+	ReadOnly  bool
 }
 
 type CreateAPIKeyRow struct {
@@ -39,6 +41,7 @@ type CreateAPIKeyRow struct {
 	CreatedAt  time.Time
 	LastUsedAt *time.Time
 	ExpiresAt  *time.Time
+	ReadOnly   bool
 }
 
 func (q *Queries) CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) (CreateAPIKeyRow, error) {
@@ -48,6 +51,7 @@ func (q *Queries) CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) (Cre
 		arg.Prefix,
 		arg.TokenHash,
 		arg.ExpiresAt,
+		arg.ReadOnly,
 	)
 	var i CreateAPIKeyRow
 	err := row.Scan(
@@ -57,6 +61,7 @@ func (q *Queries) CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) (Cre
 		&i.CreatedAt,
 		&i.LastUsedAt,
 		&i.ExpiresAt,
+		&i.ReadOnly,
 	)
 	return i, err
 }
@@ -81,7 +86,7 @@ func (q *Queries) DeleteAPIKey(ctx context.Context, arg DeleteAPIKeyParams) (int
 }
 
 const getUserByAPIKey = `-- name: GetUserByAPIKey :one
-SELECT k.id, k.user_id, u.role_id, k.last_used_at
+SELECT k.id, k.user_id, u.role_id, k.last_used_at, k.read_only
 FROM auth.api_keys k
 JOIN auth.users u ON u.id = k.user_id
 WHERE k.token_hash = $1
@@ -93,6 +98,7 @@ type GetUserByAPIKeyRow struct {
 	UserID     uuid.UUID
 	RoleID     int16
 	LastUsedAt *time.Time
+	ReadOnly   bool
 }
 
 func (q *Queries) GetUserByAPIKey(ctx context.Context, tokenHash []byte) (GetUserByAPIKeyRow, error) {
@@ -103,12 +109,13 @@ func (q *Queries) GetUserByAPIKey(ctx context.Context, tokenHash []byte) (GetUse
 		&i.UserID,
 		&i.RoleID,
 		&i.LastUsedAt,
+		&i.ReadOnly,
 	)
 	return i, err
 }
 
 const listUserAPIKeys = `-- name: ListUserAPIKeys :many
-SELECT id, name, prefix, created_at, last_used_at, expires_at
+SELECT id, name, prefix, created_at, last_used_at, expires_at, read_only
 FROM auth.api_keys
 WHERE user_id = $1
 ORDER BY created_at DESC
@@ -121,6 +128,7 @@ type ListUserAPIKeysRow struct {
 	CreatedAt  time.Time
 	LastUsedAt *time.Time
 	ExpiresAt  *time.Time
+	ReadOnly   bool
 }
 
 func (q *Queries) ListUserAPIKeys(ctx context.Context, userID uuid.UUID) ([]ListUserAPIKeysRow, error) {
@@ -139,6 +147,7 @@ func (q *Queries) ListUserAPIKeys(ctx context.Context, userID uuid.UUID) ([]List
 			&i.CreatedAt,
 			&i.LastUsedAt,
 			&i.ExpiresAt,
+			&i.ReadOnly,
 		); err != nil {
 			return nil, err
 		}
