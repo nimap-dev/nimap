@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 import { useState } from 'react'
 import { Field, FieldError, FieldLabel } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
+import { useFieldId } from '#/components/form/field-id'
 
 type NumberFieldApi = {
   name: string
@@ -62,6 +63,7 @@ export function NumberField({
   field: NumberFieldApi
   label: string
 }) {
+  const id = useFieldId(field.name)
   const [text, setText] = useState(() => formatNumber(field.state.value))
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
 
@@ -71,9 +73,9 @@ export function NumberField({
 
   return (
     <Field data-invalid={isInvalid}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
-        id={field.name}
+        id={id}
         name={field.name}
         type="text"
         inputMode="numeric"

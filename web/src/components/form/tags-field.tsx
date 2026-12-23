@@ -22,6 +22,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useFieldId } from '#/components/form/field-id'
 
 type TagsFieldApi = {
   name: string
@@ -48,6 +49,7 @@ export function TagsField({
   /** For a field alone in a section that already says what it is. */
   hideLabel?: boolean
 }) {
+  const fieldId = useFieldId(field.name)
   const { t } = useTranslation('tags')
   const queryClient = useQueryClient()
   const anchor = useComboboxAnchor()
@@ -106,7 +108,7 @@ export function TagsField({
 
   return (
     <Field className="relative">
-      <FieldLabel htmlFor={field.name} className={cn(hideLabel && 'sr-only')}>
+      <FieldLabel htmlFor={fieldId} className={cn(hideLabel && 'sr-only')}>
         {t('label')}
       </FieldLabel>
       <Combobox<TagItem, true>
@@ -155,7 +157,7 @@ export function TagsField({
                   </ComboboxChip>
                 ))}
                 <ComboboxChipsInput
-                  id={field.name}
+                  id={fieldId}
                   placeholder={value.length > 0 ? '' : t('field.placeholder')}
                   disabled={createTag.isPending}
                   // Enter picks the highlighted tag; it must not also submit

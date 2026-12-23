@@ -25,7 +25,7 @@ export default {
     withoutModelHint: 'No model, no manufacturer',
     pickModel: 'Pick a device model',
     pickType: 'Pick a device type',
-    modelNotListed: 'Not listed? <link>Add a device model</link> first.',
+    modelNotListed: 'Not listed? <add>Add a device model</add> first.',
     codeDescription:
       'Leave it empty to get the next code of the type. The code stays the same when the model or type changes.',
     codeEditDescription:
@@ -40,6 +40,40 @@ export default {
     serialInUse: 'Also the serial number of {{devices}}',
     inventoryInUse: 'Also the inventory number of {{devices}}',
     notesPlaceholder: 'Where it came from, what is special about it…',
+  },
+  photos: {
+    title: 'Photos',
+    hint: 'The label fills in the model and serial number. The photos are saved with the device.',
+    reading: 'Reading the codes…',
+    preparingText:
+      'Downloading the text reader ({{percent}}%), only this first time. You can keep filling in the form.',
+    readingText:
+      'Reading the text on the label. You can keep filling in the form.',
+    textFailed:
+      'The text in the photos could not be read. Fill in the details by hand; the photos are saved with the device.',
+    nothingRead:
+      'Nothing could be read from the photos. Fill in the details by hand; the photos are saved with the device.',
+    take: 'Take photo',
+    takeNew: 'Take a photo of a new device',
+    recorded: 'This device is already on record:',
+    opened: '{{name}} is already on record. The photos were not saved.',
+    upload: 'Upload photos',
+    open: 'Open {{name}}',
+    remove: 'Remove {{name}}',
+    notUsable: 'Could not use {{name}}',
+    accepted: 'Photos can be JPEG, PNG or WebP up to 25 MB.',
+    fromPhoto: 'From the photo, check it',
+    candidates: 'In the photos:',
+    unlistedModel: 'The label says {{name}}, which is not in the catalogue.',
+  },
+  camera: {
+    title: 'Camera',
+    starting: 'Starting the camera…',
+    failed:
+      'nimap could not start the camera. Check that it is allowed to use it, or use the phone’s own camera.',
+    usePhone: 'Phone camera',
+    shot: 'Photo {{number}}',
+    done: 'Done ({{number}})',
   },
   list: {
     title: 'Devices',

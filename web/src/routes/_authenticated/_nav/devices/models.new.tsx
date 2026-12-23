@@ -1,20 +1,14 @@
-import {
-  getListDeviceModelsQueryKey,
-  useCreateDeviceModel,
-  useGetDeviceModel,
-} from '#/api/device-models/device-models'
+import { useGetDeviceModel } from '#/api/device-models/device-models'
 import { DeviceModelForm } from '#/components/device-model-form'
 import { Panel, PanelPending } from '#/components/panel'
-import { toast } from '#/components/ui/toast'
+import { useSubmitNewDeviceModel } from '#/components/new-device-model-dialog'
 import { can } from '#/lib/auth'
 import {
   deviceModelToCopyValues,
-  deviceModelToRequest,
   emptyDeviceModelValues,
   formatModelFullName,
 } from '#/lib/device-models'
 import type { DeviceModelFormValues } from '#/lib/device-models'
-import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
   Link,
@@ -76,47 +70,19 @@ function NewDeviceModelForm({
   defaultValues: DeviceModelFormValues
   copiedFrom: string | undefined
 }) {
-  const { t } = useTranslation(['deviceModels', 'common'])
-  const createDeviceModel = useCreateDeviceModel()
-  const queryClient = useQueryClient()
+  const { t } = useTranslation('deviceModels')
+  const createDeviceModel = useSubmitNewDeviceModel()
   const navigate = useNavigate()
 
   async function handleSubmit(values: DeviceModelFormValues) {
-    try {
-      const res = await createDeviceModel.mutateAsync({
-        data: { ...deviceModelToRequest(values), status: values.status },
-      })
+    const model = await createDeviceModel(values)
+    if (!model) return
 
-      if (res.status !== 201) {
-        toast.add({
-          type: 'error',
-          title: t('new.couldNotCreate'),
-          description: res.data.detail ?? t('new.notCreated'),
-        })
-        return
-      }
-
-      await queryClient.invalidateQueries({
-        queryKey: getListDeviceModelsQueryKey(),
-      })
-      toast.add({
-        type: 'success',
-        description: t('new.created', {
-          name: formatModelFullName(res.data),
-        }),
-      })
-      navigate({
-        to: '/devices/models/$modelId',
-        params: { modelId: res.data.id },
-        replace: true,
-      })
-    } catch {
-      toast.add({
-        type: 'error',
-        title: t('new.couldNotCreate'),
-        description: t('common:errors.requestFailed'),
-      })
-    }
+    navigate({
+      to: '/devices/models/$modelId',
+      params: { modelId: model.id },
+      replace: true,
+    })
   }
 
   return (

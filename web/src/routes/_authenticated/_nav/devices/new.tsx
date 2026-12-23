@@ -1,6 +1,7 @@
 import { getListDeviceTypesQueryKey } from '#/api/device-types/device-types'
 import { getListDevicesQueryKey, useCreateDevice } from '#/api/devices/devices'
 import { DeviceForm } from '#/components/device-form'
+import { useUploadDevicePhotos } from '#/components/device-photos'
 import { Panel } from '#/components/panel'
 import { toast } from '#/components/ui/toast'
 import { can } from '#/lib/auth'
@@ -31,10 +32,11 @@ export const Route = createFileRoute('/_authenticated/_nav/devices/new')({
 function NewDevice() {
   const { t } = useTranslation(['devices', 'common'])
   const createDevice = useCreateDevice()
+  const uploadPhotos = useUploadDevicePhotos()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
-  async function handleSubmit(values: DeviceFormValues) {
+  async function handleSubmit(values: DeviceFormValues, photos: File[]) {
     try {
       const res = await createDevice.mutateAsync({
         data: { ...deviceToRequest(values), status: values.status },
@@ -49,6 +51,7 @@ function NewDevice() {
         return
       }
 
+      await uploadPhotos(res.data.id, photos)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: getListDevicesQueryKey() }),
         queryClient.invalidateQueries({

@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '#/components/ui/select'
 import type { ReactNode } from 'react'
+import { useFieldId } from '#/components/form/field-id'
 
 type SelectFieldApi<TValue extends string> = {
   name: string
@@ -55,6 +56,7 @@ export function SelectField<TValue extends string>({
   allowEmpty?: boolean
   description?: ReactNode
 }) {
+  const id = useFieldId(field.name)
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
 
   const labels: Record<string, string> = { '': emptyLabel }
@@ -62,7 +64,7 @@ export function SelectField<TValue extends string>({
 
   return (
     <Field data-invalid={isInvalid}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Select<TValue>
         items={labels}
         value={field.state.value}
@@ -71,11 +73,7 @@ export function SelectField<TValue extends string>({
           if (!open) field.handleBlur()
         }}
       >
-        <SelectTrigger
-          id={field.name}
-          className="w-full"
-          aria-invalid={isInvalid}
-        >
+        <SelectTrigger id={id} className="w-full" aria-invalid={isInvalid}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

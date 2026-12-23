@@ -24,7 +24,7 @@ export default {
     withoutModelHint: 'Bez modelu a výrobce',
     pickModel: 'Vyberte model zařízení',
     pickType: 'Vyberte typ zařízení',
-    modelNotListed: 'Není v seznamu? Nejdřív <link>přidejte model</link>.',
+    modelNotListed: 'Není v seznamu? Nejdřív <add>přidejte model</add>.',
     codeDescription:
       'Když pole necháte prázdné, přidělí se další kód typu. Při změně modelu nebo typu se kód nemění.',
     codeEditDescription:
@@ -39,6 +39,39 @@ export default {
     serialInUse: 'Stejné sériové číslo má i {{devices}}',
     inventoryInUse: 'Stejné inventární číslo má i {{devices}}',
     notesPlaceholder: 'Odkud je, čím je zvláštní…',
+  },
+  photos: {
+    title: 'Fotky',
+    hint: 'Ze štítku se předvyplní model a sériové číslo. Fotky se uloží k zařízení.',
+    reading: 'Čtu kódy…',
+    preparingText:
+      'Stahuji čtení textu ({{percent}} %), je to jen poprvé. Formulář můžete vyplňovat dál.',
+    readingText: 'Čtu text ze štítku. Formulář můžete vyplňovat dál.',
+    textFailed:
+      'Text z fotek se nepodařilo přečíst. Doplňte údaje ručně, fotky se uloží k zařízení.',
+    nothingRead:
+      'Z fotek se nic nepodařilo přečíst. Doplňte údaje ručně, fotky se uloží k zařízení.',
+    take: 'Vyfotit',
+    takeNew: 'Vyfotit nové zařízení',
+    recorded: 'Tohle zařízení už v evidenci je:',
+    opened: '{{name}} už v evidenci je. Fotky se neuložily.',
+    upload: 'Nahrát fotky',
+    open: 'Otevřít {{name}}',
+    remove: 'Odebrat {{name}}',
+    notUsable: 'Soubor {{name}} nejde použít',
+    accepted: 'Fotky mohou být JPEG, PNG nebo WebP do 25 MB.',
+    fromPhoto: 'Z fotky, zkontrolujte',
+    candidates: 'Na fotkách:',
+    unlistedModel: 'Na štítku je {{name}}, v katalogu není.',
+  },
+  camera: {
+    title: 'Fotoaparát',
+    starting: 'Zapínám fotoaparát…',
+    failed:
+      'Fotoaparát se v nimapu nepodařilo zapnout. Zkontrolujte, že ho má povolený, nebo použijte fotoaparát telefonu.',
+    usePhone: 'Fotoaparát telefonu',
+    shot: 'Fotka {{number}}',
+    done: 'Hotovo ({{number}})',
   },
   list: {
     title: 'Zařízení',

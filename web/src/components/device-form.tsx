@@ -2,8 +2,11 @@ import { trimmedText } from '#/lib/utils'
 import { useListDeviceModels } from '#/api/device-models/device-models'
 import { useListDeviceTypes } from '#/api/device-types/device-types'
 import { useListDevices } from '#/api/devices/devices'
+import { useListManufacturers } from '#/api/manufacturers/manufacturers'
 import { CreateDeviceBody } from '#/api/endpoints/devices/devices.zod'
 import { DetailColumn, DetailGrid } from '#/components/detail-list'
+import { DevicePhotos } from '#/components/device-photos'
+import type { DevicePhoto } from '#/components/device-photos'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
 import { ChoiceField } from '#/components/form/choice-field'
 import { FormActions } from '#/components/form/form-actions'
@@ -13,6 +16,9 @@ import { TextField } from '#/components/form/text-field'
 import { TagsField } from '#/components/form/tags-field'
 import { TextareaField } from '#/components/form/textarea-field'
 import { FormRow, FormSection } from '#/components/form-section'
+import { NewDeviceModelDialog } from '#/components/new-device-model-dialog'
+import { Button } from '#/components/ui/button'
+import { findRecordedDevices, suggestDevice } from '#/lib/device-photo'
 import { formatModelFullName } from '#/lib/device-models'
 import { isHostname } from '#/lib/devices'
 import { isIpAddress } from '#/lib/ip'
@@ -22,10 +28,13 @@ import {
   useLifecycleStatusLabels,
 } from '#/lib/lifecycle'
 import { useForm } from '@tanstack/react-form'
-import { Link } from '@tanstack/react-router'
-import { Boxes, Shapes } from 'lucide-react'
+import { Boxes, ScanLine, Shapes } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+
+/** The fields that photos can fill in. */
+type PhotoField = 'deviceModelId' | 'serialNumber'
 
 /**
  * The device form, shared by create and edit. On create the code may stay
@@ -49,7 +58,8 @@ export function DeviceForm({
   submit: string
   submitting: string
   cancel: ReactElement
-  onSubmit: (values: DeviceFormValues) => Promise<void>
+  /** The photos are those added on create, to attach once the device exists. */
+  onSubmit: (values: DeviceFormValues, photos: File[]) => Promise<void>
 }) {
   const { t } = useTranslation(['devices', 'common', 'tags'])
   const creating = deviceId === undefined
@@ -58,6 +68,7 @@ export function DeviceForm({
   const { data: models } = useListDeviceModels({
     status: ALL_LIFECYCLE_STATUSES,
   })
+  const { data: manufacturers } = useListManufacturers()
   const { data: devices } = useListDevices({ status: ALL_LIFECYCLE_STATUSES })
 
   const typeList = types?.status === 200 ? types.data : []
@@ -83,10 +94,57 @@ export function DeviceForm({
       icon: <DeviceTypeIcon type={model.deviceType} />,
     }))
 
+  const [photos, setPhotos] = useState<DevicePhoto[]>([])
+  const filled = useRef<Partial<Record<PhotoField, string>>>({})
+  const [addingModel, setAddingModel] = useState(false)
+
   const form = useForm({
     defaultValues,
-    onSubmit: ({ value }) => onSubmit(value),
+    onSubmit: ({ value }) =>
+      onSubmit(
+        value,
+        photos.map((photo) => photo.file),
+      ),
   })
+
+  const readings = photos.flatMap(({ codes, text = '' }) =>
+    codes ? [{ codes, text }] : [],
+  )
+  const suggestion = suggestDevice(
+    readings,
+    modelList.filter((model) => model.status !== 'archived'),
+    manufacturers?.status === 200 ? manufacturers.data : [],
+  )
+
+  // What the photos say goes into a field only while it is empty or still
+  // holds what they said before, so nothing the user typed is overwritten.
+  useEffect(() => {
+    function fill(name: PhotoField, value = '') {
+      const before = filled.current[name] ?? ''
+      if (value === before) return
+      if (form.getFieldValue(name) !== before) return
+
+      filled.current[name] = value
+      form.setFieldValue(name, value)
+    }
+
+    if (form.getFieldValue('kind') === 'model') {
+      fill('deviceModelId', suggestion.modelId)
+    }
+    fill('serialNumber', suggestion.serialNumber)
+  }, [form, suggestion.modelId, suggestion.serialNumber])
+
+  function fromPhoto(name: PhotoField, value: string) {
+    return (
+      value !== '' &&
+      value === filled.current[name] && (
+        <span className="flex items-center gap-1">
+          <ScanLine className="size-3.5 shrink-0" />
+          {t('photos.fromPhoto')}
+        </span>
+      )
+    )
+  }
 
   /** The next code of the type the form currently points at, as a preview. */
   function nextCode(values: DeviceFormValues): string | undefined {
@@ -130,6 +188,13 @@ export function DeviceForm({
 
   return (
     <>
+      {creating && (
+        <DevicePhotos
+          photos={photos}
+          recorded={findRecordedDevices(readings, deviceList)}
+          onChange={setPhotos}
+        />
+      )}
       <form
         noValidate
         id={formId}
@@ -190,13 +255,40 @@ export function DeviceForm({
                             emptyLabel={t('form.pickModel')}
                             options={modelOptions}
                             description={
-                              <Trans
-                                t={t}
-                                i18nKey="form.modelNotListed"
-                                components={{
-                                  link: <Link to="/devices/models/new" />,
-                                }}
-                              />
+                              <>
+                                {fromPhoto('deviceModelId', field.state.value)}
+                                <Candidates
+                                  label={t('photos.candidates')}
+                                  options={suggestion.modelCandidates.map(
+                                    (model) => ({
+                                      value: model.id,
+                                      label: formatModelFullName(model),
+                                    }),
+                                  )}
+                                  value={field.state.value}
+                                  onPick={field.handleChange}
+                                />
+                                {suggestion.unlistedModel && (
+                                  <span className="block">
+                                    {t('photos.unlistedModel', {
+                                      name: suggestion.unlistedModel.name,
+                                    })}
+                                  </span>
+                                )}
+                                <Trans
+                                  t={t}
+                                  i18nKey="form.modelNotListed"
+                                  components={{
+                                    add: (
+                                      <button
+                                        type="button"
+                                        className="cursor-pointer underline underline-offset-4 hover:text-primary"
+                                        onClick={() => setAddingModel(true)}
+                                      />
+                                    ),
+                                  }}
+                                />
+                              </>
                             }
                           />
                         )}
@@ -335,10 +427,23 @@ export function DeviceForm({
                       label={t('fields.serialNumber')}
                       placeholder={t('common:states.optional')}
                       autoComplete="off"
-                      description={inUseWarning(
-                        'form.serialInUse',
-                        devicesWith('serialNumber', field.state.value),
-                      )}
+                      description={
+                        <>
+                          {fromPhoto('serialNumber', field.state.value)}
+                          <Candidates
+                            label={t('photos.candidates')}
+                            options={suggestion.serialCandidates.map(
+                              (value) => ({ value, label: value }),
+                            )}
+                            value={field.state.value}
+                            onPick={field.handleChange}
+                          />
+                          {inUseWarning(
+                            'form.serialInUse',
+                            devicesWith('serialNumber', field.state.value),
+                          )}
+                        </>
+                      }
                     />
                   )}
                 />
@@ -417,11 +522,52 @@ export function DeviceForm({
             submitting={submitting}
             isSubmitting={isSubmitting}
             disabled={!canSubmit}
-            dirty={dirty}
+            dirty={dirty || photos.length > 0}
             cancel={cancel}
           />
         )}
       />
+
+      <NewDeviceModelDialog
+        open={addingModel}
+        onOpenChange={setAddingModel}
+        suggested={suggestion.unlistedModel}
+        onCreated={(model) => form.setFieldValue('deviceModelId', model.id)}
+      />
     </>
+  )
+}
+
+/** Other values the photos offer for a field, each picked with a click. */
+function Candidates({
+  label,
+  options,
+  value,
+  onPick,
+}: {
+  label: string
+  options: Array<{ value: string; label: string }>
+  /** What the field holds, which is not offered again. */
+  value: string
+  onPick: (value: string) => void
+}) {
+  const offered = options.filter((option) => option.value !== value)
+  if (offered.length === 0) return null
+
+  return (
+    <span className="my-1 flex flex-wrap items-center gap-1">
+      {label}
+      {offered.map((option) => (
+        <Button
+          key={option.value}
+          type="button"
+          variant="outline"
+          size="xs"
+          onClick={() => onPick(option.value)}
+        >
+          {option.label}
+        </Button>
+      ))}
+    </span>
   )
 }

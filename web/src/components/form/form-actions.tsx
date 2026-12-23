@@ -40,8 +40,11 @@ export function FormActions({
   disabled?: boolean
   /** Whether anything was changed that leaving would throw away. */
   dirty?: boolean
-  /** A `<Link>` back to wherever abandoning the form should land. */
-  cancel: ReactElement
+  /**
+   * A `<Link>` back to wherever abandoning the form should land, or what
+   * closes the dialog the form is in.
+   */
+  cancel: ReactElement | (() => void)
 }) {
   const { t } = useTranslation()
   // Read when a navigation starts, which is after the save that caused it has
@@ -63,9 +66,15 @@ export function FormActions({
         <Button type="submit" form={formId} disabled={disabled || isSubmitting}>
           {isSubmitting ? submitting : submit}
         </Button>
-        <Button variant="ghost" render={cancel} nativeButton={false}>
-          {t('actions.cancel')}
-        </Button>
+        {typeof cancel === 'function' ? (
+          <Button type="button" variant="ghost" onClick={cancel}>
+            {t('actions.cancel')}
+          </Button>
+        ) : (
+          <Button variant="ghost" render={cancel} nativeButton={false}>
+            {t('actions.cancel')}
+          </Button>
+        )}
       </div>
       <AlertDialog
         open={blocker.status === 'blocked'}

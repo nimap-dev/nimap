@@ -6,6 +6,7 @@ import {
   FieldLabel,
 } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
+import { useFieldId } from '#/components/form/field-id'
 
 /**
  * The part of a TanStack form field this needs, declared structurally rather
@@ -44,13 +45,14 @@ export function TextField({
   label: string
   description?: ReactNode
 }) {
+  const id = useFieldId(field.name)
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
 
   return (
     <Field data-invalid={isInvalid}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
-        id={field.name}
+        id={id}
         name={field.name}
         value={field.state.value}
         onBlur={field.handleBlur}

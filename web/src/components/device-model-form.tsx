@@ -17,7 +17,7 @@ import { wholeNumberSchema } from '#/lib/whole-number'
 import type { DeviceModelFormValues } from '#/lib/device-models'
 import { useForm } from '@tanstack/react-form'
 import { Link } from '@tanstack/react-router'
-import type { ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import * as zod from 'zod'
 import { DetailColumn, DetailGrid } from '#/components/detail-list'
@@ -48,6 +48,7 @@ export function DeviceModelForm({
   submitting,
   cancel,
   intro,
+  newManufacturer,
   onSubmit,
 }: {
   formId: string
@@ -55,9 +56,14 @@ export function DeviceModelForm({
   withStatus?: boolean
   submit: string
   submitting: string
-  cancel: ReactElement
+  cancel: ComponentProps<typeof FormActions>['cancel']
   /** Said above the sections, across the whole form (what a copy keeps). */
   intro?: ReactNode
+  /**
+   * Adds a missing manufacturer without leaving the form, in place of the link
+   * to its page. It is given what picks the new one.
+   */
+  newManufacturer?: (pick: (manufacturerId: string) => void) => ReactNode
   onSubmit: (values: DeviceModelFormValues) => Promise<void>
 }) {
   const { t } = useTranslation(['deviceModels', 'common', 'tags'])
@@ -122,13 +128,17 @@ export function DeviceModelForm({
                     emptyLabel={t('form.pickManufacturer')}
                     options={manufacturerOptions}
                     description={
-                      <Trans
-                        t={t}
-                        i18nKey="form.notListed"
-                        components={{
-                          link: <Link to="/devices/manufacturers/new" />,
-                        }}
-                      />
+                      newManufacturer ? (
+                        newManufacturer(field.handleChange)
+                      ) : (
+                        <Trans
+                          t={t}
+                          i18nKey="form.notListed"
+                          components={{
+                            add: <Link to="/devices/manufacturers/new" />,
+                          }}
+                        />
+                      )
                     }
                   />
                 )}

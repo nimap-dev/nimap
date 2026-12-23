@@ -6,7 +6,6 @@ import { Field, FieldError, FieldLabel } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
 import { deviceIdFromLabel } from '#/lib/device-label'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import QrScanner from 'qr-scanner'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -34,6 +33,12 @@ function ScanLabel() {
 
 type CameraState = 'starting' | 'scanning' | 'insecure' | 'noCamera' | 'blocked'
 
+/** Milliseconds between two looks at the camera. */
+const SCAN_INTERVAL = 120
+
+/** The longest edge of the picture a code is looked for in. */
+const SCAN_SIZE = 720
+
 function CameraScanner({ onDevice }: { onDevice: (deviceId: string) => void }) {
   const { t } = useTranslation('labels')
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -53,51 +58,79 @@ function CameraScanner({ onDevice }: { onDevice: (deviceId: string) => void }) {
     if (!video || !window.isSecureContext) return
 
     const stop = new AbortController()
-    const scanner = new QrScanner(
-      video,
-      ({ data }) => {
-        if (stop.signal.aborted) return
-
-        const deviceId = deviceIdFromLabel(data)
-        setNotLabel(!deviceId)
-        if (!deviceId) return
-
-        stop.abort()
-        scanner.stop()
-        onDeviceRef.current(deviceId)
-      },
-      {
-        preferredCamera: 'environment',
-        highlightScanRegion: true,
-        returnDetailedScanResult: true,
-        onDecodeError: () => undefined,
-      },
-    )
+    const left = () => stop.signal.aborted
+    let stream: MediaStream | undefined
+    let timer: number | undefined
 
     function report(next: CameraState) {
-      if (!stop.signal.aborted) setState(next)
+      if (!left()) setState(next)
     }
 
-    async function start() {
-      if (!(await QrScanner.hasCamera())) {
+    function stopCamera() {
+      stop.abort()
+      window.clearTimeout(timer)
+      stream?.getTracks().forEach((track) => track.stop())
+      if (video) video.srcObject = null
+    }
+
+    async function start(camera: HTMLVideoElement) {
+      const devices = await navigator.mediaDevices.enumerateDevices()
+      if (!devices.some((device) => device.kind === 'videoinput')) {
         report('noCamera')
         return
       }
-      if (stop.signal.aborted) return
+      if (left()) return
 
-      try {
-        await scanner.start()
-        report('scanning')
-      } catch {
-        report('blocked')
+      const opened = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 } },
+      })
+      stream = opened
+      if (left()) {
+        stopCamera()
+        return
       }
-    }
-    void start()
 
-    return () => {
-      stop.abort()
-      scanner.destroy()
+      camera.srcObject = opened
+      const [{ readBarcodes }] = await Promise.all([
+        import('#/lib/barcode-reader'),
+        camera.play(),
+      ])
+      report('scanning')
+
+      const canvas = document.createElement('canvas')
+      const context = canvas.getContext('2d', { willReadFrequently: true })
+
+      async function scan() {
+        if (context && !document.hidden && camera.videoWidth > 0) {
+          const results = await readBarcodes(
+            scanRegion(camera, canvas, context),
+            { formats: ['QRCode'], maxNumberOfSymbols: 1 },
+          )
+          if (left()) return
+
+          if (results.length > 0) {
+            const deviceId = deviceIdFromLabel(results[0].text)
+            setNotLabel(!deviceId)
+            if (deviceId) {
+              stopCamera()
+              onDeviceRef.current(deviceId)
+              return
+            }
+          }
+        }
+
+        timer = window.setTimeout(() => void scan().catch(fail), SCAN_INTERVAL)
+      }
+      await scan()
     }
+
+    function fail() {
+      report('blocked')
+      stopCamera()
+    }
+    void start(video).catch(fail)
+
+    return stopCamera
   }, [attempt])
 
   const running = state === 'starting' || state === 'scanning'
@@ -114,6 +147,12 @@ function CameraScanner({ onDevice }: { onDevice: (deviceId: string) => void }) {
           playsInline
           className="size-full object-cover"
         />
+        {state === 'scanning' && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-1/6 rounded-xl border-2 border-white/80"
+          />
+        )}
       </div>
       <p
         role="status"
@@ -142,6 +181,32 @@ function CameraScanner({ onDevice }: { onDevice: (deviceId: string) => void }) {
       )}
     </div>
   )
+}
+
+/** The middle square of the frame, which is what the page shows of it. */
+function scanRegion(
+  video: HTMLVideoElement,
+  canvas: HTMLCanvasElement,
+  context: CanvasRenderingContext2D,
+): ImageData {
+  const side = Math.min(video.videoWidth, video.videoHeight)
+  const size = Math.min(side, SCAN_SIZE)
+  canvas.width = size
+  canvas.height = size
+
+  context.drawImage(
+    video,
+    (video.videoWidth - side) / 2,
+    (video.videoHeight - side) / 2,
+    side,
+    side,
+    0,
+    0,
+    size,
+    size,
+  )
+
+  return context.getImageData(0, 0, size, size)
 }
 
 /**

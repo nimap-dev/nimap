@@ -3,6 +3,7 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import type { ReactNode } from 'react'
 import { Field, FieldDescription, FieldLabel } from '#/components/ui/field'
 import { cn } from '#/lib/utils'
+import { useFieldId } from '#/components/form/field-id'
 
 type ChoiceFieldApi<TValue extends string> = {
   name: string
@@ -34,7 +35,7 @@ export function ChoiceField<TValue extends string>({
   options: Array<ChoiceFieldOption<TValue>>
   description?: ReactNode
 }) {
-  const labelId = `${field.name}-label`
+  const labelId = `${useFieldId(field.name)}-label`
 
   return (
     <Field>

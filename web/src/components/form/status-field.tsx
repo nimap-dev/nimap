@@ -12,6 +12,7 @@ import {
 } from '#/lib/lifecycle'
 import type { LifecycleStatus } from '#/lib/lifecycle'
 import { useTranslation } from 'react-i18next'
+import { useFieldId } from '#/components/form/field-id'
 
 type StatusFieldApi = {
   name: string
@@ -21,19 +22,20 @@ type StatusFieldApi = {
 
 // The lifecycle status picker as a form field.
 export function StatusField({ field }: { field: StatusFieldApi }) {
+  const id = useFieldId(field.name)
   const { t } = useTranslation()
   const lifecycleStatusLabels = useLifecycleStatusLabels()
   const lifecycleStatusOptions = useLifecycleStatusOptions()
 
   return (
     <Field>
-      <FieldLabel htmlFor={field.name}>{t('lifecycle.label')}</FieldLabel>
+      <FieldLabel htmlFor={id}>{t('lifecycle.label')}</FieldLabel>
       <Select
         items={lifecycleStatusLabels}
         value={field.state.value}
         onValueChange={(value) => field.handleChange(value as LifecycleStatus)}
       >
-        <SelectTrigger id={field.name} className="w-full">
+        <SelectTrigger id={id} className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

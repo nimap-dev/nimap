@@ -9,6 +9,7 @@ import {
 import { roles, useRoleLabels } from '#/lib/roles'
 import { useTranslation } from 'react-i18next'
 import type { Role } from '#/lib/roles'
+import { useFieldId } from '#/components/form/field-id'
 
 type RoleFieldApi = {
   name: string
@@ -25,15 +26,13 @@ export function RoleField({
   /** Keeps the label for screen readers only, under a section already named Role. */
   hideLabel?: boolean
 }) {
+  const id = useFieldId(field.name)
   const { t } = useTranslation()
   const roleLabels = useRoleLabels()
 
   return (
     <Field className="relative">
-      <FieldLabel
-        htmlFor={field.name}
-        className={hideLabel ? 'sr-only' : undefined}
-      >
+      <FieldLabel htmlFor={id} className={hideLabel ? 'sr-only' : undefined}>
         {t('roles.label')}
       </FieldLabel>
       <Select
@@ -41,7 +40,7 @@ export function RoleField({
         value={field.state.value}
         onValueChange={(value) => field.handleChange(value as Role)}
       >
-        <SelectTrigger id={field.name} className="w-full">
+        <SelectTrigger id={id} className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

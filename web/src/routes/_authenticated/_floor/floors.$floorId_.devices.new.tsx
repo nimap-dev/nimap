@@ -1,6 +1,7 @@
 import { getListDeviceTypesQueryKey } from '#/api/device-types/device-types'
 import { getListDevicesQueryKey, useCreateDevice } from '#/api/devices/devices'
 import { DeviceForm } from '#/components/device-form'
+import { useUploadDevicePhotos } from '#/components/device-photos'
 import { usePlaceDevice } from '#/components/floor/device-placement'
 import { Panel } from '#/components/panel'
 import { toast } from '#/components/ui/toast'
@@ -49,6 +50,7 @@ function NewDeviceOnFloor() {
   const floorPlaceholder = useFloorPlaceholder(floorId)
   const { lon, lat, placeInRoomId } = Route.useSearch()
   const createDevice = useCreateDevice()
+  const uploadPhotos = useUploadDevicePhotos()
   const { place } = usePlaceDevice()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -61,7 +63,7 @@ function NewDeviceOnFloor() {
     />
   )
 
-  async function handleSubmit(values: DeviceFormValues) {
+  async function handleSubmit(values: DeviceFormValues, photos: File[]) {
     try {
       const res = await createDevice.mutateAsync({
         data: { ...deviceToRequest(values), status: values.status },
@@ -76,6 +78,7 @@ function NewDeviceOnFloor() {
         return
       }
 
+      await uploadPhotos(res.data.id, photos)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: getListDevicesQueryKey() }),
         queryClient.invalidateQueries({

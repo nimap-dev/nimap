@@ -8,6 +8,7 @@ import type { DataTableFeatures } from '#/components/data-table/data-table-featu
 import { MutedCell } from '#/components/data-table/muted-cell'
 import { TableSkeleton } from '#/components/data-table/table-skeleton'
 import { DeviceFilters } from '#/components/device-filters'
+import { TakeDevicePhotoButton } from '#/components/device-photos'
 import { DeviceTypeIcon } from '#/components/device-type-icon'
 import { LifecycleBadge } from '#/components/lifecycle-badge'
 import {
@@ -266,14 +267,17 @@ function AllDevices() {
     { query: { placeholderData: keepPreviousData } },
   )
   const newDevice = canWrite && (
-    <Button
-      size="icon"
-      aria-label={t('list.new')}
-      render={<Link to="/devices/new" />}
-      nativeButton={false}
-    >
-      <Plus />
-    </Button>
+    <>
+      <TakeDevicePhotoButton />
+      <Button
+        size="icon"
+        aria-label={t('list.new')}
+        render={<Link to="/devices/new" />}
+        nativeButton={false}
+      >
+        <Plus />
+      </Button>
+    </>
   )
 
   if (isPending) {

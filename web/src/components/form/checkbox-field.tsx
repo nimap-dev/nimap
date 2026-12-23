@@ -5,6 +5,7 @@ import {
   FieldDescription,
   FieldLabel,
 } from '#/components/ui/field'
+import { useFieldId } from '#/components/form/field-id'
 
 type BooleanField = {
   name: string
@@ -22,16 +23,17 @@ export function CheckboxField({
   label: string
   description?: string
 }) {
+  const id = useFieldId(field.name)
   return (
     <Field orientation="horizontal">
       <Checkbox
-        id={field.name}
+        id={id}
         name={field.name}
         checked={field.state.value}
         onCheckedChange={(checked) => field.handleChange(checked)}
       />
       <FieldContent>
-        <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
         {description && <FieldDescription>{description}</FieldDescription>}
       </FieldContent>
     </Field>

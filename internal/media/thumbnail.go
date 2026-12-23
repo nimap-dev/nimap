@@ -37,7 +37,8 @@ var imageVariants = []struct {
 }
 
 // Thumbnail decodes a stored original and writes an image variant beside it for
-// each size, reporting the dimensions of the original.
+// each size, reporting the dimensions of the original as it is meant to be seen,
+// upright.
 func (s *Store) Thumbnail(storagePath string) (int, int, error) {
 	file, _, err := s.Open(storagePath, VariantOriginal)
 	if err != nil {
@@ -57,15 +58,27 @@ func (s *Store) Thumbnail(storagePath string) (int, int, error) {
 		return 0, 0, err
 	}
 
-	source, _, err := image.Decode(file)
+	source, format, err := image.Decode(file)
 	if err != nil {
 		return 0, 0, fmt.Errorf("%w: %w", ErrNotAnImage, err)
 	}
 
-	bounds := source.Bounds()
+	orientation := 1
+	if format == "jpeg" {
+		if _, err := file.Seek(0, io.SeekStart); err != nil {
+			return 0, 0, err
+		}
+		orientation = jpegOrientation(file)
+	}
+
+	width, height := source.Bounds().Dx(), source.Bounds().Dy()
+	if orientation >= 5 {
+		width, height = height, width
+	}
 
 	for _, spec := range imageVariants {
-		scaled := downscale(source, spec.maxEdge)
+		scaled := upright(downscale(source, spec.maxEdge), orientation)
+		orientation = 1
 
 		if err := s.writeVariant(storagePath, spec.variant, scaled); err != nil {
 			return 0, 0, err
@@ -74,7 +87,7 @@ func (s *Store) Thumbnail(storagePath string) (int, int, error) {
 		source = scaled
 	}
 
-	return bounds.Dx(), bounds.Dy(), nil
+	return width, height, nil
 }
 
 func downscale(source image.Image, maxEdge int) image.Image {

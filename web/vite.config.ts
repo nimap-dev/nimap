@@ -19,7 +19,18 @@ const config = defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         navigateFallbackDenylist: [/^\/api\//, /^\/(healthz|readyz)$/],
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,wasm}'],
+        globIgnores: ['**/ort-wasm-*'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/(ort-wasm-.*\.wasm|.*\.onnx)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'text-recognition',
+              expiration: { maxEntries: 3 },
+            },
+          },
+        ],
       },
       manifest: {
         name: 'NIMAP',
@@ -45,6 +56,8 @@ const config = defineConfig({
   ],
   optimizeDeps: {
     exclude: ['maplibre-gl'],
+    // Found only once a photo is read, which would reload the page and lose it.
+    include: ['onnxruntime-web/wasm', 'paddleocr', 'zxing-wasm/reader'],
   },
   worker: {
     format: 'es',
