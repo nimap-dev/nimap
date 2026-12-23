@@ -72,6 +72,7 @@ export default {
     failed:
       'nimap could not start the camera. Check that it is allowed to use it, or use the phone’s own camera.',
     usePhone: 'Phone camera',
+    zoom: 'Zoom {{level}}×',
     shot: 'Photo {{number}}',
     done: 'Done ({{number}})',
   },

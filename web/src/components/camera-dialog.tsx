@@ -3,7 +3,11 @@ import { Dialog, DialogContent, DialogTitle } from '#/components/ui/dialog'
 import type { PhotoReader } from '#/lib/photo-reader'
 import { Camera } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+
+const ZOOM_LEVELS = [1, 2, 3, 5]
+const MAX_ZOOM = 5
 
 /**
  * A camera within the app, for taking several photos in a row. Where it cannot
@@ -18,7 +22,7 @@ export function CameraDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Reads the photos while more are being taken. */
-  reader: PhotoReader
+  reader?: PhotoReader
   onDone: (photos: File[]) => void
 }) {
   return (
@@ -45,11 +49,13 @@ function Viewfinder({
   onCancel,
   onDone,
 }: {
-  reader: PhotoReader
+  reader?: PhotoReader
   onCancel: () => void
   onDone: (photos: File[]) => void
 }) {
-  const { t } = useTranslation(['devices', 'common'])
+  const { t, i18n } = useTranslation(['devices', 'common'])
+  const { zoom, cropped, setZoom, setCamera } = useZoom()
+  const pinch = usePinch(zoom, setZoom)
   const video = useRef<HTMLVideoElement>(null)
   const phoneCamera = useRef<HTMLInputElement>(null)
   const urls = useRef<string[]>([])
@@ -83,6 +89,7 @@ function Viewfinder({
       }
 
       opened.getVideoTracks()[0].onended = () => setState('failed')
+      setCamera(opened.getVideoTracks()[0])
       view.srcObject = opened
       await view.play()
       if (!left()) setState('ready')
@@ -102,14 +109,17 @@ function Viewfinder({
     return stop
   }, [])
 
-  useEffect(() => reader.prepare(), [reader])
+  useEffect(() => reader?.prepare(), [reader])
 
   useEffect(() => {
     const created = urls.current
     return () => created.forEach((url) => URL.revokeObjectURL(url))
   }, [])
 
-  useEffect(() => () => unused.current.forEach(reader.drop), [reader])
+  useEffect(
+    () => () => unused.current.forEach((file) => reader?.drop(file)),
+    [reader],
+  )
 
   function done(more: File[] = []) {
     unused.current = []
@@ -122,9 +132,31 @@ function Viewfinder({
 
     setTaking(true)
     const canvas = document.createElement('canvas')
-    canvas.width = view.videoWidth
-    canvas.height = view.videoHeight
-    canvas.getContext('2d')?.drawImage(view, 0, 0)
+    // Only what is seen on the screen, which is less than the camera's picture
+    // when that is enlarged.
+    const scale =
+      cropped *
+      Math.min(
+        view.clientWidth / view.videoWidth,
+        view.clientHeight / view.videoHeight,
+      )
+    const width = Math.min(view.videoWidth, view.clientWidth / scale)
+    const height = Math.min(view.videoHeight, view.clientHeight / scale)
+    canvas.width = Math.round(width)
+    canvas.height = Math.round(height)
+    canvas
+      .getContext('2d')
+      ?.drawImage(
+        view,
+        (view.videoWidth - width) / 2,
+        (view.videoHeight - height) / 2,
+        width,
+        height,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      )
     const photo = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, 'image/jpeg', 0.92),
     )
@@ -142,21 +174,50 @@ function Viewfinder({
     })
     setShots((current) => [...current, { file, url }])
     unused.current.push(file)
-    reader.read(file)
+    reader?.read(file)
   }
 
   return (
     <>
       <DialogTitle className="sr-only">{t('camera.title')}</DialogTitle>
 
-      <div className="relative min-h-0 flex-1">
+      <div
+        className="relative min-h-0 flex-1 touch-none overflow-hidden"
+        {...pinch}
+      >
         <video
           ref={video}
           muted
           playsInline
           hidden={state === 'failed'}
           className="size-full object-contain"
+          style={{ transform: `scale(${cropped})` }}
         />
+        {state === 'ready' && (
+          <div className="absolute inset-x-0 bottom-3 mx-auto flex w-fit gap-1 rounded-full bg-black/50 p-1">
+            {ZOOM_LEVELS.map((level, index) => {
+              const next = ZOOM_LEVELS.at(index + 1) ?? Infinity
+              const current = zoom >= level && zoom < next
+              const shown = (current ? zoom : level).toLocaleString(
+                i18n.language,
+                { maximumFractionDigits: 1 },
+              )
+
+              return (
+                <button
+                  key={level}
+                  type="button"
+                  aria-label={t('camera.zoom', { level: shown })}
+                  aria-pressed={current}
+                  onClick={() => setZoom(level)}
+                  className="size-11 cursor-pointer rounded-full text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-white aria-pressed:bg-white aria-pressed:font-medium aria-pressed:text-black"
+                >
+                  {shown}×
+                </button>
+              )
+            })}
+          </div>
+        )}
         {state !== 'ready' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
             <p role="status">{t(`camera.${state}`)}</p>
@@ -232,4 +293,101 @@ function Viewfinder({
       </div>
     </>
   )
+}
+
+/**
+ * Zooms with the camera itself as far as it can, which keeps the detail, and
+ * leaves the rest to be cropped from its picture.
+ */
+function useZoom() {
+  const camera = useRef<{
+    track: MediaStreamTrack
+    normal: number
+    min: number
+    max: number
+  }>(undefined)
+  const wanted = useRef(1)
+  const applying = useRef(false)
+  const [zoom, showZoom] = useState(1)
+  const [byCamera, setByCamera] = useState(1)
+
+  /** Not every browser can zoom the camera, and the types leave it out. */
+  function setCamera(track: MediaStreamTrack) {
+    const { zoom: range } = ((
+      track as Partial<MediaStreamTrack>
+    ).getCapabilities?.() ?? {}) as { zoom?: { min: number; max: number } }
+    const { zoom: normal } = track.getSettings() as { zoom?: number }
+    camera.current = range && normal ? { track, normal, ...range } : undefined
+  }
+
+  async function apply() {
+    if (!camera.current || applying.current) return
+
+    const { track, normal, min, max } = camera.current
+    applying.current = true
+    try {
+      let applied: number | undefined
+      while (applied !== wanted.current) {
+        applied = wanted.current
+        const value = Math.min(max, Math.max(min, normal * applied))
+        await track.applyConstraints({
+          advanced: [{ zoom: value } as MediaTrackConstraintSet],
+        })
+        setByCamera(value / normal)
+      }
+    } catch {
+      camera.current = undefined
+    } finally {
+      applying.current = false
+    }
+  }
+
+  function setZoom(value: number) {
+    wanted.current = Math.min(MAX_ZOOM, Math.max(1, value))
+    showZoom(wanted.current)
+    void apply()
+  }
+
+  return { zoom, cropped: Math.max(1, zoom / byCamera), setZoom, setCamera }
+}
+
+/** Two fingers moving apart or together change the zoom. */
+function usePinch(zoom: number, setZoom: (zoom: number) => void) {
+  const fingers = useRef(new Map<number, { x: number; y: number }>())
+  const start = useRef({ distance: 1, zoom: 1 })
+
+  function distance() {
+    const [a, b] = [...fingers.current.values()]
+    return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
+  }
+
+  function release(event: PointerEvent) {
+    fingers.current.delete(event.pointerId)
+  }
+
+  return {
+    onPointerDown(event: PointerEvent) {
+      fingers.current.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      })
+      if (fingers.current.size === 2) {
+        start.current = { distance: distance(), zoom }
+      }
+    },
+    onPointerMove(event: PointerEvent) {
+      if (!fingers.current.has(event.pointerId)) return
+
+      fingers.current.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      })
+      if (fingers.current.size === 2) {
+        setZoom((start.current.zoom * distance()) / start.current.distance)
+      }
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
+    onPointerLeave: release,
+  }
 }

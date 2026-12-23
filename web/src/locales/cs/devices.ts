@@ -70,6 +70,7 @@ export default {
     failed:
       'Fotoaparát se v nimapu nepodařilo zapnout. Zkontrolujte, že ho má povolený, nebo použijte fotoaparát telefonu.',
     usePhone: 'Fotoaparát telefonu',
+    zoom: 'Přiblížení {{level}}×',
     shot: 'Fotka {{number}}',
     done: 'Hotovo ({{number}})',
   },

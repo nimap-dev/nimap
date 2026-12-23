@@ -6,6 +6,7 @@ import {
   useListAssets,
 } from '#/api/assets/assets'
 import type { AssetAttachmentResponse, ListAssetsParams } from '#/api/model'
+import { CameraDialog } from '#/components/camera-dialog'
 import { ConfirmDialog } from '#/components/confirm-dialog'
 import { AlertDialog } from '#/components/ui/alert-dialog'
 import { Button } from '#/components/ui/button'
@@ -22,6 +23,7 @@ import { disposition } from '#/lib/upload'
 import { cn } from '#/lib/utils'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+  Camera,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -49,13 +51,14 @@ export function AssetList({
   resourceType: ListAssetsParams['resourceType']
   resourceId: string
 }) {
-  const { t } = useTranslation(['assets', 'common'])
+  const { t } = useTranslation(['assets', 'common', 'devices'])
   const canWrite = useCan('records:write')
   const queryClient = useQueryClient()
   const picker = useRef<HTMLInputElement>(null)
   const [removing, setRemoving] = useState<AssetAttachmentResponse>()
   const [viewing, setViewing] = useState<number>()
   const [dropping, setDropping] = useState(false)
+  const [cameraOpen, setCameraOpen] = useState(false)
 
   const params = { resourceType, resourceId }
   const { data } = useListAssets(params)
@@ -175,8 +178,8 @@ export function AssetList({
         onDragLeave={canWrite ? handleDragLeave : undefined}
         onDrop={canWrite ? handleDrop : undefined}
       >
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="text-sm font-medium">{t('title')}</h3>
+        <div className="flex items-center gap-2">
+          <h3 className="mr-auto text-sm font-medium">{t('title')}</h3>
           {canWrite && (
             <>
               <input
@@ -194,6 +197,16 @@ export function AssetList({
                   }
                 }}
               />
+              <Button
+                variant="outline"
+                size="sm"
+                className="hidden pointer-coarse:inline-flex"
+                disabled={upload.isPending}
+                onClick={() => setCameraOpen(true)}
+              >
+                <Camera />
+                {t('devices:photos.take')}
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -255,6 +268,12 @@ export function AssetList({
           </div>
         )}
       </section>
+
+      <CameraDialog
+        open={cameraOpen}
+        onOpenChange={setCameraOpen}
+        onDone={(photos) => void handleUpload(photos)}
+      />
 
       <AssetViewer
         attachments={attachments}
