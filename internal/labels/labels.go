@@ -33,21 +33,24 @@ const (
 	goodModule = 0.3
 	minModule  = 0.25
 
-	pointsPerMM  = 72 / 25.4
-	lineHeight   = 1.2
-	minNameSize  = 5.0
-	maxNameSize  = 14.0
-	maxCodeSize  = 18.0
-	nameSizeStep = 0.5
+	pointsPerMM = 72 / 25.4
+	lineHeight  = 1.2
+	minNameSize = 5.0
+	maxNameSize = 14.0
+	maxCodeSize = 18.0
+	// inventoryRatio is the size of the inventory number relative to the code.
+	inventoryRatio = 0.6
+	nameSizeStep   = 0.5
 
 	nameFont = "name"
 	codeFont = "code"
 )
 
 type Label struct {
-	URL  string
-	Name string
-	Code string
+	URL             string
+	Name            string
+	Code            string
+	InventoryNumber string
 }
 
 // Sheet is an A4 sheet of labels, centered on the page.
@@ -188,30 +191,30 @@ func drawQR(pdf *gopdf.GoPdf, url string, x, y, side float64) error {
 	return nil
 }
 
-// drawText centers the name and the short code in the given area. The code is
-// what people type when the QR code cannot be read, so it only ever shrinks;
-// the name wraps, shrinks and is cut as a last resort.
+// drawText centers the name, the short code and the inventory number in the
+// given area. The code and the number are what people type when the QR code
+// cannot be read, so they only ever shrink; the name wraps, shrinks and is cut
+// as a last resort.
 func drawText(pdf *gopdf.GoPdf, label Label, x, y, width, height float64) error {
-	codeSize := math.Min(maxCodeSize, height*pointsPerMM*0.4/lineHeight)
-	if err := pdf.SetFont(codeFont, "", codeSize); err != nil {
-		return err
-	}
-	codeWidth, err := pdf.MeasureTextWidth(label.Code)
+	maxSize := math.Min(maxCodeSize, height*pointsPerMM*0.4/lineHeight)
+	codeSize, err := fitLine(pdf, label.Code, maxSize, width)
 	if err != nil {
 		return err
 	}
-	if codeWidth > width {
-		codeSize *= width / codeWidth
+	inventorySize, err := fitLine(pdf, label.InventoryNumber, maxSize*inventoryRatio, width)
+	if err != nil {
+		return err
 	}
 	codeHeight := codeSize * lineHeight / pointsPerMM
+	inventoryHeight := inventorySize * lineHeight / pointsPerMM
 
-	nameSize, lines, err := fitName(pdf, label.Name, width, height-codeHeight)
+	nameSize, lines, err := fitName(pdf, label.Name, width, height-codeHeight-inventoryHeight)
 	if err != nil {
 		return err
 	}
 	nameHeight := nameSize * lineHeight / pointsPerMM
 
-	y += (height - codeHeight - float64(len(lines))*nameHeight) / 2
+	y += (height - codeHeight - inventoryHeight - float64(len(lines))*nameHeight) / 2
 	for _, line := range lines {
 		pdf.SetXY(x, y)
 		if err := pdf.Cell(&gopdf.Rect{W: width, H: nameHeight}, line); err != nil {
@@ -224,7 +227,29 @@ func drawText(pdf *gopdf.GoPdf, label Label, x, y, width, height float64) error 
 		return err
 	}
 	pdf.SetXY(x, y)
-	return pdf.Cell(&gopdf.Rect{W: width, H: codeHeight}, label.Code)
+	if err := pdf.Cell(&gopdf.Rect{W: width, H: codeHeight}, label.Code); err != nil {
+		return err
+	}
+
+	if err := pdf.SetFont(codeFont, "", inventorySize); err != nil {
+		return err
+	}
+	pdf.SetXY(x, y+codeHeight)
+	return pdf.Cell(&gopdf.Rect{W: width, H: inventoryHeight}, label.InventoryNumber)
+}
+
+// fitLine returns the font size, at most maxSize, at which the text fits the
+// width on one line in the code font.
+func fitLine(pdf *gopdf.GoPdf, text string, maxSize, width float64) (float64, error) {
+	if err := pdf.SetFont(codeFont, "", maxSize); err != nil {
+		return 0, err
+	}
+	textWidth, err := pdf.MeasureTextWidth(text)
+	if err != nil {
+		return 0, err
+	}
+
+	return maxSize * math.Min(1, width/textWidth), nil
 }
 
 // fitName finds the largest font size at which the name fits without breaking

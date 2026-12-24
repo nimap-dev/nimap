@@ -42,10 +42,10 @@ export default {
     blocked:
       'Kameru se nepodařilo spustit. Povolte ji v prohlížeči pro tento web, nebo opište kód ze štítku.',
     retry: 'Zkusit znovu',
-    code: 'Kód ze štítku',
+    code: 'Kód nebo inventární číslo ze štítku',
     codePlaceholder: 'SW-001',
     open: 'Otevřít',
-    notFound: 'Zařízení s kódem {{code}} neexistuje.',
+    notFound: 'Zařízení s kódem ani inventárním číslem {{code}} neexistuje.',
     failed: 'Zařízení se nepodařilo vyhledat, zkuste to znovu.',
   },
 }

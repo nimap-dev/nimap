@@ -20,7 +20,6 @@ export interface CreateDeviceRequest {
   deviceTypeId?: string;
   /** DNS name; stored in lowercase */
   hostname?: string;
-  inventoryNumber?: string;
   /** One IPv4 or IPv6 address, not a network */
   managementIp?: string;
   /**

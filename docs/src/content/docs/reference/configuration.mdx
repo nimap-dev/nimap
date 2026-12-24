@@ -18,6 +18,7 @@ nimap is configured with environment variables, set in the `environment` section
 | [`SERVICE_LOG_LEVEL`](#service_log_level) | `info` | How much to log |
 | [`SERVICE_LOG_FORMAT`](#service_log_format) | `text` | Log format |
 | [`SERVICE_BASE_URL`](#service_base_url) | — | Public URL of the instance; needed for single sign-on and QR labels |
+| [`SERVICE_INVENTORY_PREFIX`](#service_inventory_prefix) | `INV` | Prefix of generated inventory numbers |
 | [`SERVICE_OIDC_ISSUER`](#service_oidc_issuer) | — | OIDC provider; empty disables single sign-on |
 | [`SERVICE_OIDC_CLIENT_ID`](#service_oidc_client_id) | — | OIDC client ID |
 | [`SERVICE_OIDC_CLIENT_SECRET`](#service_oidc_client_secret) | — | OIDC client secret |
@@ -85,6 +86,16 @@ It has to be an absolute URL without a query or fragment. It has to use `https`,
 The OIDC redirect URI is derived from it as `SERVICE_BASE_URL` + `/api/auth/oidc/callback`. Behind a reverse proxy use the public address, not the internal one.
 
 The same address is printed in the QR codes on device labels, so settle on it before you print them. If it changes later, a phone's camera app no longer opens the labels already in place, unless the old address redirects to the new one. The scanner inside nimap keeps reading them.
+
+## `SERVICE_INVENTORY_PREFIX`
+
+Prefix of the [inventory numbers](../../user/devices/#inventory-numbers) nimap gives to new devices. Default: `INV`, which makes numbers such as `INV-000001`. It takes 1 to 10 uppercase letters and digits and starts with a letter.
+
+Choose it before the first start, or before updating from a version without generated inventory numbers. That update gives a number to every device that has none, and an assigned number cannot be changed. If you change the prefix later, only new devices get it and the numbering continues.
+
+Set it as an environment variable, not with the `--inventory-prefix` flag, which the update of the database does not see.
+
+If several devices share an inventory number, the update stops and nimap does not start; the message lists the numbers and the devices. Go back to the previous version, give each device its own number and update again. Case does not matter: `a-1` and `A-1` are the same number.
 
 ## Single sign-on
 

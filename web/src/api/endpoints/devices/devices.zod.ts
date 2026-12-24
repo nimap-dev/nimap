@@ -8,7 +8,7 @@ import * as zod from 'zod';
 
 
 /**
- * Each label has a QR code leading to the device, its name and its short code. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
+ * Each label has a QR code leading to the device, its name, its short code and its inventory number. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
  * @summary Returns a PDF with QR labels for the given devices
  */
 export const printDeviceLabelsBodyDeviceIdsMax = 500;
@@ -43,6 +43,7 @@ export const PrintDeviceLabelsResponse = zod.unknown()
 export const ListDevicesQueryParams = zod.object({
   "status": zod.array(zod.enum(['planned', 'active', 'decommissioned', 'archived'])).optional().describe('Lifecycle statuses to include. Defaults to planned and active.'),
   "code": zod.string().optional().describe('Only return the device with this short code, regardless of case.'),
+  "inventoryNumber": zod.string().optional().describe('Only return the device with this inventory number, regardless of case.'),
   "deviceTypeId": zod.array(zod.uuid()).optional().describe('Only return devices of one of these types, whether it comes from their model or not.'),
   "deviceModelId": zod.array(zod.uuid()).optional().describe('Only return devices of one of these models.'),
   "manufacturerId": zod.array(zod.uuid()).optional().describe('Only return devices whose model one of these manufacturers makes.'),
@@ -84,7 +85,7 @@ export const ListDevicesResponseItem = zod.object({
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
   "id": zod.uuid(),
-  "inventoryNumber": zod.string().optional(),
+  "inventoryNumber": zod.string().describe('Assigned when the device is created and never changed, such as INV-000001; unique regardless of case'),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "id": zod.uuid(),
@@ -149,7 +150,7 @@ export const ListDevicesResponseItem = zod.object({
 export const ListDevicesResponse = zod.array(ListDevicesResponseItem)
 
 /**
- * Without a code, the device gets the next free code of its type.
+ * Without a code, the device gets the next free code of its type. The inventory number is always assigned here and never changes.
  * @summary Creates a device
  */
 export const createDeviceBodyCodeMax = 50;
@@ -163,7 +164,6 @@ export const CreateDeviceBody = zod.object({
   "deviceModelId": zod.uuid().optional().describe('Exactly one of deviceModelId and deviceTypeId; the type then comes from the model'),
   "deviceTypeId": zod.uuid().optional().describe('Exactly one of deviceModelId and deviceTypeId; for a device without a model'),
   "hostname": zod.string().optional().describe('DNS name; stored in lowercase'),
-  "inventoryNumber": zod.string().optional(),
   "managementIp": zod.string().optional().describe('One IPv4 or IPv6 address, not a network'),
   "name": zod.string().min(1).max(createDeviceBodyNameMax),
   "notes": zod.string().optional(),
@@ -203,7 +203,7 @@ export const CreateDeviceResponse = zod.object({
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
   "id": zod.uuid(),
-  "inventoryNumber": zod.string().optional(),
+  "inventoryNumber": zod.string().describe('Assigned when the device is created and never changed, such as INV-000001; unique regardless of case'),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "id": zod.uuid(),
@@ -282,7 +282,7 @@ export const MoveDevicesToLogicalLocationBody = zod.object({
 export const MoveDevicesToLogicalLocationResponse = zod.void()
 
 /**
- * Its code is not handed out again.
+ * Its code and inventory number are not handed out again.
  * @summary Deletes the device with the provided id
  */
 export const DeleteDeviceParams = zod.object({
@@ -328,7 +328,7 @@ export const GetDeviceResponse = zod.object({
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
   "id": zod.uuid(),
-  "inventoryNumber": zod.string().optional(),
+  "inventoryNumber": zod.string().describe('Assigned when the device is created and never changed, such as INV-000001; unique regardless of case'),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "id": zod.uuid(),
@@ -409,7 +409,6 @@ export const UpdateDeviceBody = zod.object({
   "deviceModelId": zod.uuid().optional().describe('Exactly one of deviceModelId and deviceTypeId; the type then comes from the model'),
   "deviceTypeId": zod.uuid().optional().describe('Exactly one of deviceModelId and deviceTypeId; for a device without a model'),
   "hostname": zod.string().optional().describe('DNS name; stored in lowercase'),
-  "inventoryNumber": zod.string().optional(),
   "managementIp": zod.string().optional().describe('One IPv4 or IPv6 address, not a network'),
   "name": zod.string().min(1).max(updateDeviceBodyNameMax),
   "notes": zod.string().optional(),
@@ -448,7 +447,7 @@ export const UpdateDeviceResponse = zod.object({
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
   "id": zod.uuid(),
-  "inventoryNumber": zod.string().optional(),
+  "inventoryNumber": zod.string().describe('Assigned when the device is created and never changed, such as INV-000001; unique regardless of case'),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "id": zod.uuid(),
@@ -553,7 +552,7 @@ export const MoveDeviceToLogicalLocationResponse = zod.object({
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
   "id": zod.uuid(),
-  "inventoryNumber": zod.string().optional(),
+  "inventoryNumber": zod.string().describe('Assigned when the device is created and never changed, such as INV-000001; unique regardless of case'),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "id": zod.uuid(),
@@ -679,7 +678,7 @@ export const SetDevicePlacementResponse = zod.object({
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
   "id": zod.uuid(),
-  "inventoryNumber": zod.string().optional(),
+  "inventoryNumber": zod.string().describe('Assigned when the device is created and never changed, such as INV-000001; unique regardless of case'),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "id": zod.uuid(),
@@ -829,7 +828,7 @@ export const UpdateDeviceStatusResponse = zod.object({
 }).describe('The model\'s type for a device with a model, the device\'s own otherwise'),
   "hostname": zod.string().optional(),
   "id": zod.uuid(),
-  "inventoryNumber": zod.string().optional(),
+  "inventoryNumber": zod.string().describe('Assigned when the device is created and never changed, such as INV-000001; unique regardless of case'),
   "logicalLocation": zod.object({
   "code": zod.string().optional().describe('Set on the places nimap starts with, until they are renamed; clients translate the name by it'),
   "id": zod.uuid(),

@@ -27,7 +27,7 @@ import (
 // pool, sessions and oidc may be nil when the API is built only to emit the OpenAPI
 // document (see the `openapi` command): handlers are registered but never
 // invoked during specification generation.
-func NewAPI(router *http.ServeMux, version string, exposeDocs bool, pool *pgxpool.Pool, sessions *scs.SessionManager, store *media.Store, oidc *auth.OIDCProvider, baseURL string) huma.API {
+func NewAPI(router *http.ServeMux, version string, exposeDocs bool, pool *pgxpool.Pool, sessions *scs.SessionManager, store *media.Store, oidc *auth.OIDCProvider, baseURL, inventoryPrefix string) huma.API {
 	huma.DefaultArrayNullable = false
 
 	q := gen.New(pool)
@@ -68,7 +68,7 @@ func NewAPI(router *http.ServeMux, version string, exposeDocs bool, pool *pgxpoo
 	RegisterAssets(api, q, pool, store)
 	RegisterDeviceTypes(api, q)
 	RegisterDeviceModels(api, q, pool)
-	RegisterDevices(api, q, pool)
+	RegisterDevices(api, q, pool, inventoryPrefix)
 	RegisterDeviceLabels(api, q, baseURL)
 	RegisterDevicePlacements(api, q, pool)
 	RegisterLogicalLocations(api, q, pool)

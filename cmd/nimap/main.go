@@ -111,7 +111,7 @@ func main() {
 			}
 
 			httpapi.RegisterOIDC(api, oidcProvider, pool, sessions)
-			httpapi.NewAPI(api, config.Version, cfg.ExposeAPIDocs, pool, sessions, store, oidcProvider, cfg.BaseURL)
+			httpapi.NewAPI(api, config.Version, cfg.ExposeAPIDocs, pool, sessions, store, oidcProvider, cfg.BaseURL, cfg.InventoryPrefix)
 
 			httpapi.RegisterQRLinks(router, cfg.BaseURL)
 

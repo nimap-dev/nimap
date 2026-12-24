@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-QR štítek spojuje zařízení, před kterým stojíte, s jeho záznamem v nimapu. Je na něm QR kód, název zařízení a jeho krátký kód. Naskenováním QR kódu se zařízení otevře.
+QR štítek spojuje zařízení, před kterým stojíte, s jeho záznamem v nimapu. Je na něm QR kód, název zařízení, jeho krátký kód a [inventární číslo](../devices/#inventární-čísla). Naskenováním QR kódu se zařízení otevře.
 
 Tisknout a skenovat štítky může každý přihlášený uživatel. Tisk na zařízení nic nemění, ani pole **Fyzický štítek**.
 
@@ -31,7 +31,7 @@ PDF se otevře v nové kartě. Tiskněte ho ve **skutečné velikosti, 100 %**, 
 
 Rozměr nebo arch si nimap v prohlížeči pamatuje pro příště.
 
-Dlouhý název se zmenší, zalomí a nakonec zkrátí, pokud se stále nevejde. Krátký kód se tiskne vždy celý. Když je štítek na čitelný QR kód moc malý, nimap to oznámí a je potřeba větší.
+Dlouhý název se zmenší, zalomí a nakonec zkrátí, pokud se stále nevejde. Krátký kód a inventární číslo se tisknou vždy celé. Když je štítek na čitelný QR kód moc malý, nimap to oznámí a je potřeba větší.
 
 Pokud nimap napíše, že server nezná svou veřejnou adresu, musí správce nastavit [`SERVICE_BASE_URL`](../../reference/configuration/#service_base_url).
 
@@ -41,10 +41,10 @@ Pokud nimap napíše, že server nezná svou veřejnou adresu, musí správce na
 
 **V nimapu.** V navigaci zvolte **Skenovat** a namiřte kameru na štítek. Zařízení se otevře samo. Kamera potřebuje HTTPS a vaše povolení.
 
-**Ručně.** Když je QR kód poškozený nebo na něj nedosáhnete, zvolte **Skenovat** a opište kód ze štítku, třeba `SW-001`. Na velikosti písmen nezáleží. Najdou se i vyřazená a archivovaná zařízení. Ve stejném poli funguje i ruční čtečka, která načtený text napíše.
+**Ručně.** Když je QR kód poškozený nebo na něj nedosáhnete, zvolte **Skenovat** a opište ze štítku kód, třeba `SW-001`, nebo inventární číslo, třeba `INV-000042`. Na velikosti písmen nezáleží. Najdou se i vyřazená a archivovaná zařízení. Ve stejném poli funguje i ruční čtečka, která načtený text napíše.
 
 ## Když se něco změní
 
-Štítek funguje dál, i když zařízení přejmenujete, přesunete nebo mu změníte kód, model či typ. QR kód vede na samotný záznam. Vytištěný název a kód zůstanou původní, takže pokud už nesedí, vytiskněte nový štítek.
+Štítek funguje dál, i když zařízení přejmenujete, přesunete nebo mu změníte kód, model či typ. QR kód vede na samotný záznam. Inventární číslo se nikdy nemění. Vytištěný název a kód zůstanou původní, takže pokud už nesedí, vytiskněte nový štítek.
 
 Po smazání zařízení vede štítek na stránku s informací, že zařízení neexistuje.

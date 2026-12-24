@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -27,6 +28,8 @@ type Config struct {
 	LogFormat   string `doc:"Log output format" default:"text" enum:"text,json"`
 	AutoMigrate bool   `doc:"Run pending migrations on startup" default:"true"`
 
+	InventoryPrefix string `doc:"Prefix of the inventory numbers new devices get, e.g. INV for INV-000001; set it as an environment variable, migrations do not see the flag" default:"INV"`
+
 	ExposeAPIDocs bool `doc:"Serve the OpenAPI document at /api/openapi.json and the API reference at /api/docs" default:"false"`
 
 	OIDCIssuer         string `doc:"OIDC issuer URL; empty disables single sign-on"`
@@ -37,6 +40,8 @@ type Config struct {
 	OIDCAllowedDomains string `doc:"Comma-separated email domains allowed to sign up; empty allows any"`
 	OIDCLinkByEmail    bool   `doc:"Link a first OIDC login to an existing user with the same verified email" default:"true"`
 }
+
+var inventoryPrefix = regexp.MustCompile(`^[A-Z][A-Z0-9]{0,9}$`)
 
 // allowed lists the accepted values per enum field. It must stay in sync with
 // the `enum` struct tags above; TestAllowedMatchesEnumTags enforces that.
@@ -70,6 +75,10 @@ func (c *Config) Validate() error {
 			return fmt.Errorf("%s is %q, want one of: %s",
 				f.envVar, f.value, strings.Join(allowed[f.field], ", "))
 		}
+	}
+
+	if !inventoryPrefix.MatchString(c.InventoryPrefix) {
+		return fmt.Errorf("SERVICE_INVENTORY_PREFIX is %q, want 1-10 uppercase letters and digits, starting with a letter", c.InventoryPrefix)
 	}
 
 	if c.BaseURL != "" {

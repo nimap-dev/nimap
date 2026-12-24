@@ -44,6 +44,8 @@ func valid() Config {
 		DatabaseURL: "postgres://u:p@localhost:5432/db",
 		LogLevel:    "info",
 		LogFormat:   "text",
+
+		InventoryPrefix: "INV",
 	}
 }
 
@@ -67,6 +69,7 @@ func TestValidate(t *testing.T) {
 	tests := map[string]func(*Config){
 		"missing database url": func(c *Config) { c.DatabaseURL = "" },
 		"blank database url":   func(c *Config) { c.DatabaseURL = "   " },
+		"bad inventory prefix": func(c *Config) { c.InventoryPrefix = "inv-1" },
 		"port too low":         func(c *Config) { c.Port = 0 },
 		"port too high":        func(c *Config) { c.Port = 70000 },
 		"env typo":             func(c *Config) { c.Env = "prod" },

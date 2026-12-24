@@ -35,6 +35,19 @@ func (q *Queries) AllocateDeviceCode(ctx context.Context, arg AllocateDeviceCode
 	return code, err
 }
 
+const allocateInventoryNumber = `-- name: AllocateInventoryNumber :one
+UPDATE inventory_counter
+SET next = inventory_number_first_free($1::text, next) + 1
+RETURNING inventory_number_format($1::text, next - 1)::text AS inventory_number
+`
+
+func (q *Queries) AllocateInventoryNumber(ctx context.Context, prefix string) (string, error) {
+	row := q.db.QueryRow(ctx, allocateInventoryNumber, prefix)
+	var inventory_number string
+	err := row.Scan(&inventory_number)
+	return inventory_number, err
+}
+
 const countDevicesWithModel = `-- name: CountDevicesWithModel :one
 SELECT count(*)
 FROM devices
@@ -85,7 +98,7 @@ type CreateDeviceParams struct {
 	DeviceModelID   *uuid.UUID
 	DeviceTypeID    *uuid.UUID
 	SerialNumber    *string
-	InventoryNumber *string
+	InventoryNumber string
 	ManagementIp    *netip.Addr
 	Hostname        *string
 	Notes           *string
@@ -264,15 +277,16 @@ func (q *Queries) GetDevice(ctx context.Context, id uuid.UUID) (GetDeviceRow, er
 }
 
 const listDeviceLabels = `-- name: ListDeviceLabels :many
-SELECT id, code, name
+SELECT id, code, name, inventory_number
 FROM devices
 WHERE id = ANY($1::uuid[])
 `
 
 type ListDeviceLabelsRow struct {
-	ID   uuid.UUID
-	Code string
-	Name string
+	ID              uuid.UUID
+	Code            string
+	Name            string
+	InventoryNumber string
 }
 
 func (q *Queries) ListDeviceLabels(ctx context.Context, ids []uuid.UUID) ([]ListDeviceLabelsRow, error) {
@@ -284,7 +298,12 @@ func (q *Queries) ListDeviceLabels(ctx context.Context, ids []uuid.UUID) ([]List
 	var items []ListDeviceLabelsRow
 	for rows.Next() {
 		var i ListDeviceLabelsRow
-		if err := rows.Scan(&i.ID, &i.Code, &i.Name); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Code,
+			&i.Name,
+			&i.InventoryNumber,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -348,33 +367,37 @@ WHERE d.status::text = ANY($1::text[])
     OR lower(d.code) = lower($2::text)
   )
   AND (
-    $3::uuid[] IS NULL
-    OR dt.id = ANY($3::uuid[])
+    $3::text IS NULL
+    OR lower(d.inventory_number) = lower($3::text)
   )
   AND (
     $4::uuid[] IS NULL
-    OR d.device_model_id = ANY($4::uuid[])
+    OR dt.id = ANY($4::uuid[])
   )
   AND (
     $5::uuid[] IS NULL
-    OR m.id = ANY($5::uuid[])
+    OR d.device_model_id = ANY($5::uuid[])
   )
   AND (
-    $6::uuid IS NULL
-    OR p.floor_id = $6::uuid
+    $6::uuid[] IS NULL
+    OR m.id = ANY($6::uuid[])
   )
   AND (
-    $7::uuid[] IS NULL
-    OR p.room_id = ANY($7::uuid[])
+    $7::uuid IS NULL
+    OR p.floor_id = $7::uuid
   )
   AND (
-    $8::uuid IS NULL
-    OR f.building_id = $8::uuid
+    $8::uuid[] IS NULL
+    OR p.room_id = ANY($8::uuid[])
+  )
+  AND (
+    $9::uuid IS NULL
+    OR f.building_id = $9::uuid
   )
   AND (
     (
-      $9::text[] IS NULL
-      AND $10::uuid[] IS NULL
+      $10::text[] IS NULL
+      AND $11::uuid[] IS NULL
     )
     OR (
       CASE
@@ -382,16 +405,16 @@ WHERE d.status::text = ANY($1::text[])
         WHEN p.logical_location_id IS NOT NULL THEN 'logical'
         ELSE 'none'
       END
-    ) = ANY($9::text[])
-    OR p.logical_location_id = ANY($10::uuid[])
+    ) = ANY($10::text[])
+    OR p.logical_location_id = ANY($11::uuid[])
   )
   AND (
-    $11::uuid[] IS NULL
+    $12::uuid[] IS NULL
     OR EXISTS (
       SELECT 1
       FROM device_tags dtg
       WHERE dtg.device_id = d.id
-        AND dtg.tag_id = ANY($11::uuid[])
+        AND dtg.tag_id = ANY($12::uuid[])
     )
   )
 ORDER BY lower(d.code)
@@ -400,6 +423,7 @@ ORDER BY lower(d.code)
 type ListDevicesParams struct {
 	Statuses           []string
 	Code               *string
+	InventoryNumber    *string
 	DeviceTypeIds      []uuid.UUID
 	DeviceModelIds     []uuid.UUID
 	ManufacturerIds    []uuid.UUID
@@ -446,6 +470,7 @@ func (q *Queries) ListDevices(ctx context.Context, arg ListDevicesParams) ([]Lis
 	rows, err := q.db.Query(ctx, listDevices,
 		arg.Statuses,
 		arg.Code,
+		arg.InventoryNumber,
 		arg.DeviceTypeIds,
 		arg.DeviceModelIds,
 		arg.ManufacturerIds,
@@ -534,27 +559,25 @@ SET
   device_model_id = $4,
   device_type_id = $5,
   serial_number = $6,
-  inventory_number = $7,
-  management_ip = $8,
-  hostname = $9,
-  notes = $10,
+  management_ip = $7,
+  hostname = $8,
+  notes = $9,
   updated_at = now()
-WHERE id = $11
+WHERE id = $10
 RETURNING id
 `
 
 type UpdateDeviceParams struct {
-	Code            string
-	Name            string
-	PhysicalLabel   *string
-	DeviceModelID   *uuid.UUID
-	DeviceTypeID    *uuid.UUID
-	SerialNumber    *string
-	InventoryNumber *string
-	ManagementIp    *netip.Addr
-	Hostname        *string
-	Notes           *string
-	ID              uuid.UUID
+	Code          string
+	Name          string
+	PhysicalLabel *string
+	DeviceModelID *uuid.UUID
+	DeviceTypeID  *uuid.UUID
+	SerialNumber  *string
+	ManagementIp  *netip.Addr
+	Hostname      *string
+	Notes         *string
+	ID            uuid.UUID
 }
 
 func (q *Queries) UpdateDevice(ctx context.Context, arg UpdateDeviceParams) (uuid.UUID, error) {
@@ -565,7 +588,6 @@ func (q *Queries) UpdateDevice(ctx context.Context, arg UpdateDeviceParams) (uui
 		arg.DeviceModelID,
 		arg.DeviceTypeID,
 		arg.SerialNumber,
-		arg.InventoryNumber,
 		arg.ManagementIp,
 		arg.Hostname,
 		arg.Notes,

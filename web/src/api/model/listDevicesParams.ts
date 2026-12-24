@@ -17,6 +17,10 @@ status?: ListDevicesStatusItem[];
  */
 code?: string;
 /**
+ * Only return the device with this inventory number, regardless of case.
+ */
+inventoryNumber?: string;
+/**
  * Only return devices of one of these types, whether it comes from their model or not.
  */
 deviceTypeId?: string[];

@@ -37,7 +37,6 @@ export default {
     invalidHostname: 'Zadejte DNS jméno, třeba sw1.example.cz',
     ipInUse: 'Stejnou management IP má i {{devices}}',
     serialInUse: 'Stejné sériové číslo má i {{devices}}',
-    inventoryInUse: 'Stejné inventární číslo má i {{devices}}',
     notesPlaceholder: 'Odkud je, čím je zvláštní…',
   },
   photos: {
@@ -78,7 +77,7 @@ export default {
     title: 'Zařízení',
     new: 'Nové zařízení',
     loadFailed: 'Zařízení se nepodařilo načíst',
-    search: 'Hledat kódy, názvy, modely, sériová čísla…',
+    search: 'Hledat kódy, názvy, modely, sériová a inventární čísla…',
     filterType: 'Filtrovat podle typu',
     anyType: 'Všechny typy',
     filterManufacturer: 'Filtrovat podle výrobce',
@@ -102,7 +101,7 @@ export default {
     label: 'Smazat zařízení',
     title: 'Smazat {{name}}?',
     description:
-      'Mazání slouží k opravě chyb, třeba duplicity nebo omylem zadaného zařízení. Jeho kód se znovu nepřidělí. Pokud se zařízení už nepoužívá, nastavte mu raději stav {{decommissioned}}: zůstane v evidenci a jen zmizí z výchozích seznamů. Odsud to nelze vrátit.',
+      'Mazání slouží k opravě chyb, třeba duplicity nebo omylem zadaného zařízení. Jeho kód ani inventární číslo se znovu nepřidělí. Pokud se zařízení už nepoužívá, nastavte mu raději stav {{decommissioned}}: zůstane v evidenci a jen zmizí z výchozích seznamů. Odsud to nelze vrátit.',
     stillThere: '{{name}} stále existuje',
     deleted: '{{name}} bylo smazáno',
   },

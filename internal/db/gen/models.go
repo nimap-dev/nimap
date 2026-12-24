@@ -980,7 +980,7 @@ type Device struct {
 	DeviceModelID   *uuid.UUID
 	DeviceTypeID    *uuid.UUID
 	SerialNumber    *string
-	InventoryNumber *string
+	InventoryNumber string
 	ManagementIp    *netip.Addr
 	Hostname        *string
 	Notes           *string
@@ -1083,6 +1083,11 @@ type FloorPlanVersion struct {
 	DrawingOriginY       *float64
 	DrawingUnitsPerPixel *float64
 	DrawingMetresPerUnit *float64
+}
+
+type InventoryCounter struct {
+	ID   bool
+	Next int32
 }
 
 type Location struct {

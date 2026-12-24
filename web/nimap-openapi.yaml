@@ -472,8 +472,6 @@ components:
         hostname:
           description: DNS name; stored in lowercase
           type: string
-        inventoryNumber:
-          type: string
         managementIp:
           description: One IPv4 or IPv6 address, not a network
           type: string
@@ -1118,6 +1116,7 @@ components:
           format: uuid
           type: string
         inventoryNumber:
+          description: Assigned when the device is created and never changed, such as INV-000001; unique regardless of case
           type: string
         logicalLocation:
           $ref: "#/components/schemas/LogicalLocationRef"
@@ -1168,6 +1167,7 @@ components:
         - code
         - name
         - deviceType
+        - inventoryNumber
         - status
         - tags
         - createdAt
@@ -3232,8 +3232,6 @@ components:
         hostname:
           description: DNS name; stored in lowercase
           type: string
-        inventoryNumber:
-          type: string
         managementIp:
           description: One IPv4 or IPv6 address, not a network
           type: string
@@ -4848,7 +4846,7 @@ paths:
         - buildings
   /api/device-labels:
     post:
-      description: Each label has a QR code leading to the device, its name and its short code. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
+      description: Each label has a QR code leading to the device, its name, its short code and its inventory number. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
       operationId: print-device-labels
       requestBody:
         content:
@@ -5173,6 +5171,13 @@ paths:
           schema:
             description: Only return the device with this short code, regardless of case.
             type: string
+        - description: Only return the device with this inventory number, regardless of case.
+          explode: false
+          in: query
+          name: inventoryNumber
+          schema:
+            description: Only return the device with this inventory number, regardless of case.
+            type: string
         - description: Only return devices of one of these types, whether it comes from their model or not.
           explode: false
           in: query
@@ -5284,7 +5289,7 @@ paths:
       tags:
         - devices
     post:
-      description: Without a code, the device gets the next free code of its type.
+      description: Without a code, the device gets the next free code of its type. The inventory number is always assigned here and never changes.
       operationId: create-device
       requestBody:
         content:
@@ -5338,7 +5343,7 @@ paths:
         - devices
   /api/devices/{id}:
     delete:
-      description: Its code is not handed out again.
+      description: Its code and inventory number are not handed out again.
       operationId: delete-device
       parameters:
         - in: path

@@ -45,7 +45,7 @@ type DeviceResponse struct {
 	Model           *DeviceModelRef          `json:"model,omitempty"`
 	Manufacturer    *ManufacturerRef         `json:"manufacturer,omitempty" doc:"The model's manufacturer; a device without a model has none"`
 	SerialNumber    *string                  `json:"serialNumber,omitempty"`
-	InventoryNumber *string                  `json:"inventoryNumber,omitempty"`
+	InventoryNumber string                   `json:"inventoryNumber" doc:"Assigned when the device is created and never changed, such as INV-000001; unique regardless of case"`
 	ManagementIP    *string                  `json:"managementIp,omitempty" doc:"The address the device is managed on, IPv4 or IPv6"`
 	Hostname        *string                  `json:"hostname,omitempty"`
 	Notes           *string                  `json:"notes,omitempty"`
@@ -80,6 +80,7 @@ type GetDeviceInput struct {
 type ListDevicesInput struct {
 	Status            []apitypes.LifecycleStatus `query:"status" doc:"Lifecycle statuses to include. Defaults to planned and active."`
 	Code              string                     `query:"code" doc:"Only return the device with this short code, regardless of case."`
+	InventoryNumber   string                     `query:"inventoryNumber" doc:"Only return the device with this inventory number, regardless of case."`
 	DeviceTypeID      []uuid.UUID                `query:"deviceTypeId" doc:"Only return devices of one of these types, whether it comes from their model or not."`
 	DeviceModelID     []uuid.UUID                `query:"deviceModelId" doc:"Only return devices of one of these models."`
 	ManufacturerID    []uuid.UUID                `query:"manufacturerId" doc:"Only return devices whose model one of these manufacturers makes."`
@@ -92,18 +93,17 @@ type ListDevicesInput struct {
 }
 
 type CreateDeviceRequest struct {
-	Code            *string                  `json:"code,omitempty" maxLength:"50" doc:"Leave it out or empty to get the next code of the device's type, such as SW-004. A code given here is used as is and does not move the type's counter."`
-	Name            string                   `json:"name" minLength:"1" maxLength:"200"`
-	PhysicalLabel   *string                  `json:"physicalLabel,omitempty" doc:"What is actually written on the device"`
-	DeviceModelID   *uuid.UUID               `json:"deviceModelId,omitempty" doc:"Exactly one of deviceModelId and deviceTypeId; the type then comes from the model"`
-	DeviceTypeID    *uuid.UUID               `json:"deviceTypeId,omitempty" doc:"Exactly one of deviceModelId and deviceTypeId; for a device without a model"`
-	SerialNumber    *string                  `json:"serialNumber,omitempty"`
-	InventoryNumber *string                  `json:"inventoryNumber,omitempty"`
-	ManagementIP    *string                  `json:"managementIp,omitempty" doc:"One IPv4 or IPv6 address, not a network"`
-	Hostname        *string                  `json:"hostname,omitempty" doc:"DNS name; stored in lowercase"`
-	Notes           *string                  `json:"notes,omitempty"`
-	TagIDs          *[]uuid.UUID             `json:"tagIds,omitempty" doc:"Device tags to put on the device"`
-	Status          apitypes.LifecycleStatus `json:"status"`
+	Code          *string                  `json:"code,omitempty" maxLength:"50" doc:"Leave it out or empty to get the next code of the device's type, such as SW-004. A code given here is used as is and does not move the type's counter."`
+	Name          string                   `json:"name" minLength:"1" maxLength:"200"`
+	PhysicalLabel *string                  `json:"physicalLabel,omitempty" doc:"What is actually written on the device"`
+	DeviceModelID *uuid.UUID               `json:"deviceModelId,omitempty" doc:"Exactly one of deviceModelId and deviceTypeId; the type then comes from the model"`
+	DeviceTypeID  *uuid.UUID               `json:"deviceTypeId,omitempty" doc:"Exactly one of deviceModelId and deviceTypeId; for a device without a model"`
+	SerialNumber  *string                  `json:"serialNumber,omitempty"`
+	ManagementIP  *string                  `json:"managementIp,omitempty" doc:"One IPv4 or IPv6 address, not a network"`
+	Hostname      *string                  `json:"hostname,omitempty" doc:"DNS name; stored in lowercase"`
+	Notes         *string                  `json:"notes,omitempty"`
+	TagIDs        *[]uuid.UUID             `json:"tagIds,omitempty" doc:"Device tags to put on the device"`
+	Status        apitypes.LifecycleStatus `json:"status"`
 }
 
 func (r *CreateDeviceRequest) Resolve(huma.Context) []error {
@@ -115,17 +115,16 @@ type CreateDeviceInput struct {
 }
 
 type UpdateDeviceRequest struct {
-	Code            string       `json:"code" minLength:"1" maxLength:"50" doc:"Changing the model or type never changes the code; only this field does"`
-	Name            string       `json:"name" minLength:"1" maxLength:"200"`
-	PhysicalLabel   *string      `json:"physicalLabel,omitempty" doc:"What is actually written on the device"`
-	DeviceModelID   *uuid.UUID   `json:"deviceModelId,omitempty" doc:"Exactly one of deviceModelId and deviceTypeId; the type then comes from the model"`
-	DeviceTypeID    *uuid.UUID   `json:"deviceTypeId,omitempty" doc:"Exactly one of deviceModelId and deviceTypeId; for a device without a model"`
-	SerialNumber    *string      `json:"serialNumber,omitempty"`
-	InventoryNumber *string      `json:"inventoryNumber,omitempty"`
-	ManagementIP    *string      `json:"managementIp,omitempty" doc:"One IPv4 or IPv6 address, not a network"`
-	Hostname        *string      `json:"hostname,omitempty" doc:"DNS name; stored in lowercase"`
-	Notes           *string      `json:"notes,omitempty"`
-	TagIDs          *[]uuid.UUID `json:"tagIds,omitempty" doc:"The device's tags, replacing the ones it has; leave it out to keep them"`
+	Code          string       `json:"code" minLength:"1" maxLength:"50" doc:"Changing the model or type never changes the code; only this field does"`
+	Name          string       `json:"name" minLength:"1" maxLength:"200"`
+	PhysicalLabel *string      `json:"physicalLabel,omitempty" doc:"What is actually written on the device"`
+	DeviceModelID *uuid.UUID   `json:"deviceModelId,omitempty" doc:"Exactly one of deviceModelId and deviceTypeId; the type then comes from the model"`
+	DeviceTypeID  *uuid.UUID   `json:"deviceTypeId,omitempty" doc:"Exactly one of deviceModelId and deviceTypeId; for a device without a model"`
+	SerialNumber  *string      `json:"serialNumber,omitempty"`
+	ManagementIP  *string      `json:"managementIp,omitempty" doc:"One IPv4 or IPv6 address, not a network"`
+	Hostname      *string      `json:"hostname,omitempty" doc:"DNS name; stored in lowercase"`
+	Notes         *string      `json:"notes,omitempty"`
+	TagIDs        *[]uuid.UUID `json:"tagIds,omitempty" doc:"The device's tags, replacing the ones it has; leave it out to keep them"`
 }
 
 func (r *UpdateDeviceRequest) Resolve(huma.Context) []error {
@@ -158,7 +157,7 @@ type ListDevicesOutput struct {
 	Body []DeviceResponse
 }
 
-func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
+func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool, inventoryPrefix string) {
 	huma.Register(api, huma.Operation{
 		OperationID: "get-device",
 		Method:      http.MethodGet,
@@ -192,8 +191,14 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 			code = &value
 		}
 
+		var inventoryNumber *string
+		if value := strings.TrimSpace(in.InventoryNumber); value != "" {
+			inventoryNumber = &value
+		}
+
 		rows, err := q.ListDevices(ctx, gen.ListDevicesParams{
 			Code:               code,
+			InventoryNumber:    inventoryNumber,
 			Statuses:           apitypes.LifecycleStatusStrings(in.Status),
 			DeviceTypeIds:      in.DeviceTypeID,
 			DeviceModelIds:     in.DeviceModelID,
@@ -237,21 +242,20 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		Method:        http.MethodPost,
 		Path:          "/api/devices",
 		Summary:       "Creates a device",
-		Description:   "Without a code, the device gets the next free code of its type.",
+		Description:   "Without a code, the device gets the next free code of its type. The inventory number is always assigned here and never changes.",
 		Tags:          []string{"devices"},
 		DefaultStatus: http.StatusCreated,
 		Metadata:      map[string]any{requirePermissionMetaKey: auth.WriteRecords},
 	}, func(ctx context.Context, in *CreateDeviceInput) (*DeviceOutput, error) {
 		fields, err := normalizeDeviceFields(deviceFields{
-			Name:            in.Body.Name,
-			PhysicalLabel:   in.Body.PhysicalLabel,
-			DeviceModelID:   in.Body.DeviceModelID,
-			DeviceTypeID:    in.Body.DeviceTypeID,
-			SerialNumber:    in.Body.SerialNumber,
-			InventoryNumber: in.Body.InventoryNumber,
-			ManagementIP:    in.Body.ManagementIP,
-			Hostname:        in.Body.Hostname,
-			Notes:           in.Body.Notes,
+			Name:          in.Body.Name,
+			PhysicalLabel: in.Body.PhysicalLabel,
+			DeviceModelID: in.Body.DeviceModelID,
+			DeviceTypeID:  in.Body.DeviceTypeID,
+			SerialNumber:  in.Body.SerialNumber,
+			ManagementIP:  in.Body.ManagementIP,
+			Hostname:      in.Body.Hostname,
+			Notes:         in.Body.Notes,
 		})
 		if err != nil {
 			return nil, err
@@ -262,16 +266,15 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		}
 
 		params := gen.CreateDeviceParams{
-			Name:            fields.Name,
-			PhysicalLabel:   fields.PhysicalLabel,
-			DeviceModelID:   fields.DeviceModelID,
-			DeviceTypeID:    fields.DeviceTypeID,
-			SerialNumber:    fields.SerialNumber,
-			InventoryNumber: fields.InventoryNumber,
-			ManagementIp:    fields.managementIP,
-			Hostname:        fields.Hostname,
-			Notes:           fields.Notes,
-			Status:          gen.LifecycleStatus(in.Body.Status),
+			Name:          fields.Name,
+			PhysicalLabel: fields.PhysicalLabel,
+			DeviceModelID: fields.DeviceModelID,
+			DeviceTypeID:  fields.DeviceTypeID,
+			SerialNumber:  fields.SerialNumber,
+			ManagementIp:  fields.managementIP,
+			Hostname:      fields.Hostname,
+			Notes:         fields.Notes,
+			Status:        gen.LifecycleStatus(in.Body.Status),
 		}
 		if in.Body.Code != nil {
 			params.Code = strings.TrimSpace(*in.Body.Code)
@@ -279,10 +282,10 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 
 		var id uuid.UUID
 		if params.Code != "" {
-			id, err = createDevice(ctx, q, pool, params, in.Body.TagIDs)
+			id, err = createDevice(ctx, q, pool, params, inventoryPrefix, in.Body.TagIDs)
 		} else {
 			for range codeAllocationAttempts {
-				id, err = createDevice(ctx, q, pool, params, in.Body.TagIDs)
+				id, err = createDevice(ctx, q, pool, params, inventoryPrefix, in.Body.TagIDs)
 
 				var pgErr *pgconn.PgError
 				if err == nil || !errors.As(err, &pgErr) ||
@@ -316,15 +319,14 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		Metadata:    map[string]any{requirePermissionMetaKey: auth.WriteRecords},
 	}, func(ctx context.Context, in *UpdateDeviceInput) (*DeviceOutput, error) {
 		fields, err := normalizeDeviceFields(deviceFields{
-			Name:            in.Body.Name,
-			PhysicalLabel:   in.Body.PhysicalLabel,
-			DeviceModelID:   in.Body.DeviceModelID,
-			DeviceTypeID:    in.Body.DeviceTypeID,
-			SerialNumber:    in.Body.SerialNumber,
-			InventoryNumber: in.Body.InventoryNumber,
-			ManagementIP:    in.Body.ManagementIP,
-			Hostname:        in.Body.Hostname,
-			Notes:           in.Body.Notes,
+			Name:          in.Body.Name,
+			PhysicalLabel: in.Body.PhysicalLabel,
+			DeviceModelID: in.Body.DeviceModelID,
+			DeviceTypeID:  in.Body.DeviceTypeID,
+			SerialNumber:  in.Body.SerialNumber,
+			ManagementIP:  in.Body.ManagementIP,
+			Hostname:      in.Body.Hostname,
+			Notes:         in.Body.Notes,
 		})
 		if err != nil {
 			return nil, err
@@ -352,17 +354,16 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		qtx := q.WithTx(tx)
 
 		id, err := qtx.UpdateDevice(ctx, gen.UpdateDeviceParams{
-			ID:              in.ID,
-			Code:            strings.TrimSpace(in.Body.Code),
-			Name:            fields.Name,
-			PhysicalLabel:   fields.PhysicalLabel,
-			DeviceModelID:   fields.DeviceModelID,
-			DeviceTypeID:    fields.DeviceTypeID,
-			SerialNumber:    fields.SerialNumber,
-			InventoryNumber: fields.InventoryNumber,
-			ManagementIp:    fields.managementIP,
-			Hostname:        fields.Hostname,
-			Notes:           fields.Notes,
+			ID:            in.ID,
+			Code:          strings.TrimSpace(in.Body.Code),
+			Name:          fields.Name,
+			PhysicalLabel: fields.PhysicalLabel,
+			DeviceModelID: fields.DeviceModelID,
+			DeviceTypeID:  fields.DeviceTypeID,
+			SerialNumber:  fields.SerialNumber,
+			ManagementIp:  fields.managementIP,
+			Hostname:      fields.Hostname,
+			Notes:         fields.Notes,
 		})
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
@@ -425,7 +426,7 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 		Method:        http.MethodDelete,
 		Path:          "/api/devices/{id}",
 		Summary:       "Deletes the device with the provided id",
-		Description:   "Its code is not handed out again.",
+		Description:   "Its code and inventory number are not handed out again.",
 		Tags:          []string{"devices"},
 		DefaultStatus: http.StatusNoContent,
 		Metadata:      map[string]any{requirePermissionMetaKey: auth.WriteRecords},
@@ -445,15 +446,14 @@ func RegisterDevices(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 
 // deviceFields are the fields create and update share, after normalizing.
 type deviceFields struct {
-	Name            string
-	PhysicalLabel   *string
-	DeviceModelID   *uuid.UUID
-	DeviceTypeID    *uuid.UUID
-	SerialNumber    *string
-	InventoryNumber *string
-	ManagementIP    *string
-	Hostname        *string
-	Notes           *string
+	Name          string
+	PhysicalLabel *string
+	DeviceModelID *uuid.UUID
+	DeviceTypeID  *uuid.UUID
+	SerialNumber  *string
+	ManagementIP  *string
+	Hostname      *string
+	Notes         *string
 
 	managementIP *netip.Addr
 }
@@ -518,14 +518,16 @@ func refuseArchivedModel(ctx context.Context, q *gen.Queries, modelID, currentMo
 	return nil
 }
 
-// createDevice inserts the device with its tags in one transaction. Without
-// a code it takes the next free code of the device's type in the same
-// transaction, so a failed insert does not use up a number.
+// createDevice inserts the device with its tags in one transaction. It takes
+// the next inventory number, and without a code the next free code of the
+// device's type, in the same transaction, so a failed insert does not use up
+// a number.
 func createDevice(
 	ctx context.Context,
 	q *gen.Queries,
 	pool *pgxpool.Pool,
 	params gen.CreateDeviceParams,
+	inventoryPrefix string,
 	tagIDs *[]uuid.UUID,
 ) (uuid.UUID, error) {
 	tx, err := pool.Begin(ctx)
@@ -548,6 +550,11 @@ func createDevice(
 
 			return uuid.Nil(), err
 		}
+	}
+
+	params.InventoryNumber, err = qtx.AllocateInventoryNumber(ctx, inventoryPrefix)
+	if err != nil {
+		return uuid.Nil(), err
 	}
 
 	id, err := qtx.CreateDevice(ctx, params)

@@ -24,7 +24,8 @@ export interface DeviceResponse {
   deviceType: DeviceTypeResponse;
   hostname?: string;
   id: string;
-  inventoryNumber?: string;
+  /** Assigned when the device is created and never changed, such as INV-000001; unique regardless of case */
+  inventoryNumber: string;
   /** The logical location the device is in now, such as storage; missing for a device on a floor or with no known place */
   logicalLocation?: LogicalLocationRef;
   /** The address the device is managed on, IPv4 or IPv6 */

@@ -232,10 +232,11 @@ function CodeForm({ onDevice }: { onDevice: (deviceId: string) => void }) {
     setError(undefined)
     setSearching(true)
     try {
-      const res = await listDevices({
-        code: text,
-        status: Object.values(ListDevicesStatusItem),
-      })
+      const status = Object.values(ListDevicesStatusItem)
+      let res = await listDevices({ code: text, status })
+      if (res.status === 200 && res.data.length === 0) {
+        res = await listDevices({ inventoryNumber: text, status })
+      }
 
       if (res.status !== 200) setError(t('scan.failed'))
       else if (res.data.length === 0)

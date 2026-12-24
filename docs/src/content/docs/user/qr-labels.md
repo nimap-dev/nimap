@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-A QR label connects a device in front of you with its record in nimap. It carries a QR code, the device's name and its short code. Scanning the QR code opens the device.
+A QR label connects a device in front of you with its record in nimap. It carries a QR code, the device's name, its short code and its [inventory number](../devices/#inventory-numbers). Scanning the QR code opens the device.
 
 Anyone who can sign in can print and scan labels. Printing changes nothing on the device, not even its **Physical label** field.
 
@@ -31,7 +31,7 @@ The PDF opens in a new tab. Print it at **actual size, 100%**, without fitting t
 
 nimap remembers the size or sheet in your browser for next time.
 
-A long name is made smaller, wrapped, and shortened if it still does not fit. The short code is always printed whole. If the label is too small for a readable QR code, nimap says so and you need a bigger one.
+A long name is made smaller, wrapped, and shortened if it still does not fit. The short code and the inventory number are always printed whole. If the label is too small for a readable QR code, nimap says so and you need a bigger one.
 
 If nimap says that the server does not know its public address, the administrator has to set [`SERVICE_BASE_URL`](../../reference/configuration/#service_base_url).
 
@@ -41,10 +41,10 @@ If nimap says that the server does not know its public address, the administrato
 
 **In nimap.** Choose **Scan** in the navigation and point the camera at the label. The device opens on its own. The camera needs HTTPS and your permission.
 
-**By hand.** When the QR code is damaged or out of reach, choose **Scan** and type the code from the label, such as `SW-001`. Case does not matter. Decommissioned and archived devices are found too. A handheld scanner that types what it reads works in the same field.
+**By hand.** When the QR code is damaged or out of reach, choose **Scan** and type the code from the label, such as `SW-001`, or the inventory number, such as `INV-000042`. Case does not matter. Decommissioned and archived devices are found too. A handheld scanner that types what it reads works in the same field.
 
 ## When something changes
 
-A label keeps working when you rename the device, change its code, model or type, or move it. The QR code points at the record itself. The printed name and code stay as they were, so print a new label if they no longer match.
+A label keeps working when you rename the device, change its code, model or type, or move it. The QR code points at the record itself. The inventory number never changes. The printed name and code stay as they were, so print a new label if they no longer match.
 
 After a device is deleted, its label leads to a page saying that the device does not exist.

@@ -18,6 +18,7 @@ nimap se konfiguruje proměnnými prostředí v sekci `environment` souboru `com
 | [`SERVICE_LOG_LEVEL`](#service_log_level) | `info` | Podrobnost logování |
 | [`SERVICE_LOG_FORMAT`](#service_log_format) | `text` | Formát logů |
 | [`SERVICE_BASE_URL`](#service_base_url) | — | Veřejná adresa instance; potřebná pro jednotné přihlášení a QR štítky |
+| [`SERVICE_INVENTORY_PREFIX`](#service_inventory_prefix) | `INV` | Prefix generovaných inventárních čísel |
 | [`SERVICE_OIDC_ISSUER`](#service_oidc_issuer) | — | OIDC poskytovatel; prázdná vypíná jednotné přihlášení |
 | [`SERVICE_OIDC_CLIENT_ID`](#service_oidc_client_id) | — | Client ID u poskytovatele |
 | [`SERVICE_OIDC_CLIENT_SECRET`](#service_oidc_client_secret) | — | Client secret u poskytovatele |
@@ -85,6 +86,16 @@ Musí to být absolutní URL bez query a fragmentu. Musí používat `https`, po
 Z ní se odvozuje redirect URI pro OIDC jako `SERVICE_BASE_URL` + `/api/auth/oidc/callback`. Za reverzní proxy uveďte veřejnou adresu, ne interní.
 
 Stejná adresa se tiskne do QR kódů na štítcích zařízení, proto si ji ujasněte dřív, než štítky vytisknete. Když se později změní, fotoaparát telefonu už nalepené štítky neotevře, pokud stará adresa nepřesměruje na novou. Skener v nimapu je přečte dál.
+
+## `SERVICE_INVENTORY_PREFIX`
+
+Prefix [inventárních čísel](../../user/devices/#inventární-čísla), která nimap přiděluje novým zařízením. Výchozí: `INV`, čísla pak vypadají jako `INV-000001`. Může mít 1 až 10 velkých písmen bez diakritiky a číslic a začíná písmenem.
+
+Zvolte ho před prvním spuštěním, nebo před aktualizací z verze, která inventární čísla ještě negenerovala. Tato aktualizace přidělí číslo všem zařízením, která ho nemají, a přidělené číslo už nejde změnit. Když prefix změníte později, dostanou ho jen nová zařízení a číslování pokračuje.
+
+Nastavte ho proměnnou prostředí, ne přepínačem `--inventory-prefix`. Ten se při aktualizaci databáze nepoužije.
+
+Pokud má stejné inventární číslo více zařízení, aktualizace se zastaví a nimap se nespustí; hláška vypíše čísla i zařízení. Vraťte se k předchozí verzi, dejte každému zařízení vlastní číslo a aktualizujte znovu. Na velikosti písmen nezáleží: `a-1` a `A-1` je stejné číslo.
 
 ## Jednotné přihlášení
 

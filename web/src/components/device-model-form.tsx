@@ -232,56 +232,6 @@ export function DeviceModelForm({
                 )}
               />
             </FormSection>
-            <FormSection
-              title={t('fields.support')}
-              description={t('form.supportDescription')}
-            >
-              <FormRow>
-                <form.Field
-                  name="endOfSale"
-                  children={(field) => (
-                    <TextField
-                      field={field}
-                      label={t('fields.endOfSale')}
-                      type="date"
-                    />
-                  )}
-                />
-                <form.Field
-                  name="endOfSupport"
-                  validators={{
-                    onChangeListenTo: ['endOfSale'],
-                    onChange: ({ value, fieldApi }) => {
-                      const endOfSale = fieldApi.form.getFieldValue('endOfSale')
-                      return value && endOfSale && value < endOfSale
-                        ? { message: t('form.supportOrder') }
-                        : undefined
-                    },
-                  }}
-                  children={(field) => (
-                    <TextField
-                      field={field}
-                      label={t('fields.endOfSupport')}
-                      type="date"
-                    />
-                  )}
-                />
-              </FormRow>
-            </FormSection>
-            <FormSection title={t('fields.notes')}>
-              <form.Field
-                name="notes"
-                children={(field) => (
-                  <TextareaField
-                    field={field}
-                    label={t('fields.notes')}
-                    hideLabel
-                    placeholder={t('form.notesPlaceholder')}
-                    rows={4}
-                  />
-                )}
-              />
-            </FormSection>
 
             <FormSection title={t('tags:label')}>
               <form.Field
@@ -292,6 +242,7 @@ export function DeviceModelForm({
               />
             </FormSection>
           </DetailColumn>
+
           <DetailColumn>
             <FormSection title={t('fields.physical')}>
               <FormRow columns={3}>
@@ -426,6 +377,58 @@ export function DeviceModelForm({
                     </FormRow>
                   )
                 }
+              />
+            </FormSection>
+
+            <FormSection
+              title={t('fields.support')}
+              description={t('form.supportDescription')}
+            >
+              <FormRow>
+                <form.Field
+                  name="endOfSale"
+                  children={(field) => (
+                    <TextField
+                      field={field}
+                      label={t('fields.endOfSale')}
+                      type="date"
+                    />
+                  )}
+                />
+                <form.Field
+                  name="endOfSupport"
+                  validators={{
+                    onChangeListenTo: ['endOfSale'],
+                    onChange: ({ value, fieldApi }) => {
+                      const endOfSale = fieldApi.form.getFieldValue('endOfSale')
+                      return value && endOfSale && value < endOfSale
+                        ? { message: t('form.supportOrder') }
+                        : undefined
+                    },
+                  }}
+                  children={(field) => (
+                    <TextField
+                      field={field}
+                      label={t('fields.endOfSupport')}
+                      type="date"
+                    />
+                  )}
+                />
+              </FormRow>
+            </FormSection>
+
+            <FormSection title={t('fields.notes')}>
+              <form.Field
+                name="notes"
+                children={(field) => (
+                  <TextareaField
+                    field={field}
+                    label={t('fields.notes')}
+                    hideLabel
+                    placeholder={t('form.notesPlaceholder')}
+                    rows={4}
+                  />
+                )}
               />
             </FormSection>
           </DetailColumn>

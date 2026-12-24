@@ -118,7 +118,7 @@ export const getPrintDeviceLabelsUrl = () => {
 }
 
 /**
- * Each label has a QR code leading to the device, its name and its short code. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
+ * Each label has a QR code leading to the device, its name, its short code and its inventory number. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.
  * @summary Returns a PDF with QR labels for the given devices
  */
 export const printDeviceLabels = async (printDeviceLabelsRequest: NonReadonly<PrintDeviceLabelsRequest>, options?: RequestInit): Promise<printDeviceLabelsResponse> => {
@@ -347,7 +347,7 @@ export const getCreateDeviceUrl = () => {
 }
 
 /**
- * Without a code, the device gets the next free code of its type.
+ * Without a code, the device gets the next free code of its type. The inventory number is always assigned here and never changes.
  * @summary Creates a device
  */
 export const createDevice = async (createDeviceRequest: NonReadonly<CreateDeviceRequest>, options?: RequestInit): Promise<createDeviceResponse> => {
@@ -541,7 +541,7 @@ export const getDeleteDeviceUrl = (id: string,) => {
 }
 
 /**
- * Its code is not handed out again.
+ * Its code and inventory number are not handed out again.
  * @summary Deletes the device with the provided id
  */
 export const deleteDevice = async (id: string, options?: RequestInit): Promise<deleteDeviceResponse> => {

@@ -100,6 +100,10 @@ WHERE d.status::text = ANY(sqlc.arg(statuses)::text[])
     OR lower(d.code) = lower(sqlc.narg(code)::text)
   )
   AND (
+    sqlc.narg(inventory_number)::text IS NULL
+    OR lower(d.inventory_number) = lower(sqlc.narg(inventory_number)::text)
+  )
+  AND (
     sqlc.narg(device_type_ids)::uuid[] IS NULL
     OR dt.id = ANY(sqlc.narg(device_type_ids)::uuid[])
   )
@@ -149,7 +153,7 @@ WHERE d.status::text = ANY(sqlc.arg(statuses)::text[])
 ORDER BY lower(d.code);
 
 -- name: ListDeviceLabels :many
-SELECT id, code, name
+SELECT id, code, name, inventory_number
 FROM devices
 WHERE id = ANY(sqlc.arg(ids)::uuid[]);
 
@@ -161,6 +165,11 @@ WHERE id = coalesce(
   (SELECT device_type_id FROM device_models WHERE id = sqlc.narg(device_model_id)::uuid)
 )
 RETURNING device_code_format(code_prefix, code_next - 1)::text AS code;
+
+-- name: AllocateInventoryNumber :one
+UPDATE inventory_counter
+SET next = inventory_number_first_free(sqlc.arg(prefix)::text, next) + 1
+RETURNING inventory_number_format(sqlc.arg(prefix)::text, next - 1)::text AS inventory_number;
 
 -- name: CreateDevice :one
 INSERT INTO devices (
@@ -183,7 +192,7 @@ VALUES (
   sqlc.narg(device_model_id),
   sqlc.narg(device_type_id),
   sqlc.narg(serial_number),
-  sqlc.narg(inventory_number),
+  sqlc.arg(inventory_number),
   sqlc.narg(management_ip),
   sqlc.narg(hostname),
   sqlc.narg(notes),
@@ -200,7 +209,6 @@ SET
   device_model_id = sqlc.narg(device_model_id),
   device_type_id = sqlc.narg(device_type_id),
   serial_number = sqlc.narg(serial_number),
-  inventory_number = sqlc.narg(inventory_number),
   management_ip = sqlc.narg(management_ip),
   hostname = sqlc.narg(hostname),
   notes = sqlc.narg(notes),

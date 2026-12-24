@@ -49,7 +49,7 @@ func RegisterDeviceLabels(api huma.API, q *gen.Queries, baseURL string) {
 		Method:      http.MethodPost,
 		Path:        "/api/device-labels",
 		Summary:     "Returns a PDF with QR labels for the given devices",
-		Description: "Each label has a QR code leading to the device, its name and its short code. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.",
+		Description: "Each label has a QR code leading to the device, its name, its short code and its inventory number. Changes nothing. Needs SERVICE_BASE_URL, the address the codes point at; without it the answer is 409.",
 		Tags:        []string{"devices"},
 		Metadata:    map[string]any{requirePermissionMetaKey: auth.ReadRecords},
 		Responses: map[string]*huma.Response{
@@ -92,9 +92,10 @@ func RegisterDeviceLabels(api huma.API, q *gen.Queries, baseURL string) {
 			}
 
 			content = append(content, labels.Label{
-				URL:  strings.TrimRight(baseURL, "/") + "/api/q/d/" + id.String(),
-				Name: device.Name,
-				Code: device.Code,
+				URL:             strings.TrimRight(baseURL, "/") + "/api/q/d/" + id.String(),
+				Name:            device.Name,
+				Code:            device.Code,
+				InventoryNumber: device.InventoryNumber,
 			})
 		}
 

@@ -15,7 +15,7 @@ import { StatusField } from '#/components/form/status-field'
 import { TextField } from '#/components/form/text-field'
 import { TagsField } from '#/components/form/tags-field'
 import { TextareaField } from '#/components/form/textarea-field'
-import { FormRow, FormSection } from '#/components/form-section'
+import { FormSection } from '#/components/form-section'
 import { NewDeviceModelDialog } from '#/components/new-device-model-dialog'
 import { Button } from '#/components/ui/button'
 import { findRecordedDevices, suggestDevice } from '#/lib/device-photo'
@@ -159,7 +159,7 @@ export function DeviceForm({
 
   /** Codes of the other devices that already have this value, for a warning. */
   function devicesWith(
-    key: 'managementIp' | 'serialNumber' | 'inventoryNumber',
+    key: 'managementIp' | 'serialNumber',
     value: string,
   ): string[] {
     const query = value.trim().toLowerCase()
@@ -174,7 +174,7 @@ export function DeviceForm({
   }
 
   function inUseWarning(
-    message: 'form.ipInUse' | 'form.serialInUse' | 'form.inventoryInUse',
+    message: 'form.ipInUse' | 'form.serialInUse',
     others: string[],
   ) {
     return (
@@ -379,21 +379,6 @@ export function DeviceForm({
               )}
             </FormSection>
 
-            <FormSection title={t('fields.notes')}>
-              <form.Field
-                name="notes"
-                children={(field) => (
-                  <TextareaField
-                    field={field}
-                    label={t('fields.notes')}
-                    hideLabel
-                    placeholder={t('form.notesPlaceholder')}
-                    rows={4}
-                  />
-                )}
-              />
-            </FormSection>
-
             <FormSection title={t('tags:label')}>
               <form.Field
                 name="tagIds"
@@ -418,51 +403,35 @@ export function DeviceForm({
                   />
                 )}
               />
-              <FormRow>
-                <form.Field
-                  name="serialNumber"
-                  children={(field) => (
-                    <TextField
-                      field={field}
-                      label={t('fields.serialNumber')}
-                      placeholder={t('common:states.optional')}
-                      autoComplete="off"
-                      description={
-                        <>
-                          {fromPhoto('serialNumber', field.state.value)}
-                          <Candidates
-                            label={t('photos.candidates')}
-                            options={suggestion.serialCandidates.map(
-                              (value) => ({ value, label: value }),
-                            )}
-                            value={field.state.value}
-                            onPick={field.handleChange}
-                          />
-                          {inUseWarning(
-                            'form.serialInUse',
-                            devicesWith('serialNumber', field.state.value),
-                          )}
-                        </>
-                      }
-                    />
-                  )}
-                />
-                <form.Field
-                  name="inventoryNumber"
-                  children={(field) => (
-                    <TextField
-                      field={field}
-                      label={t('fields.inventoryNumber')}
-                      placeholder={t('common:states.optional')}
-                      autoComplete="off"
-                      description={inUseWarning(
-                        'form.inventoryInUse',
-                        devicesWith('inventoryNumber', field.state.value),
-                      )}
-                    />
-                  )}
-                />
-              </FormRow>
+              <form.Field
+                name="serialNumber"
+                children={(field) => (
+                  <TextField
+                    field={field}
+                    label={t('fields.serialNumber')}
+                    placeholder={t('common:states.optional')}
+                    autoComplete="off"
+                    description={
+                      <>
+                        {fromPhoto('serialNumber', field.state.value)}
+                        <Candidates
+                          label={t('photos.candidates')}
+                          options={suggestion.serialCandidates.map((value) => ({
+                            value,
+                            label: value,
+                          }))}
+                          value={field.state.value}
+                          onPick={field.handleChange}
+                        />
+                        {inUseWarning(
+                          'form.serialInUse',
+                          devicesWith('serialNumber', field.state.value),
+                        )}
+                      </>
+                    }
+                  />
+                )}
+              />
             </FormSection>
 
             <FormSection title={t('fields.network')}>
@@ -503,6 +472,21 @@ export function DeviceForm({
                     placeholder="sw1.example.com"
                     inputMode="url"
                     autoComplete="off"
+                  />
+                )}
+              />
+            </FormSection>
+
+            <FormSection title={t('fields.notes')}>
+              <form.Field
+                name="notes"
+                children={(field) => (
+                  <TextareaField
+                    field={field}
+                    label={t('fields.notes')}
+                    hideLabel
+                    placeholder={t('form.notesPlaceholder')}
+                    rows={4}
                   />
                 )}
               />

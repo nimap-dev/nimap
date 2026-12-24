@@ -14,6 +14,7 @@ import (
 type Querier interface {
 	ActivateFloorPlanVersion(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
 	AllocateDeviceCode(ctx context.Context, arg AllocateDeviceCodeParams) (string, error)
+	AllocateInventoryNumber(ctx context.Context, prefix string) (string, error)
 	ArchiveActiveFloorPlanVersion(ctx context.Context, floorID uuid.UUID) (int64, error)
 	ClearDefaultLogicalLocation(ctx context.Context) error
 	CountBuildingsInLocation(ctx context.Context, locationID uuid.UUID) (int64, error)

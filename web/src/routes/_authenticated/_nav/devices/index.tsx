@@ -205,8 +205,7 @@ function useColumns() {
           meta: { width: '9rem' },
           cell: ({ getValue }) => <MutedCell>{getValue()}</MutedCell>,
         }),
-        columnHelper.accessor((device) => device.inventoryNumber ?? '', {
-          id: 'inventoryNumber',
+        columnHelper.accessor('inventoryNumber', {
           header: ({ column }) => (
             <DataTableColumnHeader column={column}>
               {t('fields.inventoryNumber')}

@@ -13,10 +13,31 @@ Seznam otevřete v postranním panelu pod **Zařízení**. Zařízení vidí ka�
 
 Každé zařízení je buď:
 
-- **model z katalogu.** Typ a výrobce se berou z modelu. Pokud model v seznamu není, nejdřív ho přidejte v **Modely zařízení**.
+- **model z katalogu.** Typ a výrobce se berou z modelu. Pokud model v seznamu není, přidejte ho rovnou z formuláře. Co už máte vyplněné, zůstane.
 - **jen typ.** Pro vybavení, které nechcete katalogizovat, třeba levný převodník médií. Zařízení pak nemá výrobce.
 
 Mezi oběma možnostmi lze později přepnout. Kód zařízení se tím nezmění.
+
+## Začněte fotkami
+
+Při vytváření zařízení můžete nejdřív přidat fotky zařízení a jeho štítku. Na telefonu nebo tabletu otevře **Vyfotit** fotoaparát přímo v nimapu: vyfoťte, kolik fotek potřebujete, a klepněte na **Hotovo**. **Nahrát fotky** vybere hotové soubory JPEG, PNG nebo WebP do 25 MB.
+
+Nejrychlejší je tlačítko s fotoaparátem nahoře v seznamu zařízení. Otevře rovnou fotoaparát a po něm formulář i s fotkami.
+
+Fotoaparát potřebuje vaše povolení a připojení přes HTTPS. Bez nich nimap nabídne fotoaparát telefonu.
+
+nimap z fotek přečte čárové a QR kódy i vytištěný text a předvyplní to, čím si je jistý:
+
+- **Model**, když kód nebo text odpovídá katalogovému číslu, názvu nebo zobrazovanému názvu modelu v katalogu. Je-li na štítku model, který ještě nemáte, formulář pro jeho přidání už bude mít název vyplněný. Aby to fungovalo, vyplňujte u [modelů zařízení](../device-models/) katalogová čísla.
+- **Sériové číslo**, když jím může být jen jedna hodnota. Je-li jich víc, nabídnou se pod polem k výběru. MAC adresa se nabídne, ale sama se nikdy nevyplní.
+
+Pokud sériové číslo nebo štítek nimapu na fotce patří zařízení, které už evidujete, nimap nové nezakládá: ze seznamu zařízení ho rovnou otevře, ve formuláři na něj nabídne odkaz. Fotky se v tom případě neuloží. Chcete-li je zachovat, přidejte je na záložce **Soubory** daného zařízení.
+
+Předvyplněná pole jsou označená, dokud je nezměníte. Před uložením je zkontrolujte. Co jste napsali sami, se nepřepíše.
+
+Všechno se čte ve vašem prohlížeči. Text jen tehdy, když z kódů není jasný model i sériové číslo; formulář můžete mezitím vyplňovat. Při prvním použití si na to prohlížeč stáhne asi 28 MB. Vytištěný text se může přečíst chybně, proto sériové číslo porovnejte se štítkem. Nejlépe funguje ostrá fotka, na které je hlavně štítek.
+
+Fotky se nahrají až při vytvoření zařízení a najdete je v jeho [souborech](#soubory).
 
 ## Kódy
 
@@ -46,13 +67,21 @@ Prefixy jsou pevné:
 | Optická vana | `ODF` | IoT zařízení | `IOT` |
 | Síťová zásuvka | `NO` | Jiné | `X` |
 
+## Inventární čísla
+
+Každé zařízení dostane při vytvoření inventární číslo, třeba `INV-000042`. Řada je společná pro všechny typy. Číslo přiděluje vždy nimap: nejde zadat ručně ani později změnit, ani když zařízení změní kód, model nebo umístění. Po smazání zařízení se znovu nepřidělí.
+
+Číslo je v detailu zařízení. Zařízení podle něj najdete v seznamu, v hledání i při [skenování](../qr-labels/#skenování). Prefix nastavuje správce v [`SERVICE_INVENTORY_PREFIX`](../../reference/configuration/#service_inventory_prefix).
+
+Čísla vyplněná před zavedením automatického číslování zůstala beze změny a také už nejdou upravit.
+
 ## Údaje
 
 | Pole | Význam |
 |---|---|
 | Název | Povinný. Jak se zařízení jmenuje v nimapu. |
 | Fyzický štítek | Co je na zařízení skutečně napsané, pokud se liší od názvu. Tisk QR štítku toto pole nemění. |
-| Sériové a inventární číslo | Nepovinné. |
+| Sériové číslo | Nepovinné. |
 | Management IP | Jedna adresa IPv4 nebo IPv6, na které se zařízení spravuje. |
 | Hostname | DNS jméno zařízení. Ukládá se malými písmeny. |
 | Poznámky | Cokoli dalšího. |
@@ -77,4 +106,4 @@ Ve výchozím stavu seznam ukazuje plánovaná a aktivní zařízení. Vyřazen�
 
 Když zařízení přestane sloužit, nastavte mu na detailu stav **Vyřazeno** nebo **Archivováno**. Zůstane v evidenci a jen zmizí z výchozího seznamu.
 
-Mazání slouží jen k opravě chyb, třeba duplicity. Kód smazaného zařízení se znovu nepřidělí. Přiložené soubory se při smazání odpojí. Model zařízení nejde smazat, dokud ho nějaké zařízení používá.
+Mazání slouží jen k opravě chyb, třeba duplicity. Kód ani inventární číslo smazaného zařízení se znovu nepřidělí. Přiložené soubory se při smazání odpojí. Model zařízení nejde smazat, dokud ho nějaké zařízení používá.

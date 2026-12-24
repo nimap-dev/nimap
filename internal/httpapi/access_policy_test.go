@@ -238,7 +238,7 @@ func describe(p policy) string {
 }
 
 func operations(t *testing.T) map[string]*huma.Operation {
-	api := NewAPI(http.NewServeMux(), "test", true, nil, nil, nil, nil, "")
+	api := NewAPI(http.NewServeMux(), "test", true, nil, nil, nil, nil, "", "")
 	ops := map[string]*huma.Operation{}
 
 	for path, item := range api.OpenAPI().Paths {

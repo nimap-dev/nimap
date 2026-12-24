@@ -264,7 +264,10 @@ function ViewDevice() {
                   {device.serialNumber ?? notRecorded}
                 </Detail>
                 <Detail label={t('fields.inventoryNumber')}>
-                  {device.inventoryNumber ?? notRecorded}
+                  <CopyValue
+                    value={device.inventoryNumber}
+                    className="font-mono"
+                  />
                 </Detail>
               </DetailList>
 

@@ -16,7 +16,6 @@ export type DeviceFormValues = {
   name: string
   physicalLabel: string
   serialNumber: string
-  inventoryNumber: string
   managementIp: string
   hostname: string
   notes: string
@@ -32,7 +31,6 @@ export const emptyDeviceValues: DeviceFormValues = {
   name: '',
   physicalLabel: '',
   serialNumber: '',
-  inventoryNumber: '',
   managementIp: '',
   hostname: '',
   notes: '',
@@ -49,7 +47,6 @@ export function deviceToValues(device: DeviceResponse): DeviceFormValues {
     name: device.name,
     physicalLabel: device.physicalLabel ?? '',
     serialNumber: device.serialNumber ?? '',
-    inventoryNumber: device.inventoryNumber ?? '',
     managementIp: device.managementIp ?? '',
     hostname: device.hostname ?? '',
     notes: device.notes ?? '',
@@ -67,7 +64,6 @@ export function deviceToRequest(values: DeviceFormValues) {
     deviceModelId: values.kind === 'model' ? values.deviceModelId : undefined,
     deviceTypeId: values.kind === 'type' ? values.deviceTypeId : undefined,
     serialNumber: optional(values.serialNumber),
-    inventoryNumber: optional(values.inventoryNumber),
     managementIp: optional(values.managementIp.trim()),
     hostname: optional(values.hostname.trim()),
     notes: optional(values.notes),

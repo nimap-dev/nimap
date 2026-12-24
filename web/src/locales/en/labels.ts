@@ -42,10 +42,10 @@ export default {
     blocked:
       'The camera could not be started. Allow it in the browser for this site, or type the code from the label.',
     retry: 'Try again',
-    code: 'Code from the label',
+    code: 'Code or inventory number from the label',
     codePlaceholder: 'SW-001',
     open: 'Open',
-    notFound: 'There is no device with the code {{code}}.',
+    notFound: 'There is no device with the code or inventory number {{code}}.',
     failed: 'The device could not be looked up, try again.',
   },
 }

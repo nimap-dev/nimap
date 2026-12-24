@@ -38,7 +38,6 @@ export default {
     invalidHostname: 'Enter a DNS name such as sw1.example.com',
     ipInUse: 'Also the management IP of {{devices}}',
     serialInUse: 'Also the serial number of {{devices}}',
-    inventoryInUse: 'Also the inventory number of {{devices}}',
     notesPlaceholder: 'Where it came from, what is special about it…',
   },
   photos: {
@@ -80,7 +79,7 @@ export default {
     title: 'Devices',
     new: 'New device',
     loadFailed: 'Failed to load devices',
-    search: 'Search codes, names, models, serial numbers…',
+    search: 'Search codes, names, models, serial and inventory numbers…',
     filterType: 'Filter by type',
     anyType: 'Any type',
     filterManufacturer: 'Filter by manufacturer',
@@ -104,7 +103,7 @@ export default {
     label: 'Delete device',
     title: 'Delete {{name}}?',
     description:
-      "Deleting is for fixing mistakes, such as a duplicate or a device entered by accident. Its code is not handed out again. If the device is no longer used, set its status to {{decommissioned}} instead: it stays on record and only drops out of the default lists. You can't undo this from here.",
+      "Deleting is for fixing mistakes, such as a duplicate or a device entered by accident. Its code and inventory number are not handed out again. If the device is no longer used, set its status to {{decommissioned}} instead: it stays on record and only drops out of the default lists. You can't undo this from here.",
     stillThere: '{{name}} is still there',
     deleted: '{{name}} was deleted',
   },
