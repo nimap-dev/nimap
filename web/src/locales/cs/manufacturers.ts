@@ -15,8 +15,6 @@ export default {
     search: 'Hledat výrobce…',
   },
   detail: {
-    back: 'Zpět na výrobce',
-    backToManufacturer: 'Zpět na výrobce',
     notFound: 'Tento výrobce neexistuje, nebo k němu nemáte přístup.',
     edit: 'Upravit výrobce',
     noWebsite: 'Bez webu',

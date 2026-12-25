@@ -65,12 +65,7 @@ function ViewManufacturer() {
   const manufacturer = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/devices/manufacturers" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/devices/manufacturers" />} />
   }
 
   if (!manufacturer) {
@@ -78,7 +73,6 @@ function ViewManufacturer() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/devices/manufacturers" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -130,7 +124,6 @@ function ViewManufacturer() {
         <Panel
           title={manufacturer.name}
           back={<Link to="/devices/manufacturers" />}
-          backLabel={t('detail.back')}
           summary={
             manufacturer.tags.length > 0 ? (
               <TagList tags={manufacturer.tags} kind="manufacturer" />

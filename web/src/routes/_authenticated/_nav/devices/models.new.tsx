@@ -35,19 +35,13 @@ export const Route = createFileRoute('/_authenticated/_nav/devices/models/new')(
 )
 
 function NewDeviceModel() {
-  const { t } = useTranslation('deviceModels')
   const { from } = Route.useSearch()
   const { data: source, isPending } = useGetDeviceModel(from ?? '', {
     query: { enabled: Boolean(from) },
   })
 
   if (from && isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/devices/models" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/devices/models" />} />
   }
 
   const copied = from && source?.status === 200 ? source.data : undefined
@@ -91,7 +85,6 @@ function NewDeviceModelForm({
         copiedFrom ? t('new.copyOf', { name: copiedFrom }) : t('new.title')
       }
       back={<Link to="/devices/models" />}
-      backLabel={t('detail.back')}
     >
       <DeviceModelForm
         formId="new-device-model-form"

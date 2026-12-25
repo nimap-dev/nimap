@@ -74,11 +74,7 @@ function NewManufacturer() {
   }
 
   return (
-    <Panel
-      title={t('new.title')}
-      back={<Link to="/devices/manufacturers" />}
-      backLabel={t('detail.back')}
-    >
+    <Panel title={t('new.title')} back={<Link to="/devices/manufacturers" />}>
       <ManufacturerForm
         formId="new-manufacturer-form"
         defaultValues={emptyManufacturerValues}

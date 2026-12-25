@@ -87,8 +87,6 @@ export default {
     noModel: 'Bez modelu',
   },
   detail: {
-    back: 'Zpět na zařízení',
-    backToDevice: 'Zpět na zařízení',
     notFound: 'Toto zařízení neexistuje, nebo k němu nemáte přístup.',
     edit: 'Upravit zařízení',
     outsideSubnets: 'Mimo evidované podsítě',

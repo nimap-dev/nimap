@@ -15,8 +15,6 @@ export default {
     search: 'Hledat VLAN…',
   },
   detail: {
-    back: 'Zpět na VLAN',
-    backToVlan: 'Zpět na VLAN',
     notFound: 'Tato VLAN neexistuje, nebo k ní nemáte přístup.',
     edit: 'Upravit VLAN',
     status: 'Stav VLAN',

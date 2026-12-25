@@ -14,6 +14,7 @@ import type { FloorFormValues } from '#/components/floor-form'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { toast } from '#/components/ui/toast'
 import { can } from '#/lib/auth'
+import { useGoBack } from '#/lib/go-back'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -44,12 +45,7 @@ function EditFloor() {
   const floor = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/buildings" />}
-        backLabel={t('detail.backToBuildings')}
-      />
-    )
+    return <PanelPending back={<Link to="/buildings" />} />
   }
 
   if (!floor) {
@@ -57,7 +53,6 @@ function EditFloor() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.backToBuildings')}
       />
     )
   }
@@ -70,6 +65,7 @@ function EditFloorForm({ floor }: { floor: FloorResponse }) {
   const updateFloor = useUpdateFloor()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
 
   async function handleSubmit(value: FloorFormValues) {
     if (value.number === undefined) return
@@ -100,11 +96,13 @@ function EditFloorForm({ floor }: { floor: FloorResponse }) {
         }),
       ])
       toast.add({ type: 'success', description: t('edit.updated') })
-      navigate({
-        to: '/floors/$floorId',
-        params: { floorId: floor.id },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/floors/$floorId',
+          params: { floorId: floor.id },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -119,11 +117,7 @@ function EditFloorForm({ floor }: { floor: FloorResponse }) {
   )
 
   return (
-    <Panel
-      title={t('edit.title', { name: floor.name })}
-      back={backToDetail}
-      backLabel={t('detail.backToFloor')}
-    >
+    <Panel title={t('edit.title', { name: floor.name })} back={backToDetail}>
       <FloorForm
         formId="edit-floor-form"
         defaultValues={floorToValues(floor)}

@@ -77,11 +77,7 @@ function NewDevice() {
   }
 
   return (
-    <Panel
-      title={t('new.title')}
-      back={<Link to="/devices" />}
-      backLabel={t('detail.back')}
-    >
+    <Panel title={t('new.title')} back={<Link to="/devices" />}>
       <DeviceForm
         formId="new-device-form"
         defaultValues={emptyDeviceValues}

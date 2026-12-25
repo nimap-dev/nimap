@@ -45,6 +45,7 @@ import {
   unproject,
 } from '#/lib/floor-plan'
 import type { LngLat, Pixel, Placement } from '#/lib/floor-plan'
+import { useGoBack } from '#/lib/go-back'
 import { useFloorView } from '#/components/floor/floor-view'
 import { useViewedFloor } from '#/components/floor/floor-source'
 import { useSetPlanEditor } from '#/lib/plan-editor'
@@ -93,16 +94,12 @@ function PlaceFloorPlan() {
   )
 
   if (isPending) {
-    return <PanelPending back={backToFloor} backLabel={t('backToFloor')} />
+    return <PanelPending back={backToFloor} />
   }
 
   if (!version) {
     return (
-      <PanelNotFound
-        description={t('placement.notFound')}
-        back={backToFloor}
-        backLabel={t('backToFloor')}
-      />
+      <PanelNotFound description={t('placement.notFound')} back={backToFloor} />
     )
   }
 
@@ -141,6 +138,7 @@ function Placing({
   const { frame } = useFloorView()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const floorId = version.floorId
 
   const { width, height } = version.raster
@@ -384,11 +382,13 @@ function Placing({
 
       await refresh()
       toast.add({ type: 'success', description: t('placement.activated') })
-      navigate({
-        to: '/floors/$floorId',
-        params: { floorId },
-        search: { tab: 'plan' },
-      })
+      goBack(() =>
+        navigate({
+          to: '/floors/$floorId',
+          params: { floorId },
+          search: { tab: 'plan' },
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -419,12 +419,14 @@ function Placing({
         queryKey: getListFloorPlanVersionsQueryKey(floorId),
       })
       toast.add({ type: 'success', description: t('delete.deleted') })
-      navigate({
-        to: '/floors/$floorId',
-        params: { floorId },
-        search: { tab: 'plan' },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/floors/$floorId',
+          params: { floorId },
+          search: { tab: 'plan' },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -442,7 +444,6 @@ function Placing({
       <Panel
         title={version.description ?? version.source.filename}
         back={backToFloor}
-        backLabel={t('backToFloor')}
         summary={
           <>
             <FloorPlanStatusBadge status={version.status} />

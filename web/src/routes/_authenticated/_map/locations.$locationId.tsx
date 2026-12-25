@@ -128,12 +128,7 @@ function ViewLocation() {
   useEffect(frame, [area, point, fitBounds, flyTo])
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/locations" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/locations" />} />
   }
 
   if (!location) {
@@ -141,7 +136,6 @@ function ViewLocation() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/locations" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -198,7 +192,6 @@ function ViewLocation() {
         <Panel
           title={location.name}
           back={<Link to="/locations" />}
-          backLabel={t('detail.back')}
           action={
             <>
               {(area || point) && (

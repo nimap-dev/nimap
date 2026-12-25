@@ -13,17 +13,10 @@ export function useFloorPlaceholder(floorId: string) {
   const { data, isPending } = useGetFloor(floorId)
   const back = <Link to="/buildings" />
 
-  if (isPending)
-    return <PanelPending back={back} backLabel={t('detail.backToBuildings')} />
+  if (isPending) return <PanelPending back={back} />
 
   if (data?.status !== 200) {
-    return (
-      <PanelNotFound
-        description={t('detail.notFound')}
-        back={back}
-        backLabel={t('detail.backToBuildings')}
-      />
-    )
+    return <PanelNotFound description={t('detail.notFound')} back={back} />
   }
 
   return null

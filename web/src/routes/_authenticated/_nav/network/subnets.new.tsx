@@ -78,11 +78,7 @@ function NewSubnet() {
   }
 
   return (
-    <Panel
-      title={t('new.title')}
-      back={<Link to="/network/subnets" />}
-      backLabel={t('detail.back')}
-    >
+    <Panel title={t('new.title')} back={<Link to="/network/subnets" />}>
       <SubnetForm
         formId="new-subnet-form"
         defaultValues={{ ...emptySubnetValues, vlanId: vlanId ?? '' }}

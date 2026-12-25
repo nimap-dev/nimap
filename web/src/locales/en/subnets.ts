@@ -58,8 +58,6 @@ export default {
     empty: 'The subnet has no usable addresses.',
   },
   detail: {
-    back: 'Back to subnets',
-    backToSubnet: 'Back to subnet',
     notFound: 'This subnet does not exist, or you cannot see it.',
     edit: 'Edit subnet',
     status: 'Subnet status',

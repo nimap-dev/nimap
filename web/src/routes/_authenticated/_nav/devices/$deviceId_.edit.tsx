@@ -15,6 +15,7 @@ import {
   formatDeviceName,
 } from '#/lib/devices'
 import type { DeviceFormValues } from '#/lib/devices'
+import { useGoBack } from '#/lib/go-back'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -46,12 +47,7 @@ function EditDevice() {
   const device = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/devices" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/devices" />} />
   }
 
   if (!device) {
@@ -59,7 +55,6 @@ function EditDevice() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/devices" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -72,6 +67,7 @@ function EditDeviceForm({ device }: { device: DeviceResponse }) {
   const updateDevice = useUpdateDevice()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
 
   const backToDetail = (
     <Link to="/devices/$deviceId" params={{ deviceId: device.id }} />
@@ -100,11 +96,13 @@ function EditDeviceForm({ device }: { device: DeviceResponse }) {
         }),
       ])
       toast.add({ type: 'success', description: t('edit.updated') })
-      navigate({
-        to: '/devices/$deviceId',
-        params: { deviceId: device.id },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/devices/$deviceId',
+          params: { deviceId: device.id },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -118,7 +116,6 @@ function EditDeviceForm({ device }: { device: DeviceResponse }) {
     <Panel
       title={t('edit.title', { name: formatDeviceName(device) })}
       back={backToDetail}
-      backLabel={t('detail.backToDevice')}
     >
       <DeviceForm
         formId="edit-device-form"

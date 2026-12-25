@@ -85,11 +85,7 @@ function NewBuilding() {
   }
 
   return (
-    <Panel
-      title={t('new.title')}
-      back={<Link to="/buildings" />}
-      backLabel={t('detail.back')}
-    >
+    <Panel title={t('new.title')} back={<Link to="/buildings" />}>
       <BuildingForm
         formId="new-building-form"
         defaultValues={emptyBuildingValues}

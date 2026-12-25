@@ -76,8 +76,6 @@ export default {
     anyMounting: 'Všechny montáže',
   },
   detail: {
-    back: 'Zpět na modely zařízení',
-    backToModel: 'Zpět na model zařízení',
     notFound: 'Tento model zařízení neexistuje, nebo k němu nemáte přístup.',
     edit: 'Upravit model zařízení',
     duplicate: 'Duplikovat model zařízení',

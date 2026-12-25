@@ -59,8 +59,6 @@ export default {
     empty: 'Podsíť nemá žádné použitelné adresy.',
   },
   detail: {
-    back: 'Zpět na podsítě',
-    backToSubnet: 'Zpět na podsíť',
     notFound: 'Tato podsíť neexistuje, nebo k ní nemáte přístup.',
     edit: 'Upravit podsíť',
     status: 'Stav podsítě',

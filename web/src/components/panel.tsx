@@ -1,4 +1,4 @@
-import { Button } from '#/components/ui/button'
+import { BackButton } from '#/components/back-button'
 import { ArrowLeft } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { Skeleton } from '#/components/ui/skeleton'
@@ -15,16 +15,14 @@ import { useTranslation } from 'react-i18next'
 export function Panel({
   title,
   back,
-  backLabel,
   action,
   children,
   summary,
   tabs,
 }: {
   title: ReactNode
-  /** A `<Link>` to render as the back button. */
+  /** Where the back button goes when there is no page to return to. */
   back?: ReactElement
-  backLabel?: string
   action?: ReactNode
   children: ReactNode
   summary?: ReactNode
@@ -36,15 +34,14 @@ export function Panel({
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-12 items-center gap-1 border-b p-2">
         {back && (
-          <Button
+          <BackButton
             variant="ghost"
             size="icon"
-            aria-label={backLabel ?? t('actions.back')}
-            render={back}
-            nativeButton={false}
+            aria-label={t('actions.back')}
+            fallback={back}
           >
             <ArrowLeft />
-          </Button>
+          </BackButton>
         )}
         <h2 className="min-w-0 flex-1 truncate font-medium">{title}</h2>
         {action}
@@ -67,19 +64,9 @@ export function Panel({
 }
 
 // What a record page shows while it is loading.
-export function PanelPending({
-  back,
-  backLabel,
-}: {
-  back: ReactElement
-  backLabel: string
-}) {
+export function PanelPending({ back }: { back: ReactElement }) {
   return (
-    <Panel
-      title={<Skeleton className="h-4 w-40" />}
-      back={back}
-      backLabel={backLabel}
-    >
+    <Panel title={<Skeleton className="h-4 w-40" />} back={back}>
       <Skeleton className="h-4 w-full" />
       <div className="grid gap-2">
         <Skeleton className="h-4 w-2/3" />
@@ -99,28 +86,22 @@ export function PanelNotFound({
   title,
   description,
   back,
-  backLabel,
 }: {
   /** In place of "Not found", for a record that failed to load instead. */
   title?: string
   description?: string
   back: ReactElement
-  backLabel: string
 }) {
   const { t } = useTranslation()
 
   return (
-    <Panel
-      title={title ?? t('notFound.title')}
-      back={back}
-      backLabel={backLabel}
-    >
+    <Panel title={title ?? t('notFound.title')} back={back}>
       <p className="text-sm text-muted-foreground">
         {description ?? t('notFound.description')}
       </p>
-      <Button variant="outline" size="sm" render={back} nativeButton={false}>
-        {backLabel}
-      </Button>
+      <BackButton variant="outline" size="sm" fallback={back}>
+        {t('actions.back')}
+      </BackButton>
     </Panel>
   )
 }

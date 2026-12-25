@@ -67,11 +67,7 @@ function NewVlan() {
   }
 
   return (
-    <Panel
-      title={t('new.title')}
-      back={<Link to="/network/vlans" />}
-      backLabel={t('detail.back')}
-    >
+    <Panel title={t('new.title')} back={<Link to="/network/vlans" />}>
       <VlanForm
         formId="new-vlan-form"
         defaultValues={emptyVlanValues}

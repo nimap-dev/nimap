@@ -15,6 +15,7 @@ import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { Button } from '#/components/ui/button'
 import { toast } from '#/components/ui/toast'
 import { BUILDING_ZOOM, useSeedPolygon, useWorldMap } from '#/lib/map'
+import { useGoBack } from '#/lib/go-back'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -46,12 +47,7 @@ function EditBuilding() {
   const building = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/buildings" />} />
   }
 
   if (!building) {
@@ -59,7 +55,6 @@ function EditBuilding() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -73,6 +68,7 @@ function EditBuildingForm({ building }: { building: BuildingResponse }) {
   const updateBuilding = useUpdateBuilding()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
 
   const [longitude, latitude] = building.representativePoint.coordinates
 
@@ -107,11 +103,13 @@ function EditBuildingForm({ building }: { building: BuildingResponse }) {
         }),
       ])
       toast.add({ type: 'success', description: t('edit.updated') })
-      navigate({
-        to: '/buildings/$buildingId',
-        params: { buildingId: building.id },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/buildings/$buildingId',
+          params: { buildingId: building.id },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -129,7 +127,6 @@ function EditBuildingForm({ building }: { building: BuildingResponse }) {
     <Panel
       title={t('edit.title', { name: building.name })}
       back={backToDetail}
-      backLabel={t('detail.backToBuilding')}
       action={
         <Button
           variant="ghost"

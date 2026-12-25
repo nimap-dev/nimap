@@ -40,8 +40,6 @@ export default {
     updated: 'Location updated',
   },
   detail: {
-    back: 'Back to locations',
-    backToLocation: 'Back to location',
     notFound: "This location doesn't exist, or you don't have access to it.",
     edit: 'Edit location',
     frame: 'Show on the map',

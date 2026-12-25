@@ -185,12 +185,7 @@ function ViewSubnet() {
   const parent = allSubnets?.find((other) => other.id === subnet?.parentId)
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/network/subnets" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/network/subnets" />} />
   }
 
   if (!subnet) {
@@ -198,7 +193,6 @@ function ViewSubnet() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/network/subnets" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -249,7 +243,6 @@ function ViewSubnet() {
         <Panel
           title={formatSubnet(subnet)}
           back={<Link to="/network/subnets" />}
-          backLabel={t('detail.back')}
           summary={
             <>
               <LifecycleStatusSelect

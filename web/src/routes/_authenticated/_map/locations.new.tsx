@@ -78,11 +78,7 @@ function NewLocation() {
   }
 
   return (
-    <Panel
-      title={t('new.title')}
-      back={<Link to="/locations" />}
-      backLabel={t('detail.back')}
-    >
+    <Panel title={t('new.title')} back={<Link to="/locations" />}>
       <LocationForm
         formId="new-location-form"
         defaultValues={emptyLocationValues}

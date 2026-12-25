@@ -45,8 +45,6 @@ export default {
     updated: 'Building updated',
   },
   detail: {
-    back: 'Back to buildings',
-    backToBuilding: 'Back to building',
     notFound: "This building doesn't exist, or you don't have access to it.",
     edit: 'Edit building',
     frame: 'Show on the map',

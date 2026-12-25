@@ -98,11 +98,7 @@ function NewFloor() {
   )
 
   return (
-    <Panel
-      title={t('new.title')}
-      back={backToBuilding}
-      backLabel={t('detail.back')}
-    >
+    <Panel title={t('new.title')} back={backToBuilding}>
       <FloorForm
         formId="new-floor-form"
         defaultValues={emptyFloorValues}

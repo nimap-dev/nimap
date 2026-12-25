@@ -16,6 +16,7 @@ import {
 import type { SubnetFormValues } from '#/components/subnet-form'
 import { toast } from '#/components/ui/toast'
 import { can } from '#/lib/auth'
+import { useGoBack } from '#/lib/go-back'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -47,12 +48,7 @@ function EditSubnet() {
   const subnet = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/network/subnets" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/network/subnets" />} />
   }
 
   if (!subnet) {
@@ -60,7 +56,6 @@ function EditSubnet() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/network/subnets" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -73,6 +68,7 @@ function EditSubnetForm({ subnet }: { subnet: SubnetResponse }) {
   const updateSubnet = useUpdateSubnet()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
 
   async function handleSubmit(values: SubnetFormValues) {
     try {
@@ -101,11 +97,13 @@ function EditSubnetForm({ subnet }: { subnet: SubnetResponse }) {
         queryClient.invalidateQueries({ queryKey: getListVlansQueryKey() }),
       ])
       toast.add({ type: 'success', description: t('edit.updated') })
-      navigate({
-        to: '/network/subnets/$subnetId',
-        params: { subnetId: subnet.id },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/network/subnets/$subnetId',
+          params: { subnetId: subnet.id },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -120,11 +118,7 @@ function EditSubnetForm({ subnet }: { subnet: SubnetResponse }) {
   )
 
   return (
-    <Panel
-      title={t('edit.title', { name: subnet.prefix })}
-      back={backToDetail}
-      backLabel={t('detail.backToSubnet')}
-    >
+    <Panel title={t('edit.title', { name: subnet.prefix })} back={backToDetail}>
       <SubnetForm
         formId="edit-subnet-form"
         defaultValues={subnetToValues(subnet)}

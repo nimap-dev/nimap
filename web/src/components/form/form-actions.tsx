@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '#/components/ui/alert-dialog'
+import { BackButton } from '#/components/back-button'
 import { Button } from '#/components/ui/button'
 import { useTranslation } from 'react-i18next'
 import { holdUpdate } from '#/lib/pwa'
@@ -41,8 +42,8 @@ export function FormActions({
   /** Whether anything was changed that leaving would throw away. */
   dirty?: boolean
   /**
-   * A `<Link>` back to wherever abandoning the form should land, or what
-   * closes the dialog the form is in.
+   * A `<Link>` to where abandoning the form lands when there is no page to
+   * return to, or what closes the dialog the form is in.
    */
   cancel: ReactElement | (() => void)
 }) {
@@ -71,9 +72,9 @@ export function FormActions({
             {t('actions.cancel')}
           </Button>
         ) : (
-          <Button variant="ghost" render={cancel} nativeButton={false}>
+          <BackButton variant="ghost" fallback={cancel}>
             {t('actions.cancel')}
-          </Button>
+          </BackButton>
         )}
       </div>
       <AlertDialog

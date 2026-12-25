@@ -97,12 +97,7 @@ function ViewBuilding() {
   }, [longitude, latitude, flyTo])
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/buildings" />} />
   }
 
   if (!building) {
@@ -110,7 +105,6 @@ function ViewBuilding() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -162,7 +156,6 @@ function ViewBuilding() {
         <Panel
           title={building.name}
           back={<Link to="/buildings" />}
-          backLabel={t('detail.back')}
           action={
             <>
               <Button

@@ -273,11 +273,7 @@ function NewFloorPlan() {
   )
 
   return (
-    <Panel
-      title={t('new.title')}
-      back={backToFloor}
-      backLabel={t('backToFloor')}
-    >
+    <Panel title={t('new.title')} back={backToFloor}>
       <form
         noValidate
         id="new-floor-plan-form"

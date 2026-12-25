@@ -20,6 +20,7 @@ import {
   DetailMeta,
 } from '#/components/detail-list'
 import type { LifecycleStatus } from '#/lib/lifecycle'
+import { useGoBack } from '#/lib/go-back'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
 import { RetireSpaceDialog } from '#/components/retire-space-dialog'
 import { HistoryTab, HistoryTabContent } from '#/components/history-list'
@@ -85,6 +86,7 @@ function ViewFloor() {
   const [retiring, setRetiring] = useState<LifecycleStatus | null>(null)
   const { tab = 'rooms', place, show } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const goBack = useGoBack()
   const { setMode } = useDevicePlacement()
 
   // A device sent here to be placed: the floor waits for the click that says
@@ -130,12 +132,7 @@ function ViewFloor() {
   const assets = assetsData?.status === 200 ? assetsData.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/buildings" />}
-        backLabel={t('detail.backToBuildings')}
-      />
-    )
+    return <PanelPending back={<Link to="/buildings" />} />
   }
 
   if (!floor) {
@@ -143,7 +140,6 @@ function ViewFloor() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.backToBuildings')}
       />
     )
   }
@@ -176,12 +172,14 @@ function ViewFloor() {
     queryClient.removeQueries({ queryKey: getGetFloorQueryKey(floorId) })
     await queryClient.invalidateQueries({ queryKey: getListFloorsQueryKey() })
     toast.add({ type: 'success', description: t('delete.deleted', { name }) })
-    navigate({
-      to: '/buildings/$buildingId',
-      params: { buildingId },
-      search: { tab: 'floors' },
-      replace: true,
-    })
+    goBack(() =>
+      navigate({
+        to: '/buildings/$buildingId',
+        params: { buildingId },
+        search: { tab: 'floors' },
+        replace: true,
+      }),
+    )
   }
 
   const backToBuilding = (
@@ -207,7 +205,6 @@ function ViewFloor() {
         <Panel
           title={floor.name}
           back={backToBuilding}
-          backLabel={t('detail.back')}
           action={
             <>
               <Button

@@ -15,6 +15,7 @@ import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { toast } from '#/components/ui/toast'
 import { can } from '#/lib/auth'
 import { multiPolygonBounds, useSeedPolygon, useWorldMap } from '#/lib/map'
+import { useGoBack } from '#/lib/go-back'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -44,12 +45,7 @@ function EditLocation() {
   const location = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/locations" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/locations" />} />
   }
 
   if (!location) {
@@ -57,7 +53,6 @@ function EditLocation() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/locations" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -71,6 +66,7 @@ function EditLocationForm({ location }: { location: LocationResponse }) {
   const updateLocation = useUpdateLocation()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
 
   const initialArea = useSeedPolygon(location.area)
 
@@ -112,11 +108,13 @@ function EditLocationForm({ location }: { location: LocationResponse }) {
         }),
       ])
       toast.add({ type: 'success', description: t('edit.updated') })
-      navigate({
-        to: '/locations/$locationId',
-        params: { locationId: location.id },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/locations/$locationId',
+          params: { locationId: location.id },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -131,11 +129,7 @@ function EditLocationForm({ location }: { location: LocationResponse }) {
   )
 
   return (
-    <Panel
-      title={t('edit.title', { name: location.name })}
-      back={backToDetail}
-      backLabel={t('detail.backToLocation')}
-    >
+    <Panel title={t('edit.title', { name: location.name })} back={backToDetail}>
       <LocationForm
         formId="edit-location-form"
         defaultValues={locationToValues(location)}

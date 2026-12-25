@@ -97,12 +97,7 @@ function ViewDeviceModel() {
   const model = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/devices/models" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/devices/models" />} />
   }
 
   if (!model) {
@@ -110,7 +105,6 @@ function ViewDeviceModel() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/devices/models" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -167,7 +161,6 @@ function ViewDeviceModel() {
         <Panel
           title={fullName}
           back={<Link to="/devices/models" />}
-          backLabel={t('detail.back')}
           action={
             canWrite && (
               <>

@@ -56,11 +56,7 @@ function NewUser() {
   })
 
   return (
-    <Panel
-      title={t('newUser.title')}
-      back={<Link to="/admin/users" />}
-      backLabel={t('users.back')}
-    >
+    <Panel title={t('newUser.title')} back={<Link to="/admin/users" />}>
       <form
         noValidate
         id="new-user-form"

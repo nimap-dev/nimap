@@ -78,8 +78,6 @@ export default {
     anyMounting: 'Any mounting',
   },
   detail: {
-    back: 'Back to device models',
-    backToModel: 'Back to device model',
     notFound:
       "This device model doesn't exist, or you don't have access to it.",
     edit: 'Edit device model',

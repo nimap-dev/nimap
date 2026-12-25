@@ -89,8 +89,6 @@ export default {
     noModel: 'No model',
   },
   detail: {
-    back: 'Back to devices',
-    backToDevice: 'Back to device',
     notFound: "This device doesn't exist, or you don't have access to it.",
     edit: 'Edit device',
     outsideSubnets: 'In no recorded subnet',

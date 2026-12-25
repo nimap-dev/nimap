@@ -45,8 +45,6 @@ export default {
     updated: 'Budova upravena',
   },
   detail: {
-    back: 'Zpět na budovy',
-    backToBuilding: 'Zpět na budovu',
     notFound: 'Tato budova neexistuje, nebo k ní nemáte přístup.',
     edit: 'Upravit budovu',
     frame: 'Ukázat na mapě',

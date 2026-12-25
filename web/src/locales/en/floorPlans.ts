@@ -4,7 +4,6 @@ export default {
     'No floor plan yet. Upload a PDF, an SVG or DXF drawing, or an image.',
   upload: 'Upload plan',
   page: 'page {{page}}',
-  backToFloor: 'Back to floor',
   status: {
     draft: 'Draft',
     active: 'Active',
@@ -103,7 +102,6 @@ export default {
   },
   importRooms: {
     title: 'Import rooms from drawing',
-    back: 'Back to the floor plan',
     notFound:
       "This floor plan version doesn't exist, isn't drawn from a DXF drawing, or you don't have access to it.",
     howTo:

@@ -4,7 +4,6 @@ export default {
     'Podlaží zatím nemá půdorys. Nahrajte PDF, výkres SVG nebo DXF, případně obrázek.',
   upload: 'Nahrát plán',
   page: 'strana {{page}}',
-  backToFloor: 'Zpět na podlaží',
   status: {
     draft: 'Rozpracovaná',
     active: 'Aktivní',
@@ -104,7 +103,6 @@ export default {
   },
   importRooms: {
     title: 'Import místností z výkresu',
-    back: 'Zpět na půdorys',
     notFound:
       'Tato verze půdorysu neexistuje, nevznikla z výkresu DXF, nebo k ní nemáte přístup.',
     howTo:

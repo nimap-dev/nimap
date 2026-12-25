@@ -91,11 +91,7 @@ function NewRoom() {
   const backToFloor = <Link to="/floors/$floorId" params={{ floorId }} />
 
   return (
-    <Panel
-      title={t('new.title')}
-      back={backToFloor}
-      backLabel={t('detail.back')}
-    >
+    <Panel title={t('new.title')} back={backToFloor}>
       <RoomForm
         formId="new-room-form"
         defaultValues={emptyRoomValues}

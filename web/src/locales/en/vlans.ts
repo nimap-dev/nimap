@@ -16,8 +16,6 @@ export default {
     search: 'Search VLANs…',
   },
   detail: {
-    back: 'Back to VLANs',
-    backToVlan: 'Back to VLAN',
     notFound: 'This VLAN does not exist, or you cannot see it.',
     edit: 'Edit VLAN',
     status: 'VLAN status',

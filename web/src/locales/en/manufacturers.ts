@@ -16,8 +16,6 @@ export default {
     search: 'Search manufacturers…',
   },
   detail: {
-    back: 'Back to manufacturers',
-    backToManufacturer: 'Back to manufacturer',
     notFound:
       "This manufacturer doesn't exist, or you don't have access to it.",
     edit: 'Edit manufacturer',

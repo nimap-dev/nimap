@@ -10,6 +10,7 @@ import { toast } from '#/components/ui/toast'
 import { VlanForm, vlanToRequest, vlanToValues } from '#/components/vlan-form'
 import type { VlanFormValues } from '#/components/vlan-form'
 import { can } from '#/lib/auth'
+import { useGoBack } from '#/lib/go-back'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -41,12 +42,7 @@ function EditVlan() {
   const vlan = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/network/vlans" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/network/vlans" />} />
   }
 
   if (!vlan) {
@@ -54,7 +50,6 @@ function EditVlan() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/network/vlans" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -67,6 +62,7 @@ function EditVlanForm({ vlan }: { vlan: VLANResponse }) {
   const updateVlan = useUpdateVlan()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
 
   async function handleSubmit(values: VlanFormValues) {
     try {
@@ -91,11 +87,13 @@ function EditVlanForm({ vlan }: { vlan: VLANResponse }) {
         }),
       ])
       toast.add({ type: 'success', description: t('edit.updated') })
-      navigate({
-        to: '/network/vlans/$vlanId',
-        params: { vlanId: vlan.id },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/network/vlans/$vlanId',
+          params: { vlanId: vlan.id },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -110,11 +108,7 @@ function EditVlanForm({ vlan }: { vlan: VLANResponse }) {
   )
 
   return (
-    <Panel
-      title={t('edit.title', { name: vlan.number })}
-      back={backToDetail}
-      backLabel={t('detail.backToVlan')}
-    >
+    <Panel title={t('edit.title', { name: vlan.number })} back={backToDetail}>
       <VlanForm
         formId="edit-vlan-form"
         defaultValues={vlanToValues(vlan)}

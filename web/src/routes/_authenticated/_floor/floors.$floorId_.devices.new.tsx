@@ -12,6 +12,7 @@ import {
   formatDeviceName,
 } from '#/lib/devices'
 import type { DeviceFormValues } from '#/lib/devices'
+import { useGoBack } from '#/lib/go-back'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -54,6 +55,7 @@ function NewDeviceOnFloor() {
   const { place } = usePlaceDevice()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
 
   const back = (
     <Link
@@ -100,12 +102,14 @@ function NewDeviceOnFloor() {
           ? t('placement.placed', { name: formatDeviceName(res.data) })
           : t('new.created', { name: formatDeviceName(res.data) }),
       })
-      navigate({
-        to: '/floors/$floorId',
-        params: { floorId },
-        search: { tab: 'devices' },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/floors/$floorId',
+          params: { floorId },
+          search: { tab: 'devices' },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -118,11 +122,7 @@ function NewDeviceOnFloor() {
   if (floorPlaceholder) return floorPlaceholder
 
   return (
-    <Panel
-      title={t('placement.newOnFloor')}
-      back={back}
-      backLabel={t('detail.back')}
-    >
+    <Panel title={t('placement.newOnFloor')} back={back}>
       <DeviceForm
         formId="new-floor-device-form"
         defaultValues={emptyDeviceValues}

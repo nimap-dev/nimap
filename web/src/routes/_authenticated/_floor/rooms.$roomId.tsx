@@ -17,6 +17,7 @@ import {
   DetailNote,
 } from '#/components/detail-list'
 import type { LifecycleStatus } from '#/lib/lifecycle'
+import { useGoBack } from '#/lib/go-back'
 import { LifecycleStatusSelect } from '#/components/lifecycle-status-select'
 import { RetireSpaceDialog } from '#/components/retire-space-dialog'
 import { HistoryTab, HistoryTabContent } from '#/components/history-list'
@@ -80,6 +81,7 @@ function ViewRoom() {
     status: ALL_LIFECYCLE_STATUSES,
   })
   const navigate = Route.useNavigate()
+  const goBack = useGoBack()
 
   const room = data?.status === 200 ? data.data : undefined
   const buildingId = room?.building.id ?? ''
@@ -99,12 +101,7 @@ function ViewRoom() {
   }, [outline, fitBounds, frameFloor])
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/buildings" />}
-        backLabel={t('detail.backToBuildings')}
-      />
-    )
+    return <PanelPending back={<Link to="/buildings" />} />
   }
 
   if (!room) {
@@ -112,7 +109,6 @@ function ViewRoom() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.backToBuildings')}
       />
     )
   }
@@ -149,7 +145,9 @@ function ViewRoom() {
       queryClient.invalidateQueries({ queryKey: getGetFloorQueryKey(floorId) }),
     ])
     toast.add({ type: 'success', description: t('delete.deleted', { name }) })
-    navigate({ to: '/floors/$floorId', params: { floorId }, replace: true })
+    goBack(() =>
+      navigate({ to: '/floors/$floorId', params: { floorId }, replace: true }),
+    )
   }
 
   return (
@@ -169,7 +167,6 @@ function ViewRoom() {
             </span>
           }
           back={<Link to="/floors/$floorId" params={{ floorId }} />}
-          backLabel={t('detail.back')}
           action={
             <>
               <Button

@@ -114,9 +114,7 @@ function ImportDrawingRooms() {
   )
 
   if (isPending || (version && drawingPending)) {
-    return (
-      <PanelPending back={backToVersion} backLabel={t('importRooms.back')} />
-    )
+    return <PanelPending back={backToVersion} />
   }
 
   if (!version || !drawing) {
@@ -128,7 +126,6 @@ function ImportDrawingRooms() {
             : t('importRooms.notFound')
         }
         back={backToVersion}
-        backLabel={t('importRooms.back')}
       />
     )
   }
@@ -322,7 +319,11 @@ function Importing({
             count: res.data.ids.length,
           }),
         })
-        navigate({ to: '/floors/$floorId', params: { floorId } })
+        navigate({
+          to: '/floors/$floorId',
+          params: { floorId },
+          replace: true,
+        })
       } catch {
         toast.add({
           type: 'error',
@@ -428,7 +429,6 @@ function Importing({
     <Panel
       title={t('importRooms.title')}
       back={back}
-      backLabel={t('importRooms.back')}
       summary={
         <span className="truncate">
           {version.description ?? version.source.filename}

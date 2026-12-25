@@ -40,8 +40,6 @@ export default {
     updated: 'Lokalita upravena',
   },
   detail: {
-    back: 'Zpět na lokality',
-    backToLocation: 'Zpět na lokalitu',
     notFound: 'Tato lokalita neexistuje, nebo k ní nemáte přístup.',
     edit: 'Upravit lokalitu',
     frame: 'Ukázat na mapě',

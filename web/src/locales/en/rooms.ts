@@ -56,9 +56,6 @@ export default {
     updated: 'Room updated',
   },
   detail: {
-    back: 'Back to floor',
-    backToBuildings: 'Back to buildings',
-    backToRoom: 'Back to room',
     notFound: "This room doesn't exist, or you don't have access to it.",
     edit: 'Edit room',
     frame: 'Show on the map',

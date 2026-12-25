@@ -66,12 +66,7 @@ function ViewVlan() {
   const vlan = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/network/vlans" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/network/vlans" />} />
   }
 
   if (!vlan) {
@@ -79,7 +74,6 @@ function ViewVlan() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/network/vlans" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -127,7 +121,6 @@ function ViewVlan() {
         <Panel
           title={`${vlan.number} · ${vlan.name}`}
           back={<Link to="/network/vlans" />}
-          backLabel={t('detail.back')}
           summary={
             <LifecycleStatusSelect
               value={vlan.status}

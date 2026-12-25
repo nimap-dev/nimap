@@ -14,6 +14,7 @@ import type { ManufacturerFormValues } from '#/components/manufacturer-form'
 import { Panel, PanelNotFound, PanelPending } from '#/components/panel'
 import { toast } from '#/components/ui/toast'
 import { can } from '#/lib/auth'
+import { useGoBack } from '#/lib/go-back'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -45,12 +46,7 @@ function EditManufacturer() {
   const manufacturer = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/devices/manufacturers" />}
-        backLabel={t('detail.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/devices/manufacturers" />} />
   }
 
   if (!manufacturer) {
@@ -58,7 +54,6 @@ function EditManufacturer() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/devices/manufacturers" />}
-        backLabel={t('detail.back')}
       />
     )
   }
@@ -77,6 +72,7 @@ function EditManufacturerForm({
   const updateManufacturer = useUpdateManufacturer()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
 
   async function handleSubmit(value: ManufacturerFormValues) {
     try {
@@ -103,11 +99,13 @@ function EditManufacturerForm({
         }),
       ])
       toast.add({ type: 'success', description: t('edit.updated') })
-      navigate({
-        to: '/devices/manufacturers/$manufacturerId',
-        params: { manufacturerId: manufacturer.id },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/devices/manufacturers/$manufacturerId',
+          params: { manufacturerId: manufacturer.id },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -128,7 +126,6 @@ function EditManufacturerForm({
     <Panel
       title={t('edit.title', { name: manufacturer.name })}
       back={backToDetail}
-      backLabel={t('detail.backToManufacturer')}
     >
       <ManufacturerForm
         formId="edit-manufacturer-form"

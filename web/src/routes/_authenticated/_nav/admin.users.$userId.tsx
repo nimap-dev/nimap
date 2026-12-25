@@ -53,12 +53,7 @@ function ManageUser() {
   const { t } = useTranslation(['admin', 'common'])
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/admin/users" />}
-        backLabel={t('users.back')}
-      />
-    )
+    return <PanelPending back={<Link to="/admin/users" />} />
   }
 
   const user = data?.status === 200 ? data.data : undefined
@@ -72,7 +67,6 @@ function ManageUser() {
         title={missing ? undefined : t('common:crash.title')}
         description={missing ? t('users.notFound') : t('users.userLoadFailed')}
         back={<Link to="/admin/users" />}
-        backLabel={t('users.back')}
       />
     )
   }
@@ -129,7 +123,6 @@ function ManageUserDetail({ user }: { user: User }) {
       <Panel
         title={user.username}
         back={<Link to="/admin/users" />}
-        backLabel={t('users.back')}
         action={
           !isSelf && (
             <AlertDialogTrigger

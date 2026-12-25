@@ -15,6 +15,7 @@ import type { RoomFormValues } from '#/components/room-form'
 import { toast } from '#/components/ui/toast'
 import { can } from '#/lib/auth'
 import { useSeedPolygon } from '#/lib/map'
+import { useGoBack } from '#/lib/go-back'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -45,12 +46,7 @@ function EditRoom() {
   const room = data?.status === 200 ? data.data : undefined
 
   if (isPending) {
-    return (
-      <PanelPending
-        back={<Link to="/buildings" />}
-        backLabel={t('detail.backToBuildings')}
-      />
-    )
+    return <PanelPending back={<Link to="/buildings" />} />
   }
 
   if (!room) {
@@ -58,7 +54,6 @@ function EditRoom() {
       <PanelNotFound
         description={t('detail.notFound')}
         back={<Link to="/buildings" />}
-        backLabel={t('detail.backToBuildings')}
       />
     )
   }
@@ -71,6 +66,7 @@ function EditRoomForm({ room }: { room: RoomResponse }) {
   const updateRoom = useUpdateRoom()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const goBack = useGoBack()
 
   useSeedPolygon(room.outline)
 
@@ -97,11 +93,13 @@ function EditRoomForm({ room }: { room: RoomResponse }) {
         }),
       ])
       toast.add({ type: 'success', description: t('edit.updated') })
-      navigate({
-        to: '/rooms/$roomId',
-        params: { roomId: room.id },
-        replace: true,
-      })
+      goBack(() =>
+        navigate({
+          to: '/rooms/$roomId',
+          params: { roomId: room.id },
+          replace: true,
+        }),
+      )
     } catch {
       toast.add({
         type: 'error',
@@ -114,11 +112,7 @@ function EditRoomForm({ room }: { room: RoomResponse }) {
   const backToDetail = <Link to="/rooms/$roomId" params={{ roomId: room.id }} />
 
   return (
-    <Panel
-      title={t('edit.title', { name: room.name })}
-      back={backToDetail}
-      backLabel={t('detail.backToRoom')}
-    >
+    <Panel title={t('edit.title', { name: room.name })} back={backToDetail}>
       <RoomForm
         formId="edit-room-form"
         defaultValues={roomToValues(room)}
