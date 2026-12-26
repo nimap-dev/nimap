@@ -225,6 +225,79 @@ func AllAuthLanguageValues() []AuthLanguage {
 	}
 }
 
+type AuthSecurityEventKind string
+
+const (
+	AuthSecurityEventKindLogin            AuthSecurityEventKind = "login"
+	AuthSecurityEventKindLoginFailed      AuthSecurityEventKind = "login_failed"
+	AuthSecurityEventKindLogout           AuthSecurityEventKind = "logout"
+	AuthSecurityEventKindUserCreated      AuthSecurityEventKind = "user_created"
+	AuthSecurityEventKindUserUpdated      AuthSecurityEventKind = "user_updated"
+	AuthSecurityEventKindUserDeleted      AuthSecurityEventKind = "user_deleted"
+	AuthSecurityEventKindRoleChanged      AuthSecurityEventKind = "role_changed"
+	AuthSecurityEventKindPasswordChanged  AuthSecurityEventKind = "password_changed"
+	AuthSecurityEventKindPasswordReset    AuthSecurityEventKind = "password_reset"
+	AuthSecurityEventKindIdentityLinked   AuthSecurityEventKind = "identity_linked"
+	AuthSecurityEventKindIdentityUnlinked AuthSecurityEventKind = "identity_unlinked"
+	AuthSecurityEventKindApiKeyCreated    AuthSecurityEventKind = "api_key_created"
+	AuthSecurityEventKindApiKeyRevoked    AuthSecurityEventKind = "api_key_revoked"
+	AuthSecurityEventKindApiKeyRejected   AuthSecurityEventKind = "api_key_rejected"
+)
+
+func (e *AuthSecurityEventKind) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = AuthSecurityEventKind(s)
+	case string:
+		*e = AuthSecurityEventKind(s)
+	default:
+		return fmt.Errorf("unsupported scan type for AuthSecurityEventKind: %T", src)
+	}
+	return nil
+}
+
+type NullAuthSecurityEventKind struct {
+	AuthSecurityEventKind AuthSecurityEventKind
+	Valid                 bool // Valid is true if AuthSecurityEventKind is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullAuthSecurityEventKind) Scan(value interface{}) error {
+	if value == nil {
+		ns.AuthSecurityEventKind, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.AuthSecurityEventKind.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullAuthSecurityEventKind) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.AuthSecurityEventKind), nil
+}
+
+func AllAuthSecurityEventKindValues() []AuthSecurityEventKind {
+	return []AuthSecurityEventKind{
+		AuthSecurityEventKindLogin,
+		AuthSecurityEventKindLoginFailed,
+		AuthSecurityEventKindLogout,
+		AuthSecurityEventKindUserCreated,
+		AuthSecurityEventKindUserUpdated,
+		AuthSecurityEventKindUserDeleted,
+		AuthSecurityEventKindRoleChanged,
+		AuthSecurityEventKindPasswordChanged,
+		AuthSecurityEventKindPasswordReset,
+		AuthSecurityEventKindIdentityLinked,
+		AuthSecurityEventKindIdentityUnlinked,
+		AuthSecurityEventKindApiKeyCreated,
+		AuthSecurityEventKindApiKeyRevoked,
+		AuthSecurityEventKindApiKeyRejected,
+	}
+}
+
 type AuthTheme string
 
 const (
@@ -923,6 +996,19 @@ type AuthApiKey struct {
 type AuthRole struct {
 	ID   int16
 	Name string
+}
+
+type AuthSecurityEvent struct {
+	ID         int64
+	OccurredAt time.Time
+	Kind       AuthSecurityEventKind
+	UserID     *uuid.UUID
+	UserName   *string
+	ActorID    *uuid.UUID
+	ActorName  *string
+	Ip         *netip.Addr
+	UserAgent  *string
+	Details    []byte
 }
 
 type AuthSession struct {

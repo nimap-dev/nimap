@@ -19,6 +19,8 @@ nimap is configured with environment variables, set in the `environment` section
 | [`SERVICE_LOG_FORMAT`](#service_log_format) | `text` | Log format |
 | [`SERVICE_BASE_URL`](#service_base_url) | — | Public URL of the instance; needed for single sign-on and QR labels |
 | [`SERVICE_INVENTORY_PREFIX`](#service_inventory_prefix) | `INV` | Prefix of generated inventory numbers |
+| [`SERVICE_SECURITY_AUDIT_DAYS`](#service_security_audit_days) | `365` | Days to keep the security audit |
+| [`SERVICE_TRUSTED_PROXIES`](#service_trusted_proxies) | — | Reverse proxies whose `X-Forwarded-For` is believed |
 | [`SERVICE_OIDC_ISSUER`](#service_oidc_issuer) | — | OIDC provider; empty disables single sign-on |
 | [`SERVICE_OIDC_CLIENT_ID`](#service_oidc_client_id) | — | OIDC client ID |
 | [`SERVICE_OIDC_CLIENT_SECRET`](#service_oidc_client_secret) | — | OIDC client secret |
@@ -96,6 +98,18 @@ Choose it before the first start, or before updating from a version without gene
 Set it as an environment variable, not with the `--inventory-prefix` flag, which the update of the database does not see.
 
 If several devices share an inventory number, the update stops and nimap does not start; the message lists the numbers and the devices. Go back to the previous version, give each device its own number and update again. Case does not matter: `a-1` and `A-1` are the same number.
+
+## `SERVICE_SECURITY_AUDIT_DAYS`
+
+How many days the events of the [security audit](../../admin/security-audit/) are kept. Default: `365`. `0` keeps them forever.
+
+nimap deletes older events at startup and then once a day. They cannot be brought back, so check the value before you lower it.
+
+## `SERVICE_TRUSTED_PROXIES`
+
+Comma-separated IP addresses or CIDR ranges of your reverse proxies, for example `172.18.0.5` or `172.18.0.0/16,10.0.0.1`. When a connection comes from one of them, nimap takes the user's address for the [security audit](../../admin/security-audit/) from the `X-Forwarded-For` header.
+
+Empty (the default) ignores the header and records the address of the connection. List only your own proxies: anyone connecting from a listed address can claim to be any other.
 
 ## Single sign-on
 

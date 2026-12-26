@@ -10,6 +10,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ridge-sh/kit/pwhash"
 	"github.com/ridge-sh/kit/slicex"
 
@@ -63,7 +64,7 @@ type ListUsersOutput struct {
 }
 
 // RegisterAdmin mounts the account-administration operations on the huma API.
-func RegisterAdmin(api huma.API, q *gen.Queries) {
+func RegisterAdmin(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 	huma.Register(api, huma.Operation{
 		OperationID: "list-users",
 		Method:      http.MethodGet,
@@ -130,7 +131,14 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 			return nil, huma.Error500InternalServerError("user creation failed")
 		}
 
-		user, err := q.CreateUser(ctx, gen.CreateUserParams{
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("user creation failed")
+		}
+		defer tx.Rollback(ctx)
+		qtx := q.WithTx(tx)
+
+		user, err := qtx.CreateUser(ctx, gen.CreateUserParams{
 			Username:     strings.TrimSpace(in.Body.Username),
 			Email:        strings.TrimSpace(in.Body.Email),
 			PasswordHash: &hash,
@@ -144,6 +152,19 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 		}
 
 		role, _ := auth.RoleName(user.RoleID)
+
+		actorID, _ := UserIDFromContext(ctx)
+		if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+			Kind:    gen.AuthSecurityEventKindUserCreated,
+			UserID:  user.ID,
+			ActorID: actorID,
+			Details: auth.SecurityEventDetails{Changes: []auth.SecurityEventChange{{Field: "role", After: role}}},
+		}); err != nil {
+			return nil, huma.Error500InternalServerError("user creation failed")
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return nil, huma.Error500InternalServerError("user creation failed")
+		}
 
 		identities, err := userIdentities(ctx, q, user.ID)
 		if err != nil {
@@ -174,7 +195,7 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 			return nil, err
 		}
 
-		user, err := q.UpdateUserAccount(ctx, gen.UpdateUserAccountParams{
+		user, err := updateUserAccount(ctx, q, pool, gen.UpdateUserAccountParams{
 			ID:       in.ID,
 			Username: strings.TrimSpace(in.Body.Username),
 			Email:    strings.TrimSpace(in.Body.Email),
@@ -222,7 +243,22 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 			}
 		}
 
-		user, err := q.UpdateUserRole(ctx, gen.UpdateUserRoleParams{
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("role change failed")
+		}
+		defer tx.Rollback(ctx)
+		qtx := q.WithTx(tx)
+
+		before, err := qtx.GetUserByID(ctx, in.ID)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, huma.Error404NotFound("user not found")
+			}
+			return nil, huma.Error500InternalServerError("role change failed")
+		}
+
+		user, err := qtx.UpdateUserRole(ctx, gen.UpdateUserRoleParams{
 			ID:     in.ID,
 			RoleID: roleID,
 		})
@@ -235,6 +271,21 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 				return nil, invalid
 			}
 
+			return nil, huma.Error500InternalServerError("role change failed")
+		}
+
+		if before.Role != user.Role {
+			actorID, _ := UserIDFromContext(ctx)
+			if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+				Kind:    gen.AuthSecurityEventKindRoleChanged,
+				UserID:  user.ID,
+				ActorID: actorID,
+				Details: auth.SecurityEventDetails{Changes: []auth.SecurityEventChange{{Field: "role", Before: before.Role, After: user.Role}}},
+			}); err != nil {
+				return nil, huma.Error500InternalServerError("role change failed")
+			}
+		}
+		if err := tx.Commit(ctx); err != nil {
 			return nil, huma.Error500InternalServerError("role change failed")
 		}
 
@@ -271,10 +322,29 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 			return nil, huma.Error500InternalServerError("password reset failed")
 		}
 
-		if err := q.UpdateUserPasswordHash(ctx, gen.UpdateUserPasswordHashParams{
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("password reset failed")
+		}
+		defer tx.Rollback(ctx)
+		qtx := q.WithTx(tx)
+
+		if err := qtx.UpdateUserPasswordHash(ctx, gen.UpdateUserPasswordHashParams{
 			ID:           in.ID,
 			PasswordHash: &hash,
 		}); err != nil {
+			return nil, huma.Error500InternalServerError("password reset failed")
+		}
+
+		actorID, _ := UserIDFromContext(ctx)
+		if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+			Kind:    gen.AuthSecurityEventKindPasswordReset,
+			UserID:  in.ID,
+			ActorID: actorID,
+		}); err != nil {
+			return nil, huma.Error500InternalServerError("password reset failed")
+		}
+		if err := tx.Commit(ctx); err != nil {
 			return nil, huma.Error500InternalServerError("password reset failed")
 		}
 
@@ -295,16 +365,39 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 			return nil, err
 		}
 
-		affected, err := q.DeleteUserIdentity(ctx, gen.DeleteUserIdentityParams{
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("unlinking failed")
+		}
+		defer tx.Rollback(ctx)
+		qtx := q.WithTx(tx)
+
+		identity, err := qtx.DeleteUserIdentity(ctx, gen.DeleteUserIdentityParams{
 			ID:     in.IdentityID,
 			UserID: in.ID,
 		})
 		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, huma.Error404NotFound("identity not found")
+			}
 			return nil, huma.Error500InternalServerError("unlinking failed")
 		}
 
-		if affected == 0 {
-			return nil, huma.Error404NotFound("identity not found")
+		details := auth.SecurityEventDetails{Issuer: identity.Issuer}
+		if identity.Email != nil {
+			details.Email = *identity.Email
+		}
+		actorID, _ := UserIDFromContext(ctx)
+		if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+			Kind:    gen.AuthSecurityEventKindIdentityUnlinked,
+			UserID:  in.ID,
+			ActorID: actorID,
+			Details: details,
+		}); err != nil {
+			return nil, huma.Error500InternalServerError("unlinking failed")
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return nil, huma.Error500InternalServerError("unlinking failed")
 		}
 
 		return nil, nil
@@ -327,13 +420,33 @@ func RegisterAdmin(api huma.API, q *gen.Queries) {
 			return nil, err
 		}
 
-		affected, err := q.DeleteUser(ctx, in.ID)
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("user deletion failed")
+		}
+		defer tx.Rollback(ctx)
+		qtx := q.WithTx(tx)
+
+		actorID, _ := UserIDFromContext(ctx)
+		if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+			Kind:    gen.AuthSecurityEventKindUserDeleted,
+			UserID:  in.ID,
+			ActorID: actorID,
+		}); err != nil {
+			return nil, huma.Error500InternalServerError("user deletion failed")
+		}
+
+		affected, err := qtx.DeleteUser(ctx, in.ID)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("user deletion failed")
 		}
 
 		if affected == 0 {
 			return nil, huma.Error404NotFound("user not found")
+		}
+
+		if err := tx.Commit(ctx); err != nil {
+			return nil, huma.Error500InternalServerError("user deletion failed")
 		}
 
 		return nil, nil

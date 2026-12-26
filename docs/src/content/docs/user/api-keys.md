@@ -9,8 +9,8 @@ An API key lets a script or another tool call the nimap API without logging in. 
 
 ## Create a key
 
-1. Open your account from the user menu.
-2. Under **API keys**, give the key a name that says what uses it, such as `Ansible`.
+1. Open your account from the user menu and go to the **API keys** tab.
+2. Give the key a name that says what uses it, such as `Ansible`.
 3. Under **Access**, pick **Read-only** for anything that only reads, such as a monitoring sync. The access of a key cannot be changed later.
 4. Pick when it expires, or leave it at **Never**.
 5. Select **Create key**.
@@ -42,4 +42,4 @@ A read-only key is refused with `403` whenever it tries to change something. It 
 
 A key always has the user's current role. When an administrator changes your role, your keys get the new role straight away. When your account is deleted, its keys stop working.
 
-To revoke a key, open your account and select **Revoke** next to it. Anything still using the key stops working right away. The list also shows when each key was last used, so you can spot keys nothing uses anymore.
+To revoke a key, open the **API keys** tab of your account and select **Revoke** next to it. Anything still using the key stops working right away. The list also shows when each key was last used, so you can spot keys nothing uses anymore.

@@ -13,6 +13,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ridge-sh/kit/pwhash"
 	"github.com/ridge-sh/kit/slicex"
 
@@ -176,7 +177,7 @@ type PreferencesOutput struct {
 }
 
 // RegisterAuth mounts the authentication operations on the huma API.
-func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
+func RegisterAuth(api huma.API, q *gen.Queries, pool *pgxpool.Pool, sm *scs.SessionManager) {
 	huma.Register(api, huma.Operation{
 		OperationID: "login",
 		Method:      http.MethodPost,
@@ -188,6 +189,11 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				pwhash.VerifyDummy(in.Body.Password)
+				auth.RecordSecurityEventOrLog(ctx, q, auth.SecurityEvent{
+					Kind:     gen.AuthSecurityEventKindLoginFailed,
+					UserName: in.Body.Username,
+					Details:  auth.SecurityEventDetails{Method: auth.MethodPassword, Reason: auth.ReasonUnknownUser},
+				})
 				return nil, huma.Error401Unauthorized("invalid credentials")
 			}
 			return nil, huma.Error500InternalServerError("login failed")
@@ -196,11 +202,21 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 		// Single sign-on users have no password
 		if user.PasswordHash == nil {
 			pwhash.VerifyDummy(in.Body.Password)
+			auth.RecordSecurityEventOrLog(ctx, q, auth.SecurityEvent{
+				Kind:    gen.AuthSecurityEventKindLoginFailed,
+				UserID:  user.ID,
+				Details: auth.SecurityEventDetails{Method: auth.MethodPassword, Reason: auth.ReasonNoPassword},
+			})
 			return nil, huma.Error401Unauthorized("invalid credentials")
 		}
 
 		match, needsRehash, err := pwhash.Verify(in.Body.Password, *user.PasswordHash)
 		if err != nil || !match {
+			auth.RecordSecurityEventOrLog(ctx, q, auth.SecurityEvent{
+				Kind:    gen.AuthSecurityEventKindLoginFailed,
+				UserID:  user.ID,
+				Details: auth.SecurityEventDetails{Method: auth.MethodPassword, Reason: auth.ReasonWrongPassword},
+			})
 			return nil, huma.Error401Unauthorized("invalid credentials")
 		}
 
@@ -215,6 +231,14 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 		}
 
 		if err := sm.RenewToken(ctx); err != nil {
+			return nil, huma.Error500InternalServerError("could not start session")
+		}
+		if err := auth.RecordSecurityEvent(ctx, q, auth.SecurityEvent{
+			Kind:    gen.AuthSecurityEventKindLogin,
+			UserID:  user.ID,
+			ActorID: user.ID,
+			Details: auth.SecurityEventDetails{Method: auth.MethodPassword},
+		}); err != nil {
 			return nil, huma.Error500InternalServerError("could not start session")
 		}
 		sm.Put(ctx, sessionUserIDKey, user.ID.String())
@@ -277,6 +301,15 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 		if err := sm.Destroy(ctx); err != nil {
 			return nil, huma.Error500InternalServerError("could not end session")
 		}
+
+		viaAPIKey, _ := ctx.Value(viaAPIKeyKey).(bool)
+		if id, ok := UserIDFromContext(ctx); ok && !viaAPIKey {
+			auth.RecordSecurityEventOrLog(ctx, q, auth.SecurityEvent{
+				Kind:    gen.AuthSecurityEventKindLogout,
+				UserID:  id,
+				ActorID: id,
+			})
+		}
 		return nil, nil
 	})
 
@@ -304,13 +337,31 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 			)
 		}
 
-		if err := q.UpdateUserPasswordHash(ctx, gen.UpdateUserPasswordHashParams{
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("could not change password")
+		}
+		defer tx.Rollback(ctx)
+		qtx := q.WithTx(tx)
+
+		if err := qtx.UpdateUserPasswordHash(ctx, gen.UpdateUserPasswordHashParams{
 			ID:           id,
 			PasswordHash: &hash,
 		}); err != nil {
 			return nil, huma.Error500InternalServerError(
 				"could not change password",
 			)
+		}
+
+		if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+			Kind:    gen.AuthSecurityEventKindPasswordChanged,
+			UserID:  id,
+			ActorID: id,
+		}); err != nil {
+			return nil, huma.Error500InternalServerError("could not change password")
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return nil, huma.Error500InternalServerError("could not change password")
 		}
 
 		if err := sm.RenewToken(ctx); err != nil {
@@ -336,7 +387,7 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 			return nil, err
 		}
 
-		user, err := q.UpdateUserAccount(ctx, gen.UpdateUserAccountParams{
+		user, err := updateUserAccount(ctx, q, pool, gen.UpdateUserAccountParams{
 			ID:       id,
 			Username: strings.TrimSpace(in.Body.Username),
 			Email:    strings.TrimSpace(in.Body.Email),
@@ -427,6 +478,53 @@ func RegisterAuth(api huma.API, q *gen.Queries, sm *scs.SessionManager) {
 			Theme:      apitypes.Theme(preferences.Theme),
 		}}, nil
 	})
+}
+
+// updateUserAccount changes a user's name and email and records what changed,
+// for the account page and for administrators alike.
+func updateUserAccount(
+	ctx context.Context,
+	q *gen.Queries,
+	pool *pgxpool.Pool,
+	params gen.UpdateUserAccountParams,
+) (gen.UpdateUserAccountRow, error) {
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return gen.UpdateUserAccountRow{}, err
+	}
+	defer tx.Rollback(ctx)
+	qtx := q.WithTx(tx)
+
+	before, err := qtx.GetUserByID(ctx, params.ID)
+	if err != nil {
+		return gen.UpdateUserAccountRow{}, err
+	}
+
+	user, err := qtx.UpdateUserAccount(ctx, params)
+	if err != nil {
+		return gen.UpdateUserAccountRow{}, err
+	}
+
+	var changes []auth.SecurityEventChange
+	if before.Username != user.Username {
+		changes = append(changes, auth.SecurityEventChange{Field: "username", Before: before.Username, After: user.Username})
+	}
+	if before.Email != user.Email {
+		changes = append(changes, auth.SecurityEventChange{Field: "email", Before: before.Email, After: user.Email})
+	}
+	if len(changes) > 0 {
+		actorID, _ := UserIDFromContext(ctx)
+		if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+			Kind:    gen.AuthSecurityEventKindUserUpdated,
+			UserID:  user.ID,
+			ActorID: actorID,
+			Details: auth.SecurityEventDetails{Changes: changes},
+		}); err != nil {
+			return gen.UpdateUserAccountRow{}, err
+		}
+	}
+
+	return user, tx.Commit(ctx)
 }
 
 // verifyCurrentPassword re-checks the password of the already logged-in user,

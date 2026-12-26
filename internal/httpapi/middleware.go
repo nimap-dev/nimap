@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"crypto/sha512"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"github.com/alexedwards/scs/v2"
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
+	"github.com/jackc/pgx/v5"
 
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db"
@@ -189,12 +191,16 @@ func bearerToken(header string) (token string, hasKey bool) {
 // the cascade has already deleted along with its keys.
 func resolveAPIKeyUser(ctx context.Context, q *gen.Queries, token string) (sessionUser, bool) {
 	if !strings.HasPrefix(token, apiKeyPrefix) {
+		auth.RecordRejectedAPIKey(ctx, q, nil, auth.SecurityEventDetails{Reason: auth.ReasonKeyUnknown})
 		return sessionUser{}, false
 	}
 
 	hash := sha512.Sum512([]byte(token))
 	key, err := q.GetUserByAPIKey(ctx, hash[:])
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			recordRejectedAPIKey(ctx, q, token, hash[:])
+		}
 		return sessionUser{}, false
 	}
 
@@ -209,6 +215,25 @@ func resolveAPIKeyUser(ctx context.Context, q *gen.Queries, token string) (sessi
 		apiKeyID:  key.ID,
 		readOnly:  key.ReadOnly,
 	}, true
+}
+
+// recordRejectedAPIKey records an expired key under its user and name, and any
+// other, such as a revoked one, by the start the revocation was recorded with.
+func recordRejectedAPIKey(ctx context.Context, q *gen.Queries, token string, hash []byte) {
+	expired, err := q.GetExpiredAPIKey(ctx, hash)
+	if err != nil {
+		auth.RecordRejectedAPIKey(ctx, q, nil, auth.SecurityEventDetails{
+			Reason:    auth.ReasonKeyUnknown,
+			KeyPrefix: token[:min(len(token), apiKeyShownLength)],
+		})
+		return
+	}
+
+	auth.RecordRejectedAPIKey(ctx, q, &expired.UserID, auth.SecurityEventDetails{
+		Reason:    auth.ReasonKeyExpired,
+		KeyName:   expired.Name,
+		KeyPrefix: expired.Prefix,
+	})
 }
 
 // UserIDFromContext returns the authenticated user's id. ok is false when the

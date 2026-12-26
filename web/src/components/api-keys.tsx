@@ -27,9 +27,8 @@ type Access = 'full' | 'read'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * The current user's API keys, across the whole page: a one-line form to
- * create one, the new key shown once in its place, and a row per key with a
- * way to revoke it.
+ * The current user's API keys: a one-line form to create one, the new key
+ * shown once in its place, and a row per key with a way to revoke it.
  */
 export function ApiKeys() {
   const { data } = useListApiKeys()
@@ -42,7 +41,7 @@ export function ApiKeys() {
     <FormSection
       title={t('apiKeys.title')}
       description={t('apiKeys.description')}
-      className="col-span-full"
+      className="mx-auto w-full max-w-4xl"
     >
       {created ? (
         <NewApiKey token={created} onDone={() => setCreated(undefined)} />

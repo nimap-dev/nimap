@@ -112,17 +112,17 @@ func (h *oidcHandler) callback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if subtle.ConstantTimeCompare([]byte(req.State), []byte(query.Get("state"))) != 1 {
-		h.fail(w, r, oidcErrorFailed, "state does not match", nil)
+		h.refuse(w, r, oidcErrorFailed, "state does not match", nil, auth.OIDCClaims{})
 		return
 	}
 	if e := query.Get("error"); e != "" {
-		h.fail(w, r, oidcErrorFailed, "provider returned an error",
-			fmt.Errorf("%s: %s", e, query.Get("error_description")))
+		h.refuse(w, r, oidcErrorFailed, "provider returned an error",
+			fmt.Errorf("%s: %s", e, query.Get("error_description")), auth.OIDCClaims{})
 		return
 	}
 	code := query.Get("code")
 	if code == "" {
-		h.fail(w, r, oidcErrorFailed, "callback has no code", nil)
+		h.refuse(w, r, oidcErrorFailed, "callback has no code", nil, auth.OIDCClaims{})
 		return
 	}
 
@@ -131,7 +131,7 @@ func (h *oidcHandler) callback(w http.ResponseWriter, r *http.Request) {
 
 	claims, err := h.provider.Exchange(exchangeCtx, code, req)
 	if err != nil {
-		h.fail(w, r, oidcErrorFailed, "code exchange failed", err)
+		h.refuse(w, r, oidcErrorFailed, "code exchange failed", err, auth.OIDCClaims{})
 		return
 	}
 
@@ -141,11 +141,20 @@ func (h *oidcHandler) callback(w http.ResponseWriter, r *http.Request) {
 		if errors.Is(err, errSignupNotAllowed) || errors.Is(err, errEmailInUse) {
 			errCode = oidcErrorNoAccount
 		}
-		h.fail(w, r, errCode, "no user for this login", err)
+		h.refuse(w, r, errCode, "no user for this login", err, claims)
 		return
 	}
 
 	if err := h.sm.RenewToken(ctx); err != nil {
+		h.fail(w, r, oidcErrorFailed, "could not start session", err)
+		return
+	}
+	if err := auth.RecordSecurityEvent(ctx, h.q, auth.SecurityEvent{
+		Kind:    gen.AuthSecurityEventKindLogin,
+		UserID:  userID,
+		ActorID: userID,
+		Details: auth.SecurityEventDetails{Method: auth.MethodSSO, Issuer: h.provider.Issuer, Email: claims.Email},
+	}); err != nil {
 		h.fail(w, r, oidcErrorFailed, "could not start session", err)
 		return
 	}
@@ -203,6 +212,15 @@ func (h *oidcHandler) findOrCreateUser(ctx context.Context, claims auth.OIDCClai
 		return uuid.Nil(), fmt.Errorf("create identity: %w", err)
 	}
 
+	if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+		Kind:    gen.AuthSecurityEventKindIdentityLinked,
+		UserID:  userID,
+		ActorID: userID,
+		Details: auth.SecurityEventDetails{Issuer: issuer, Email: email},
+	}); err != nil {
+		return uuid.Nil(), err
+	}
+
 	if err := tx.Commit(ctx); err != nil {
 		return uuid.Nil(), fmt.Errorf("commit: %w", err)
 	}
@@ -248,6 +266,18 @@ func (h *oidcHandler) linkOrCreate(ctx context.Context, qtx *gen.Queries, claims
 		return uuid.Nil(), fmt.Errorf("create user: %w", err)
 	}
 
+	if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+		Kind:    gen.AuthSecurityEventKindUserCreated,
+		UserID:  created.ID,
+		ActorID: created.ID,
+		Details: auth.SecurityEventDetails{
+			Method:  auth.MethodSSO,
+			Changes: []auth.SecurityEventChange{{Field: "role", After: "viewer"}},
+		},
+	}); err != nil {
+		return uuid.Nil(), err
+	}
+
 	slog.InfoContext(ctx, "created user from oidc login", "user_id", created.ID, "username", username)
 	return created.ID, nil
 }
@@ -266,6 +296,31 @@ func freeUsername(ctx context.Context, q *gen.Queries, base string) (string, err
 		candidate = fmt.Sprintf("%s-%d", base, n)
 	}
 	return "", fmt.Errorf("no free username for %q", base)
+}
+
+// refuse records a login the callback turned down and then fails it. A login
+// refused because its email is taken is recorded under the user who has it.
+func (h *oidcHandler) refuse(w http.ResponseWriter, r *http.Request, errCode, reason string, err error, claims auth.OIDCClaims) {
+	event := auth.SecurityEvent{
+		Kind: gen.AuthSecurityEventKindLoginFailed,
+		Details: auth.SecurityEventDetails{
+			Method: auth.MethodSSO,
+			Reason: auth.ReasonSSOFailed,
+			Issuer: h.provider.Issuer,
+			Email:  claims.Email,
+		},
+	}
+	if errCode == oidcErrorNoAccount {
+		event.Details.Reason = auth.ReasonSSONotAllowed
+	}
+	if errors.Is(err, errEmailInUse) {
+		if user, err := h.q.GetUserByEmail(r.Context(), claims.Email); err == nil {
+			event.UserID = user.ID
+		}
+	}
+	auth.RecordSecurityEventOrLog(r.Context(), h.q, event)
+
+	h.fail(w, r, errCode, reason, err)
 }
 
 // fail logs why single sign-on failed and sends the browser back to the login

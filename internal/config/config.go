@@ -7,6 +7,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/netip"
 	"net/url"
 	"regexp"
 	"slices"
@@ -31,6 +32,9 @@ type Config struct {
 	InventoryPrefix string `doc:"Prefix of the inventory numbers new devices get, e.g. INV for INV-000001; set it as an environment variable, migrations do not see the flag" default:"INV"`
 
 	ExposeAPIDocs bool `doc:"Serve the OpenAPI document at /api/openapi.json and the API reference at /api/docs" default:"false"`
+
+	SecurityAuditDays int    `doc:"Days to keep the security audit; 0 keeps it forever" default:"365"`
+	TrustedProxies    string `doc:"Comma-separated IP addresses or CIDR ranges of reverse proxies whose X-Forwarded-For is believed"`
 
 	OIDCIssuer         string `doc:"OIDC issuer URL; empty disables single sign-on"`
 	OIDCClientID       string `doc:"OIDC client ID"`
@@ -79,6 +83,14 @@ func (c *Config) Validate() error {
 
 	if !inventoryPrefix.MatchString(c.InventoryPrefix) {
 		return fmt.Errorf("SERVICE_INVENTORY_PREFIX is %q, want 1-10 uppercase letters and digits, starting with a letter", c.InventoryPrefix)
+	}
+
+	if c.SecurityAuditDays < 0 {
+		return fmt.Errorf("SERVICE_SECURITY_AUDIT_DAYS is %d, want 0 or more", c.SecurityAuditDays)
+	}
+
+	if _, err := c.TrustedProxyList(); err != nil {
+		return err
 	}
 
 	if c.BaseURL != "" {
@@ -131,6 +143,24 @@ func (c *Config) checkURL(envVar, raw string) error {
 		return fmt.Errorf("%s is %q, want a URL without query or fragment", envVar, raw)
 	}
 	return nil
+}
+
+// TrustedProxyList parses TrustedProxies, a single address being a range of one.
+func (c *Config) TrustedProxyList() ([]netip.Prefix, error) {
+	var out []netip.Prefix
+	for _, entry := range splitList(c.TrustedProxies, false) {
+		prefix, err := netip.ParsePrefix(entry)
+		if err != nil {
+			addr, err := netip.ParseAddr(entry)
+			if err != nil {
+				return nil, fmt.Errorf("SERVICE_TRUSTED_PROXIES has %q, want an IP address or a CIDR range", entry)
+			}
+			addr = addr.Unmap()
+			prefix = netip.PrefixFrom(addr, addr.BitLen())
+		}
+		out = append(out, prefix)
+	}
+	return out, nil
 }
 
 // OIDCEnabled reports whether single sign-on is configured.

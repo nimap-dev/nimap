@@ -14,6 +14,7 @@ export default {
   scan: 'Scan',
   more: 'More',
   history: 'History',
+  security: 'Security',
   commandPalette: 'Command palette',
   account: 'Account',
   administration: 'Administration',

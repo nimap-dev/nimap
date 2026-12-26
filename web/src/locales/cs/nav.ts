@@ -13,6 +13,7 @@ export default {
   scan: 'Skenovat',
   more: 'Více',
   history: 'Historie',
+  security: 'Bezpečnost',
   commandPalette: 'Paleta příkazů',
   account: 'Účet',
   administration: 'Správa',

@@ -88,6 +88,56 @@ export const UpdateAccountPreferencesResponse = zod.object({
 })
 
 /**
+ * The address and browser are left out of an event somebody else caused, such as an administrator resetting the password.
+ * @summary Returns the current user's logins and account changes, newest first
+ */
+export const listAccountSecurityEventsQueryCursorMin = 0;
+
+export const listAccountSecurityEventsQueryLimitDefault = 10;
+export const listAccountSecurityEventsQueryLimitMax = 200;
+
+
+
+export const ListAccountSecurityEventsQueryParams = zod.object({
+  "cursor": zod.int().min(listAccountSecurityEventsQueryCursorMin).optional(),
+  "limit": zod.int().min(1).max(listAccountSecurityEventsQueryLimitMax).default(listAccountSecurityEventsQueryLimitDefault)
+})
+
+export const ListAccountSecurityEventsResponse = zod.object({
+  "$schema": zod.url().optional().describe('A URL to the JSON Schema for this object.'),
+  "events": zod.array(zod.object({
+  "actor": zod.object({
+  "id": zod.uuid().optional().describe('Missing for a login with a name nobody has'),
+  "name": zod.string().optional().describe('The name at the time; for a failed login of an unknown user the name that was entered')
+}).optional().describe('Who did it; missing for an anonymous request and for the system'),
+  "details": zod.object({
+  "changes": zod.array(zod.object({
+  "after": zod.string(),
+  "before": zod.string().optional(),
+  "field": zod.enum(['username', 'email', 'role'])
+})).optional(),
+  "email": zod.string().optional().describe('Email the issuer reported'),
+  "issuer": zod.string().optional().describe('OIDC issuer of the single sign-on account'),
+  "keyName": zod.string().optional(),
+  "keyPrefix": zod.string().optional().describe('The start of the API key'),
+  "method": zod.enum(['password', 'sso']).optional().describe('How the user logged in or tried to'),
+  "readOnly": zod.boolean().optional().describe('Whether the created API key may only read'),
+  "reason": zod.enum(['unknown_user', 'no_password', 'wrong_password', 'sso_failed', 'sso_not_allowed', 'unknown_key', 'expired_key']).optional().describe('Why a login or an API key was refused')
+}),
+  "id": zod.int(),
+  "ip": zod.string().optional(),
+  "kind": zod.enum(['login', 'login_failed', 'logout', 'user_created', 'user_updated', 'user_deleted', 'role_changed', 'password_changed', 'password_reset', 'identity_linked', 'identity_unlinked', 'api_key_created', 'api_key_revoked', 'api_key_rejected']),
+  "occurredAt": zod.iso.datetime({"offset":true}),
+  "user": zod.object({
+  "id": zod.uuid().optional().describe('Missing for a login with a name nobody has'),
+  "name": zod.string().optional().describe('The name at the time; for a failed login of an unknown user the name that was entered')
+}).optional().describe('The account the event is about'),
+  "userAgent": zod.string().optional()
+})),
+  "nextCursor": zod.int().optional().describe('Pass as cursor for the next page; missing on the last one')
+})
+
+/**
  * @summary Returns the current user's API keys
  */
 export const ListApiKeysResponseItem = zod.object({

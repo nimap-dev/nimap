@@ -19,6 +19,8 @@ nimap se konfiguruje proměnnými prostředí v sekci `environment` souboru `com
 | [`SERVICE_LOG_FORMAT`](#service_log_format) | `text` | Formát logů |
 | [`SERVICE_BASE_URL`](#service_base_url) | — | Veřejná adresa instance; potřebná pro jednotné přihlášení a QR štítky |
 | [`SERVICE_INVENTORY_PREFIX`](#service_inventory_prefix) | `INV` | Prefix generovaných inventárních čísel |
+| [`SERVICE_SECURITY_AUDIT_DAYS`](#service_security_audit_days) | `365` | Kolik dní se drží bezpečnostní audit |
+| [`SERVICE_TRUSTED_PROXIES`](#service_trusted_proxies) | — | Reverzní proxy, kterým se věří `X-Forwarded-For` |
 | [`SERVICE_OIDC_ISSUER`](#service_oidc_issuer) | — | OIDC poskytovatel; prázdná vypíná jednotné přihlášení |
 | [`SERVICE_OIDC_CLIENT_ID`](#service_oidc_client_id) | — | Client ID u poskytovatele |
 | [`SERVICE_OIDC_CLIENT_SECRET`](#service_oidc_client_secret) | — | Client secret u poskytovatele |
@@ -96,6 +98,18 @@ Zvolte ho před prvním spuštěním, nebo před aktualizací z verze, která in
 Nastavte ho proměnnou prostředí, ne přepínačem `--inventory-prefix`. Ten se při aktualizaci databáze nepoužije.
 
 Pokud má stejné inventární číslo více zařízení, aktualizace se zastaví a nimap se nespustí; hláška vypíše čísla i zařízení. Vraťte se k předchozí verzi, dejte každému zařízení vlastní číslo a aktualizujte znovu. Na velikosti písmen nezáleží: `a-1` a `A-1` je stejné číslo.
+
+## `SERVICE_SECURITY_AUDIT_DAYS`
+
+Kolik dní se drží události [bezpečnostního auditu](../../admin/security-audit/). Výchozí: `365`. `0` je drží navždy.
+
+Starší události nimap maže při startu a pak jednou denně. Vrátit je nejde, proto hodnotu před snížením zkontrolujte.
+
+## `SERVICE_TRUSTED_PROXIES`
+
+IP adresy nebo rozsahy CIDR vašich reverzních proxy oddělené čárkou, například `172.18.0.5` nebo `172.18.0.0/16,10.0.0.1`. Když spojení přijde z některé z nich, nimap vezme adresu uživatele pro [bezpečnostní audit](../../admin/security-audit/) z hlavičky `X-Forwarded-For`.
+
+Prázdná (výchozí) hlavičku ignoruje a zaznamená se adresa spojení. Uvádějte jen vlastní proxy: kdo se připojí z uvedené adresy, může se vydávat za kteroukoli jinou.
 
 ## Jednotné přihlášení
 

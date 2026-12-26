@@ -29,8 +29,10 @@ import type {
   CreateAPIKeyInputBody,
   CreatedAPIKey,
   ErrorModel,
+  ListAccountSecurityEventsParams,
   LoginInputBody,
   Preferences,
+  SecurityEventsResponse,
   UpdateAccountInputBody,
   UpdatePasswordInputBody,
   User
@@ -503,7 +505,141 @@ export const useUpdateAccountPreferences = <TError = ErrorModel,
       > => {
       return useMutation(getUpdateAccountPreferencesMutationOptions(options), queryClient);
     }
-    export type listApiKeysResponse200 = {
+    export type listAccountSecurityEventsResponse200 = {
+  data: SecurityEventsResponse
+  status: 200
+}
+
+export type listAccountSecurityEventsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listAccountSecurityEventsResponseSuccess = (listAccountSecurityEventsResponse200) & {
+  headers: Headers;
+};
+export type listAccountSecurityEventsResponseError = (listAccountSecurityEventsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listAccountSecurityEventsResponse = (listAccountSecurityEventsResponseSuccess | listAccountSecurityEventsResponseError)
+
+export const getListAccountSecurityEventsUrl = (params?: ListAccountSecurityEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/auth/account/security-events?${stringifiedParams}` : `/api/auth/account/security-events`
+}
+
+/**
+ * The address and browser are left out of an event somebody else caused, such as an administrator resetting the password.
+ * @summary Returns the current user's logins and account changes, newest first
+ */
+export const listAccountSecurityEvents = async (params?: ListAccountSecurityEventsParams, options?: RequestInit): Promise<listAccountSecurityEventsResponse> => {
+
+  const res = await fetch(getListAccountSecurityEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listAccountSecurityEventsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listAccountSecurityEventsResponse
+}
+
+
+
+
+
+export const getListAccountSecurityEventsQueryKey = (params?: ListAccountSecurityEventsParams,) => {
+    return [
+    `/api/auth/account/security-events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAccountSecurityEventsQueryOptions = <TData = Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError = ErrorModel>(params?: ListAccountSecurityEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAccountSecurityEventsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAccountSecurityEvents>>> = ({ signal }) => listAccountSecurityEvents(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAccountSecurityEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listAccountSecurityEvents>>>
+export type ListAccountSecurityEventsQueryError = ErrorModel
+
+
+export function useListAccountSecurityEvents<TData = Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError = ErrorModel>(
+ params: undefined |  ListAccountSecurityEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAccountSecurityEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listAccountSecurityEvents>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAccountSecurityEvents<TData = Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError = ErrorModel>(
+ params?: ListAccountSecurityEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAccountSecurityEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listAccountSecurityEvents>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAccountSecurityEvents<TData = Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError = ErrorModel>(
+ params?: ListAccountSecurityEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Returns the current user's logins and account changes, newest first
+ */
+
+export function useListAccountSecurityEvents<TData = Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError = ErrorModel>(
+ params?: ListAccountSecurityEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAccountSecurityEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAccountSecurityEventsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type listApiKeysResponse200 = {
   data: APIKey[]
   status: 200
 }

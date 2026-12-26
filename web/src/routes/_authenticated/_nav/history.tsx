@@ -6,12 +6,11 @@ import { Panel } from '#/components/panel'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { can } from '#/lib/auth'
+import { DAY, dayStart } from '#/lib/day-filter'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import * as zod from 'zod'
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 export const Route = createFileRoute('/_authenticated/_nav/history')({
   validateSearch: zod.object({
@@ -37,12 +36,6 @@ export const Route = createFileRoute('/_authenticated/_nav/history')({
   },
   component: History,
 })
-
-/** The start of a calendar day in local time, as the API takes it. */
-function dayStart(day: string, offset = 0) {
-  const [year, month, date] = day.split('-').map(Number)
-  return new Date(year, month - 1, date + offset).toISOString()
-}
 
 function History() {
   const { t } = useTranslation('history')

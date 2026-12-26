@@ -28,6 +28,7 @@ import { Route as AuthenticatedMapBuildingsNewRouteImport } from './routes/_auth
 import { Route as AuthenticatedMapLocationsIndexRouteImport } from './routes/_authenticated/_map/locations.index'
 import { Route as AuthenticatedMapLocationsLocationIdRouteImport } from './routes/_authenticated/_map/locations.$locationId'
 import { Route as AuthenticatedMapLocationsNewRouteImport } from './routes/_authenticated/_map/locations.new'
+import { Route as AuthenticatedNavAdminSecurityRouteImport } from './routes/_authenticated/_nav/admin.security'
 import { Route as AuthenticatedNavAuthAccountRouteImport } from './routes/_authenticated/_nav/auth.account'
 import { Route as AuthenticatedNavDevicesIndexRouteImport } from './routes/_authenticated/_nav/devices/index'
 import { Route as AuthenticatedNavDevicesDeviceIdRouteImport } from './routes/_authenticated/_nav/devices/$deviceId'
@@ -165,6 +166,12 @@ const AuthenticatedMapLocationsNewRoute =
     id: '/new',
     path: '/new',
     getParentRoute: () => AuthenticatedMapLocationsRoute,
+  } as any)
+const AuthenticatedNavAdminSecurityRoute =
+  AuthenticatedNavAdminSecurityRouteImport.update({
+    id: '/security',
+    path: '/security',
+    getParentRoute: () => AuthenticatedNavAdminRoute,
   } as any)
 const AuthenticatedNavAuthAccountRoute =
   AuthenticatedNavAuthAccountRouteImport.update({
@@ -397,6 +404,7 @@ export interface FileRoutesByFullPath {
   '/buildings/new': typeof AuthenticatedMapBuildingsNewRoute
   '/locations/$locationId': typeof AuthenticatedMapLocationsLocationIdRoute
   '/locations/new': typeof AuthenticatedMapLocationsNewRoute
+  '/admin/security': typeof AuthenticatedNavAdminSecurityRoute
   '/auth/account': typeof AuthenticatedNavAuthAccountRoute
   '/devices/$deviceId': typeof AuthenticatedNavDevicesDeviceIdRoute
   '/devices/new': typeof AuthenticatedNavDevicesNewRoute
@@ -448,6 +456,7 @@ export interface FileRoutesByTo {
   '/buildings/new': typeof AuthenticatedMapBuildingsNewRoute
   '/locations/$locationId': typeof AuthenticatedMapLocationsLocationIdRoute
   '/locations/new': typeof AuthenticatedMapLocationsNewRoute
+  '/admin/security': typeof AuthenticatedNavAdminSecurityRoute
   '/auth/account': typeof AuthenticatedNavAuthAccountRoute
   '/devices/$deviceId': typeof AuthenticatedNavDevicesDeviceIdRoute
   '/devices/new': typeof AuthenticatedNavDevicesNewRoute
@@ -506,6 +515,7 @@ export interface FileRoutesById {
   '/_authenticated/_map/buildings/new': typeof AuthenticatedMapBuildingsNewRoute
   '/_authenticated/_map/locations/$locationId': typeof AuthenticatedMapLocationsLocationIdRoute
   '/_authenticated/_map/locations/new': typeof AuthenticatedMapLocationsNewRoute
+  '/_authenticated/_nav/admin/security': typeof AuthenticatedNavAdminSecurityRoute
   '/_authenticated/_nav/auth/account': typeof AuthenticatedNavAuthAccountRoute
   '/_authenticated/_nav/devices/$deviceId': typeof AuthenticatedNavDevicesDeviceIdRoute
   '/_authenticated/_nav/devices/new': typeof AuthenticatedNavDevicesNewRoute
@@ -561,6 +571,7 @@ export interface FileRouteTypes {
     | '/buildings/new'
     | '/locations/$locationId'
     | '/locations/new'
+    | '/admin/security'
     | '/auth/account'
     | '/devices/$deviceId'
     | '/devices/new'
@@ -612,6 +623,7 @@ export interface FileRouteTypes {
     | '/buildings/new'
     | '/locations/$locationId'
     | '/locations/new'
+    | '/admin/security'
     | '/auth/account'
     | '/devices/$deviceId'
     | '/devices/new'
@@ -669,6 +681,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_map/buildings/new'
     | '/_authenticated/_map/locations/$locationId'
     | '/_authenticated/_map/locations/new'
+    | '/_authenticated/_nav/admin/security'
     | '/_authenticated/_nav/auth/account'
     | '/_authenticated/_nav/devices/$deviceId'
     | '/_authenticated/_nav/devices/new'
@@ -848,6 +861,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/locations/new'
       preLoaderRoute: typeof AuthenticatedMapLocationsNewRouteImport
       parentRoute: typeof AuthenticatedMapLocationsRoute
+    }
+    '/_authenticated/_nav/admin/security': {
+      id: '/_authenticated/_nav/admin/security'
+      path: '/security'
+      fullPath: '/admin/security'
+      preLoaderRoute: typeof AuthenticatedNavAdminSecurityRouteImport
+      parentRoute: typeof AuthenticatedNavAdminRoute
     }
     '/_authenticated/_nav/auth/account': {
       id: '/_authenticated/_nav/auth/account'
@@ -1201,12 +1221,14 @@ const AuthenticatedMapRouteWithChildren =
   AuthenticatedMapRoute._addFileChildren(AuthenticatedMapRouteChildren)
 
 interface AuthenticatedNavAdminRouteChildren {
+  AuthenticatedNavAdminSecurityRoute: typeof AuthenticatedNavAdminSecurityRoute
   AuthenticatedNavAdminUsersUserIdRoute: typeof AuthenticatedNavAdminUsersUserIdRoute
   AuthenticatedNavAdminUsersNewRoute: typeof AuthenticatedNavAdminUsersNewRoute
   AuthenticatedNavAdminUsersIndexRoute: typeof AuthenticatedNavAdminUsersIndexRoute
 }
 
 const AuthenticatedNavAdminRouteChildren: AuthenticatedNavAdminRouteChildren = {
+  AuthenticatedNavAdminSecurityRoute: AuthenticatedNavAdminSecurityRoute,
   AuthenticatedNavAdminUsersUserIdRoute: AuthenticatedNavAdminUsersUserIdRoute,
   AuthenticatedNavAdminUsersNewRoute: AuthenticatedNavAdminUsersNewRoute,
   AuthenticatedNavAdminUsersIndexRoute: AuthenticatedNavAdminUsersIndexRoute,

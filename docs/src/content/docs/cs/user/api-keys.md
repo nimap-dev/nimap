@@ -9,8 +9,8 @@ API klíč umožní skriptu nebo jinému nástroji volat API nimapu bez přihlá
 
 ## Vytvoření klíče
 
-1. Otevřete svůj účet z uživatelského menu.
-2. V sekci **API klíče** pojmenujte klíč podle toho, co ho používá, třeba `Ansible`.
+1. Otevřete svůj účet z uživatelského menu a přejděte na záložku **API klíče**.
+2. Pojmenujte klíč podle toho, co ho používá, třeba `Ansible`.
 3. V poli **Přístup** vyberte **Jen pro čtení** pro vše, co data jen čte, třeba synchronizaci do monitoringu. Přístup klíče už později změnit nejde.
 4. Vyberte, kdy vyprší, nebo nechte **Nikdy**.
 5. Zvolte **Vytvořit klíč**.
@@ -42,4 +42,4 @@ Klíč jen pro čtení skončí chybou `403` při každém pokusu něco změnit.
 
 Klíč má vždy aktuální roli uživatele. Když vám administrátor změní roli, vaše klíče ji dostanou okamžitě. Když je váš účet smazán, jeho klíče přestanou fungovat.
 
-Klíč zrušíte tak, že otevřete svůj účet a u klíče zvolíte **Zrušit**. Vše, co klíč ještě používá, okamžitě přestane fungovat. Seznam ukazuje i to, kdy byl každý klíč naposledy použit, takže snadno najdete klíče, které už nic nepoužívá.
+Klíč zrušíte tak, že na svém účtu otevřete záložku **API klíče** a u klíče zvolíte **Zrušit**. Vše, co klíč ještě používá, okamžitě přestane fungovat. Seznam ukazuje i to, kdy byl každý klíč naposledy použit, takže snadno najdete klíče, které už nic nepoužívá.

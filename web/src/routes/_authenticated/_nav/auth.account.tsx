@@ -25,6 +25,8 @@ import {
 import { ApiKeys } from '#/components/api-keys'
 import { IdentityList } from '#/components/identity-list'
 import { Panel } from '#/components/panel'
+import { RecordTab, RecordTabs, RecordTabsList } from '#/components/record-tabs'
+import { AccountActivity } from '#/components/security-event-list'
 import { RoleBadge } from '#/components/role-badge'
 import { asRole } from '#/lib/roles'
 import { optional, trimmedText } from '#/lib/utils'
@@ -32,6 +34,7 @@ import { ChoiceField } from '#/components/form/choice-field'
 import { SelectField } from '#/components/form/select-field'
 import { TextField } from '#/components/form/text-field'
 import { Button } from '#/components/ui/button'
+import { TabsContent } from '#/components/ui/tabs'
 import { toast } from '#/components/ui/toast'
 import {
   browserTimezone,
@@ -51,48 +54,78 @@ import type {
 import { useTranslation } from 'react-i18next'
 import i18n from '#/lib/i18n'
 
+/** The tabs this page has; anything else in the address falls back to the first. */
+const TABS = ['settings', 'api-keys', 'activity'] as const
+
 export const Route = createFileRoute('/_authenticated/_nav/auth/account')({
+  validateSearch: zod.object({
+    tab: zod.enum(TABS).optional().catch(undefined),
+  }),
   component: Account,
 })
 
 function Account() {
   const { user, isLoading } = useAuth()
   const { t } = useTranslation('account')
+  const { tab = 'settings' } = Route.useSearch()
+  const navigate = Route.useNavigate()
 
   return (
-    <Panel
-      title={
-        <span className="flex items-center gap-2">
-          {t('title')}
-          {user && <RoleBadge role={asRole(user.role)} />}
-        </span>
-      }
+    <RecordTabs
+      value={tab}
+      defaultTab="settings"
+      onTabChange={(next) => navigate({ search: { tab: next }, replace: true })}
     >
-      <DetailGrid>
-        {isLoading ? (
-          <AccountSkeleton />
-        ) : (
-          user && (
-            <>
-              <DetailColumn>
-                <AccountForm user={user} />
-                <PasswordForm user={user} />
-              </DetailColumn>
-              <DetailColumn>
-                <IdentityList identities={user.identities} hideEmpty />
-                <Preferences />
-              </DetailColumn>
-              <ApiKeys />
-              <DetailMeta
-                id={user.id}
-                createdAt={user.createdAt}
-                updatedAt={user.updatedAt}
-              />
-            </>
-          )
-        )}
-      </DetailGrid>
-    </Panel>
+      <Panel
+        title={
+          <span className="flex items-center gap-2">
+            {t('title')}
+            {user && <RoleBadge role={asRole(user.role)} />}
+          </span>
+        }
+        tabs={
+          <RecordTabsList>
+            <RecordTab value="settings">{t('tabs.settings')}</RecordTab>
+            <RecordTab value="api-keys">{t('apiKeys.title')}</RecordTab>
+            <RecordTab value="activity">{t('tabs.activity')}</RecordTab>
+          </RecordTabsList>
+        }
+      >
+        {/* Both stay mounted: a look at another tab must not lose what was typed
+            here, nor a new API key, which is shown only once. */}
+        <TabsContent value="settings" keepMounted>
+          <DetailGrid>
+            {isLoading ? (
+              <AccountSkeleton />
+            ) : (
+              user && (
+                <>
+                  <DetailColumn>
+                    <AccountForm user={user} />
+                    <PasswordForm user={user} />
+                  </DetailColumn>
+                  <DetailColumn>
+                    <IdentityList identities={user.identities} hideEmpty />
+                    <Preferences />
+                  </DetailColumn>
+                  <DetailMeta
+                    id={user.id}
+                    createdAt={user.createdAt}
+                    updatedAt={user.updatedAt}
+                  />
+                </>
+              )
+            )}
+          </DetailGrid>
+        </TabsContent>
+        <TabsContent value="api-keys" keepMounted>
+          <ApiKeys />
+        </TabsContent>
+        <TabsContent value="activity">
+          <AccountActivity />
+        </TabsContent>
+      </Panel>
+    </RecordTabs>
   )
 }
 

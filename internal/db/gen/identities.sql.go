@@ -34,9 +34,10 @@ func (q *Queries) CreateUserIdentity(ctx context.Context, arg CreateUserIdentity
 	return err
 }
 
-const deleteUserIdentity = `-- name: DeleteUserIdentity :execrows
+const deleteUserIdentity = `-- name: DeleteUserIdentity :one
 DELETE FROM auth.user_identities
 WHERE id = $1 AND user_id = $2
+RETURNING issuer, email
 `
 
 type DeleteUserIdentityParams struct {
@@ -44,12 +45,16 @@ type DeleteUserIdentityParams struct {
 	UserID uuid.UUID
 }
 
-func (q *Queries) DeleteUserIdentity(ctx context.Context, arg DeleteUserIdentityParams) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteUserIdentity, arg.ID, arg.UserID)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected(), nil
+type DeleteUserIdentityRow struct {
+	Issuer string
+	Email  *string
+}
+
+func (q *Queries) DeleteUserIdentity(ctx context.Context, arg DeleteUserIdentityParams) (DeleteUserIdentityRow, error) {
+	row := q.db.QueryRow(ctx, deleteUserIdentity, arg.ID, arg.UserID)
+	var i DeleteUserIdentityRow
+	err := row.Scan(&i.Issuer, &i.Email)
+	return i, err
 }
 
 const getUserByIdentity = `-- name: GetUserByIdentity :one

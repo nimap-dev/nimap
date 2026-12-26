@@ -26,6 +26,7 @@ SELECT user_id, id, issuer, subject, email, created_at, last_login_at
 FROM auth.user_identities
 ORDER BY user_id, created_at;
 
--- name: DeleteUserIdentity :execrows
+-- name: DeleteUserIdentity :one
 DELETE FROM auth.user_identities
-WHERE id = $1 AND user_id = $2;
+WHERE id = $1 AND user_id = $2
+RETURNING issuer, email;

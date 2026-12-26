@@ -22,6 +22,7 @@ import subnets from './subnets'
 import labels from './labels'
 import logicalLocations from './logicalLocations'
 import history from './history'
+import security from './security'
 
 export default {
   common,
@@ -46,4 +47,5 @@ export default {
   labels,
   logicalLocations,
   history,
+  security,
 } satisfies Translation<typeof en>

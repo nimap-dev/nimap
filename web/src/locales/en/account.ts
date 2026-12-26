@@ -1,6 +1,10 @@
 /** The account page: the user's own details, preferences and password. */
 export default {
   title: 'Account',
+  tabs: {
+    settings: 'Settings',
+    activity: 'Activity',
+  },
   account: {
     title: 'Account',
     description:

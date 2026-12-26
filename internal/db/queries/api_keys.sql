@@ -5,6 +5,12 @@ JOIN auth.users u ON u.id = k.user_id
 WHERE k.token_hash = sqlc.arg(token_hash)
   AND (k.expires_at IS NULL OR k.expires_at > now());
 
+-- name: GetExpiredAPIKey :one
+SELECT user_id, name, prefix
+FROM auth.api_keys
+WHERE token_hash = sqlc.arg(token_hash)
+  AND expires_at <= now();
+
 -- name: TouchAPIKey :exec
 UPDATE auth.api_keys
 SET last_used_at = now()
@@ -28,7 +34,8 @@ VALUES (
 )
 RETURNING id, name, prefix, created_at, last_used_at, expires_at, read_only;
 
--- name: DeleteAPIKey :execrows
+-- name: DeleteAPIKey :one
 DELETE FROM auth.api_keys
 WHERE id = sqlc.arg(id)
-  AND user_id = sqlc.arg(user_id);
+  AND user_id = sqlc.arg(user_id)
+RETURNING name, prefix;

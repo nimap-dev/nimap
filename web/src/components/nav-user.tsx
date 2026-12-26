@@ -3,6 +3,7 @@ import {
   ChevronsUpDown,
   History,
   LogOut,
+  ShieldCheck,
   Users,
 } from 'lucide-react'
 
@@ -66,6 +67,10 @@ export function UserMenuItems() {
             <DropdownMenuItem render={<Link to="/admin/users" />}>
               <Users />
               {t('manageUsers')}
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link to="/admin/security" />}>
+              <ShieldCheck />
+              {t('security')}
             </DropdownMenuItem>
             <DropdownMenuItem render={<Link to="/history" />}>
               <History />

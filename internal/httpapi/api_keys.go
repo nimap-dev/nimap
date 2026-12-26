@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"crypto/sha512"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
@@ -10,8 +11,11 @@ import (
 	"uuid"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ridge-sh/kit/slicex"
 
+	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/db/gen"
 	"github.com/nimap-dev/nimap/internal/utils"
 )
@@ -65,7 +69,7 @@ type CreateAPIKeyOutput struct {
 
 // RegisterAPIKeys mounts the operations that manage the current user's API
 // keys. They all need a session, so a key cannot manage keys.
-func RegisterAPIKeys(api huma.API, q *gen.Queries) {
+func RegisterAPIKeys(api huma.API, q *gen.Queries, pool *pgxpool.Pool) {
 	huma.Register(api, huma.Operation{
 		OperationID: "list-api-keys",
 		Method:      http.MethodGet,
@@ -123,7 +127,14 @@ func RegisterAPIKeys(api huma.API, q *gen.Queries) {
 		token := apiKeyPrefix + random
 		hash := sha512.Sum512([]byte(token))
 
-		row, err := q.CreateAPIKey(ctx, gen.CreateAPIKeyParams{
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("could not create API key")
+		}
+		defer tx.Rollback(ctx)
+		qtx := q.WithTx(tx)
+
+		row, err := qtx.CreateAPIKey(ctx, gen.CreateAPIKeyParams{
 			UserID:    userID,
 			Name:      name,
 			Prefix:    token[:apiKeyShownLength],
@@ -132,6 +143,18 @@ func RegisterAPIKeys(api huma.API, q *gen.Queries) {
 			ReadOnly:  in.Body.ReadOnly,
 		})
 		if err != nil {
+			return nil, huma.Error500InternalServerError("could not create API key")
+		}
+
+		if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+			Kind:    gen.AuthSecurityEventKindApiKeyCreated,
+			UserID:  userID,
+			ActorID: userID,
+			Details: auth.SecurityEventDetails{KeyName: row.Name, KeyPrefix: row.Prefix, ReadOnly: row.ReadOnly},
+		}); err != nil {
+			return nil, huma.Error500InternalServerError("could not create API key")
+		}
+		if err := tx.Commit(ctx); err != nil {
 			return nil, huma.Error500InternalServerError("could not create API key")
 		}
 
@@ -160,16 +183,34 @@ func RegisterAPIKeys(api huma.API, q *gen.Queries) {
 	}, func(ctx context.Context, in *APIKeyIDInput) (*struct{}, error) {
 		userID, _ := UserIDFromContext(ctx)
 
-		affected, err := q.DeleteAPIKey(ctx, gen.DeleteAPIKeyParams{
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("could not revoke API key")
+		}
+		defer tx.Rollback(ctx)
+		qtx := q.WithTx(tx)
+
+		key, err := qtx.DeleteAPIKey(ctx, gen.DeleteAPIKeyParams{
 			ID:     in.ID,
 			UserID: userID,
 		})
 		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, huma.Error404NotFound("API key not found")
+			}
 			return nil, huma.Error500InternalServerError("could not revoke API key")
 		}
 
-		if affected == 0 {
-			return nil, huma.Error404NotFound("API key not found")
+		if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+			Kind:    gen.AuthSecurityEventKindApiKeyRevoked,
+			UserID:  userID,
+			ActorID: userID,
+			Details: auth.SecurityEventDetails{KeyName: key.Name, KeyPrefix: key.Prefix},
+		}); err != nil {
+			return nil, huma.Error500InternalServerError("could not revoke API key")
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return nil, huma.Error500InternalServerError("could not revoke API key")
 		}
 
 		return nil, nil

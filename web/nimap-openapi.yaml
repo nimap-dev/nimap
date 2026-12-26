@@ -2619,6 +2619,138 @@ components:
         - matchedField
         - matchedValue
       type: object
+    SecurityEventChange:
+      additionalProperties: false
+      properties:
+        after:
+          type: string
+        before:
+          type: string
+        field:
+          enum:
+            - username
+            - email
+            - role
+          type: string
+      required:
+        - field
+        - after
+      type: object
+    SecurityEventDetails:
+      additionalProperties: false
+      properties:
+        changes:
+          items:
+            $ref: "#/components/schemas/SecurityEventChange"
+          type: array
+        email:
+          description: Email the issuer reported
+          type: string
+        issuer:
+          description: OIDC issuer of the single sign-on account
+          type: string
+        keyName:
+          type: string
+        keyPrefix:
+          description: The start of the API key
+          type: string
+        method:
+          description: How the user logged in or tried to
+          enum:
+            - password
+            - sso
+          type: string
+        readOnly:
+          description: Whether the created API key may only read
+          type: boolean
+        reason:
+          description: Why a login or an API key was refused
+          enum:
+            - unknown_user
+            - no_password
+            - wrong_password
+            - sso_failed
+            - sso_not_allowed
+            - unknown_key
+            - expired_key
+          type: string
+      type: object
+    SecurityEventResponse:
+      additionalProperties: false
+      properties:
+        actor:
+          $ref: "#/components/schemas/SecurityEventUser"
+          description: Who did it; missing for an anonymous request and for the system
+        details:
+          $ref: "#/components/schemas/SecurityEventDetails"
+        id:
+          format: int64
+          type: integer
+        ip:
+          type: string
+        kind:
+          enum:
+            - login
+            - login_failed
+            - logout
+            - user_created
+            - user_updated
+            - user_deleted
+            - role_changed
+            - password_changed
+            - password_reset
+            - identity_linked
+            - identity_unlinked
+            - api_key_created
+            - api_key_revoked
+            - api_key_rejected
+          type: string
+        occurredAt:
+          format: date-time
+          type: string
+        user:
+          $ref: "#/components/schemas/SecurityEventUser"
+          description: The account the event is about
+        userAgent:
+          type: string
+      required:
+        - id
+        - occurredAt
+        - kind
+        - details
+      type: object
+    SecurityEventUser:
+      additionalProperties: false
+      properties:
+        id:
+          description: Missing for a login with a name nobody has
+          format: uuid
+          type: string
+        name:
+          description: The name at the time; for a failed login of an unknown user the name that was entered
+          type: string
+      type: object
+    SecurityEventsResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/api/schemas/SecurityEventsResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        events:
+          items:
+            $ref: "#/components/schemas/SecurityEventResponse"
+          type: array
+        nextCursor:
+          description: Pass as cursor for the next page; missing on the last one
+          format: int64
+          type: integer
+      required:
+        - events
+      type: object
     SetDevicePlacementRequest:
       additionalProperties: false
       properties:
@@ -3860,6 +3992,117 @@ info:
   version: dev
 openapi: 3.1.0
 paths:
+  /api/admin/security-events:
+    get:
+      operationId: list-security-events
+      parameters:
+        - description: Only events about or by one of these users
+          explode: false
+          in: query
+          name: userId
+          schema:
+            description: Only events about or by one of these users
+            items:
+              format: uuid
+              type: string
+            type: array
+        - description: Only these kinds of events
+          explode: false
+          in: query
+          name: kind
+          schema:
+            description: Only these kinds of events
+            items:
+              enum:
+                - login
+                - login_failed
+                - logout
+                - user_created
+                - user_updated
+                - user_deleted
+                - role_changed
+                - password_changed
+                - password_reset
+                - identity_linked
+                - identity_unlinked
+                - api_key_created
+                - api_key_revoked
+                - api_key_rejected
+              type: string
+            type: array
+        - description: Events at or after this time
+          explode: false
+          in: query
+          name: from
+          schema:
+            description: Events at or after this time
+            format: date-time
+            type: string
+        - description: Events before this time
+          explode: false
+          in: query
+          name: to
+          schema:
+            description: Events before this time
+            format: date-time
+            type: string
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            format: int64
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int32
+            maximum: 200
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecurityEventsResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+      summary: Returns logins and changes of accounts and API keys, newest first
+      tags:
+        - admin
+  /api/admin/security-events/users:
+    get:
+      operationId: list-security-event-users
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/SecurityEventUser"
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+      summary: Returns everyone the security events name, deleted users included, for filtering them
+      tags:
+        - admin
   /api/admin/users:
     get:
       operationId: list-users
@@ -4491,6 +4734,45 @@ paths:
         - session: []
         - apiKey: []
       summary: Update the current user's display preferences
+      tags:
+        - auth
+  /api/auth/account/security-events:
+    get:
+      description: The address and browser are left out of an event somebody else caused, such as an administrator resetting the password.
+      operationId: list-account-security-events
+      parameters:
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            format: int64
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 10
+            format: int32
+            maximum: 200
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecurityEventsResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - session: []
+      summary: Returns the current user's logins and account changes, newest first
       tags:
         - auth
   /api/auth/api-keys:

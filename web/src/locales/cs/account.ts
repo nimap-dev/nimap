@@ -1,5 +1,9 @@
 export default {
   title: 'Účet',
+  tabs: {
+    settings: 'Nastavení',
+    activity: 'Aktivita',
+  },
   account: {
     title: 'Účet',
     description:

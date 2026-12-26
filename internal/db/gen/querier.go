@@ -7,6 +7,7 @@ package gen
 import (
 	"context"
 	"net/netip"
+	"time"
 
 	"uuid"
 )
@@ -45,14 +46,16 @@ type Querier interface {
 	CreateLogicalLocation(ctx context.Context, name string) (uuid.UUID, error)
 	CreateLogicalPlacements(ctx context.Context, arg CreateLogicalPlacementsParams) (int64, error)
 	CreateManufacturer(ctx context.Context, arg CreateManufacturerParams) (Manufacturer, error)
+	CreateRejectedAPIKeyEvent(ctx context.Context, arg CreateRejectedAPIKeyEventParams) error
 	CreateRoom(ctx context.Context, arg CreateRoomParams) (uuid.UUID, error)
 	CreateRoomAssetAttachment(ctx context.Context, arg CreateRoomAssetAttachmentParams) error
+	CreateSecurityEvent(ctx context.Context, arg CreateSecurityEventParams) error
 	CreateSubnet(ctx context.Context, arg CreateSubnetParams) (uuid.UUID, error)
 	CreateTag(ctx context.Context, arg CreateTagParams) (Tag, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	CreateUserIdentity(ctx context.Context, arg CreateUserIdentityParams) error
 	CreateVLAN(ctx context.Context, arg CreateVLANParams) (uuid.UUID, error)
-	DeleteAPIKey(ctx context.Context, arg DeleteAPIKeyParams) (int64, error)
+	DeleteAPIKey(ctx context.Context, arg DeleteAPIKeyParams) (DeleteAPIKeyRow, error)
 	DeleteAsset(ctx context.Context, id uuid.UUID) (string, error)
 	DeleteAssetAttachment(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
 	DeleteBuilding(ctx context.Context, id uuid.UUID) (int64, error)
@@ -67,11 +70,12 @@ type Querier interface {
 	DeleteManufacturer(ctx context.Context, id uuid.UUID) (int64, error)
 	DeleteManufacturerTags(ctx context.Context, ownerID uuid.UUID) error
 	DeleteRoom(ctx context.Context, id uuid.UUID) (int64, error)
+	DeleteSecurityEventsBefore(ctx context.Context, before time.Time) (int64, error)
 	DeleteSubnet(ctx context.Context, id uuid.UUID) (int64, error)
 	DeleteSubnetReservedRanges(ctx context.Context, subnetID uuid.UUID) error
 	DeleteTag(ctx context.Context, id uuid.UUID) (int64, error)
 	DeleteUser(ctx context.Context, id uuid.UUID) (int64, error)
-	DeleteUserIdentity(ctx context.Context, arg DeleteUserIdentityParams) (int64, error)
+	DeleteUserIdentity(ctx context.Context, arg DeleteUserIdentityParams) (DeleteUserIdentityRow, error)
 	DeleteVLAN(ctx context.Context, id uuid.UUID) (int64, error)
 	EndDevicePlacement(ctx context.Context, deviceID uuid.UUID) (int64, error)
 	EndDevicePlacements(ctx context.Context, arg EndDevicePlacementsParams) (int64, error)
@@ -82,6 +86,7 @@ type Querier interface {
 	GetBuilding(ctx context.Context, id uuid.UUID) (GetBuildingRow, error)
 	GetDevice(ctx context.Context, id uuid.UUID) (GetDeviceRow, error)
 	GetDeviceModel(ctx context.Context, id uuid.UUID) (GetDeviceModelRow, error)
+	GetExpiredAPIKey(ctx context.Context, tokenHash []byte) (GetExpiredAPIKeyRow, error)
 	GetFloor(ctx context.Context, id uuid.UUID) (GetFloorRow, error)
 	GetFloorBuildingExtent(ctx context.Context, floorID uuid.UUID) (GetFloorBuildingExtentRow, error)
 	GetFloorPlanVersion(ctx context.Context, id uuid.UUID) (GetFloorPlanVersionRow, error)
@@ -132,9 +137,12 @@ type Querier interface {
 	ListLogicalLocations(ctx context.Context) ([]ListLogicalLocationsRow, error)
 	ListManufacturerTags(ctx context.Context, ownerIds []uuid.UUID) ([]ListManufacturerTagsRow, error)
 	ListManufacturers(ctx context.Context, tagIds []uuid.UUID) ([]Manufacturer, error)
+	ListOwnSecurityEvents(ctx context.Context, arg ListOwnSecurityEventsParams) ([]AuthSecurityEvent, error)
 	ListRoomAssets(ctx context.Context, roomID *uuid.UUID) ([]ListRoomAssetsRow, error)
 	ListRoomTypes(ctx context.Context) ([]RoomType, error)
 	ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoomsRow, error)
+	ListSecurityEventUsers(ctx context.Context) ([]ListSecurityEventUsersRow, error)
+	ListSecurityEvents(ctx context.Context, arg ListSecurityEventsParams) ([]AuthSecurityEvent, error)
 	ListSubnetReservedRanges(ctx context.Context, subnetID *uuid.UUID) ([]SubnetReservedRange, error)
 	ListSubnets(ctx context.Context) ([]ListSubnetsRow, error)
 	ListTags(ctx context.Context, kind TagKind) ([]ListTagsRow, error)

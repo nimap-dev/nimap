@@ -86,7 +86,14 @@ func runNewUser(ctx context.Context, cfg *config.Config, username, email, passwo
 	}
 	defer pool.Close()
 
-	user, err := gen.New(pool).CreateUser(ctx, gen.CreateUserParams{
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	qtx := gen.New(tx)
+
+	user, err := qtx.CreateUser(ctx, gen.CreateUserParams{
 		Username:     username,
 		Email:        email,
 		PasswordHash: &hash,
@@ -94,6 +101,17 @@ func runNewUser(ctx context.Context, cfg *config.Config, username, email, passwo
 	})
 	if err != nil {
 		return fmt.Errorf("create user: %w", err)
+	}
+
+	if err := auth.RecordSecurityEvent(ctx, qtx, auth.SecurityEvent{
+		Kind:    gen.AuthSecurityEventKindUserCreated,
+		UserID:  user.ID,
+		Details: auth.SecurityEventDetails{Changes: []auth.SecurityEventChange{{Field: "role", After: role}}},
+	}); err != nil {
+		return err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit: %w", err)
 	}
 
 	fmt.Printf("created user %q <%s> as %s (id %s)\n", user.Username, user.Email, role, user.ID)

@@ -17,6 +17,7 @@ import (
 	"github.com/nimap-dev/nimap/internal/auth"
 	"github.com/nimap-dev/nimap/internal/config"
 	"github.com/nimap-dev/nimap/internal/db"
+	"github.com/nimap-dev/nimap/internal/db/gen"
 	"github.com/nimap-dev/nimap/internal/httpapi"
 	"github.com/nimap-dev/nimap/internal/media"
 )
@@ -39,6 +40,7 @@ func main() {
 			pool *pgxpool.Pool
 			srv  *http.Server
 		)
+		background, stopBackground := context.WithCancel(context.Background())
 
 		hooks.OnStart(func() {
 			if err := cfg.Validate(); err != nil {
@@ -74,11 +76,20 @@ func main() {
 				fatal("database connection failed", err)
 			}
 
+			if cfg.SecurityAuditDays > 0 {
+				go auth.PruneSecurityEvents(background, gen.New(pool), cfg.SecurityAuditDays)
+			}
+
+			trustedProxies, err := cfg.TrustedProxyList()
+			if err != nil {
+				fatal("configuration", err)
+			}
+
 			sessions := auth.NewSessionManager(pool, cfg.Env == "production")
 
 			router := http.NewServeMux()
 			api := http.NewServeMux()
-			router.Handle("/api/", sessions.LoadAndSave(api))
+			router.Handle("/api/", auth.ClientMiddleware(trustedProxies)(sessions.LoadAndSave(api)))
 
 			httpx.NewHealth(logger, 5*time.Second, httpx.Check{
 				Name: "database",
@@ -135,6 +146,7 @@ func main() {
 			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 			defer cancel()
 
+			stopBackground()
 			if srv != nil {
 				if err := srv.Shutdown(ctx); err != nil {
 					slog.Error("graceful shutdown failed", "err", err)

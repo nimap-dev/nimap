@@ -20,6 +20,7 @@ import subnets from './subnets'
 import labels from './labels'
 import logicalLocations from './logicalLocations'
 import history from './history'
+import security from './security'
 
 /** English, the source language: every other language mirrors its keys. */
 export default {
@@ -45,4 +46,5 @@ export default {
   labels,
   logicalLocations,
   history,
+  security,
 }

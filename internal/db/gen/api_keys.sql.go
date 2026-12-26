@@ -66,10 +66,11 @@ func (q *Queries) CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) (Cre
 	return i, err
 }
 
-const deleteAPIKey = `-- name: DeleteAPIKey :execrows
+const deleteAPIKey = `-- name: DeleteAPIKey :one
 DELETE FROM auth.api_keys
 WHERE id = $1
   AND user_id = $2
+RETURNING name, prefix
 `
 
 type DeleteAPIKeyParams struct {
@@ -77,12 +78,36 @@ type DeleteAPIKeyParams struct {
 	UserID uuid.UUID
 }
 
-func (q *Queries) DeleteAPIKey(ctx context.Context, arg DeleteAPIKeyParams) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteAPIKey, arg.ID, arg.UserID)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected(), nil
+type DeleteAPIKeyRow struct {
+	Name   string
+	Prefix string
+}
+
+func (q *Queries) DeleteAPIKey(ctx context.Context, arg DeleteAPIKeyParams) (DeleteAPIKeyRow, error) {
+	row := q.db.QueryRow(ctx, deleteAPIKey, arg.ID, arg.UserID)
+	var i DeleteAPIKeyRow
+	err := row.Scan(&i.Name, &i.Prefix)
+	return i, err
+}
+
+const getExpiredAPIKey = `-- name: GetExpiredAPIKey :one
+SELECT user_id, name, prefix
+FROM auth.api_keys
+WHERE token_hash = $1
+  AND expires_at <= now()
+`
+
+type GetExpiredAPIKeyRow struct {
+	UserID uuid.UUID
+	Name   string
+	Prefix string
+}
+
+func (q *Queries) GetExpiredAPIKey(ctx context.Context, tokenHash []byte) (GetExpiredAPIKeyRow, error) {
+	row := q.db.QueryRow(ctx, getExpiredAPIKey, tokenHash)
+	var i GetExpiredAPIKeyRow
+	err := row.Scan(&i.UserID, &i.Name, &i.Prefix)
+	return i, err
 }
 
 const getUserByAPIKey = `-- name: GetUserByAPIKey :one

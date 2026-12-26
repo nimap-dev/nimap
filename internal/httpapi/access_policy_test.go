@@ -17,17 +17,18 @@ type policy struct {
 
 var wantPolicy = map[string]policy{
 	// auth
-	"login":                      {public: true},
-	"list-auth-providers":        {public: true},
-	"logout":                     {public: true},
-	"get-current-user":           {},
-	"update-password":            {session: true},
-	"update-account":             {session: true},
-	"get-account-preferences":    {},
-	"update-account-preferences": {},
-	"list-api-keys":              {session: true},
-	"create-api-key":             {session: true},
-	"delete-api-key":             {session: true},
+	"login":                        {public: true},
+	"list-auth-providers":          {public: true},
+	"logout":                       {public: true},
+	"get-current-user":             {},
+	"update-password":              {session: true},
+	"update-account":               {session: true},
+	"get-account-preferences":      {},
+	"update-account-preferences":   {},
+	"list-api-keys":                {session: true},
+	"create-api-key":               {session: true},
+	"delete-api-key":               {session: true},
+	"list-account-security-events": {session: true},
 
 	// version
 	"get-version": {},
@@ -56,14 +57,16 @@ var wantPolicy = map[string]policy{
 	"delete-asset-attachment": {permission: auth.WriteRecords},
 
 	// admin
-	"list-users":           {permission: auth.ManageUsers, session: true},
-	"get-user":             {permission: auth.ManageUsers, session: true},
-	"create-user":          {permission: auth.ManageUsers, session: true},
-	"update-user":          {permission: auth.ManageUsers, session: true},
-	"update-user-role":     {permission: auth.ManageUsers, session: true},
-	"reset-user-password":  {permission: auth.ManageUsers, session: true},
-	"delete-user":          {permission: auth.ManageUsers, session: true},
-	"unlink-user-identity": {permission: auth.ManageUsers, session: true},
+	"list-users":                {permission: auth.ManageUsers, session: true},
+	"get-user":                  {permission: auth.ManageUsers, session: true},
+	"create-user":               {permission: auth.ManageUsers, session: true},
+	"update-user":               {permission: auth.ManageUsers, session: true},
+	"update-user-role":          {permission: auth.ManageUsers, session: true},
+	"reset-user-password":       {permission: auth.ManageUsers, session: true},
+	"delete-user":               {permission: auth.ManageUsers, session: true},
+	"unlink-user-identity":      {permission: auth.ManageUsers, session: true},
+	"list-security-events":      {permission: auth.ManageUsers, session: true},
+	"list-security-event-users": {permission: auth.ManageUsers, session: true},
 
 	// device types
 	"list-device-types": {permission: auth.ReadRecords},
