@@ -26,7 +26,11 @@ Print [QR labels](../qr-labels/) to get from a device in front of you to its rec
 
 ## Map, locations and buildings
 
-The map shows your locations and buildings. You can draw their outlines, search them, and attach files to them. This part of the guide is still being written.
+The map shows your locations and buildings. You can draw their outlines, search them, and attach files to them.
+
+A building has floors and a floor has rooms. Upload a floor plan as an image, PDF, SVG or DXF drawing, place it on the map and put devices on it. Rooms can be imported from a DXF drawing. Devices that are not on any floor can be in a logical location, such as storage or service.
+
+This part of the guide is still being written.
 
 ## Roles
 
@@ -36,6 +40,6 @@ What you can do depends on your role:
 |---|---|
 | Viewer | view everything |
 | Editor | also create, edit and delete records |
-| Administrator | also manage users |
+| Administrator | also manage users, see the list of all changes and the [security audit](../../admin/security-audit/) |
 
 Your own name, password, language, theme, time zone and date format are under your account in the user menu. That is also where you create [API keys](../api-keys/) for scripts and other tools.

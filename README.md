@@ -21,17 +21,29 @@ User and administrator documentation is at
 
 ## Status
 
-> Early development. Not ready to be used: the feature set is thin, the data
-> model still changes, and nothing here is meant to be deployed or filled with
-> real data.
+> Early development. The data model still changes between releases, so pin the
+> image to a specific version and back up before updating.
 
 Implemented so far:
 
-- geographic map as the entry screen, address search
-- locations
-- buildings with a polygon drawn on the map, lifecycle status, filtering
-- user accounts with viewer, editor and admin roles
-- REST API with a generated OpenAPI document
+- geographic map as the entry screen with locations and buildings, address search
+- floors and rooms, floor plans from images, PDF, SVG and DXF drawings placed on
+  the map, rooms imported from DXF
+- manufacturers, device models and devices with generated codes and inventory
+  numbers, tags, file attachments and lifecycle statuses
+- device placement on floors, in rooms and in logical locations such as storage,
+  with its history
+- new devices from photos: codes and label text are read in the browser
+- QR labels for devices and a scanner in the app
+- VLANs and IPv4/IPv6 subnets with their usage
+- search across all records, map and floor layers and filters
+- history of every change, and a security audit of logins and accounts
+- user accounts with viewer, editor and admin roles, single sign-on through
+  OpenID Connect
+- REST API with a generated OpenAPI document and personal API keys, optionally
+  read-only
+
+Ports, cables and their routes, and import and export are not there yet.
 
 ## Stack
 
@@ -48,6 +60,10 @@ the binary as embedded assets, so the deployment is a single container.
 | `internal/db`      | migrations, sqlc queries and generated code         |
 | `internal/auth`    | sessions, single sign-on, roles and permissions     |
 | `internal/config`  | configuration struct                                |
+| `internal/cad`     | DXF drawings: floor plans and rooms                 |
+| `internal/labels`  | QR label PDFs                                       |
+| `internal/media`   | uploaded files, thumbnails and plan conversion      |
+| `docs`             | user and administrator documentation                |
 | `static`           | embedded frontend build                             |
 | `web/src`          | frontend: routes, components, generated API client  |
 
@@ -57,7 +73,7 @@ PostgreSQL 18 with PostGIS. 18 is a hard minimum: the schema uses the built-in
 `uuidv7()` function, which older versions do not have. The compose file uses
 `postgis/postgis:18-3.6-alpine`.
 
-Building from source additionally needs Go 1.26 and Node 26 with pnpm.
+Building from source additionally needs Go 1.27 and Node 26 with pnpm.
 Converting PDF, SVG and DXF floor plans needs `mutool` from MuPDF on the `PATH`
 (`mupdf-tools`); the Docker image includes it.
 

@@ -49,7 +49,7 @@ Ve výchozím stavu seznam ukazuje plánované a aktivní modely. Vyřazené a a
 
 - **Přehled** ukazuje všechny údaje. Data prodeje a podpory, která už nastala, jsou označená.
 - **Zařízení** ukazuje všechna zařízení tohoto modelu v jakémkoli stavu.
-- **Soubory** drží datasheety, manuály a fotky: dokumenty PDF do 100 MB a obrázky JPEG, PNG, GIF nebo WebP do 25 MB.
+- **Soubory** drží datasheety, manuály a fotky: obrázky JPEG, PNG, GIF, WebP a SVG do 25 MB a dokumenty PDF a videa MP4 nebo WebM do 100 MB.
 
 ## Vyřazení a smazání
 

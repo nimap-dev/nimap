@@ -49,7 +49,7 @@ By default the list shows planned and active models. Use the status filter to in
 
 - **Overview** shows all the details. Sale and support dates that have already passed are marked.
 - **Devices** lists every device of this model, in any status.
-- **Files** holds datasheets, manuals and photos: PDF documents up to 100 MB and JPEG, PNG, GIF or WebP images up to 25 MB.
+- **Files** holds datasheets, manuals and photos: JPEG, PNG, GIF, WebP and SVG images up to 25 MB, and PDF documents and MP4 or WebM videos up to 100 MB.
 
 ## Retiring and deleting
 

@@ -6,6 +6,10 @@ sidebar:
   order: 1
 ---
 
+- [Konfigurace](../configuration/): všechny proměnné prostředí.
+- [Role](../../user/overview/#role): co může čtenář, editor a správce.
+- **API:** server umí zveřejnit vlastní referenci, viz [`SERVICE_EXPOSE_API_DOCS`](../configuration/#service_expose_api_docs). API se volá s [API klíčem](../../user/api-keys/).
+
 :::note[Připravujeme]
-Na referenci se pracuje. Bude obsahovat role a oprávnění, konfigurační proměnné, příkazy CLI a slovník pojmů.
+Přehled příkazů CLI a slovník pojmů se ještě připravují.
 :::

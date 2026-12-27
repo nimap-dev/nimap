@@ -26,7 +26,11 @@ S vytištěnými [QR štítky](../qr-labels/) se od zařízení, před kterým s
 
 ## Mapa, lokality a budovy
 
-Mapa ukazuje vaše lokality a budovy. Můžete kreslit jejich obrysy, vyhledávat je a přikládat k nim soubory. Tato část příručky se ještě připravuje.
+Mapa ukazuje vaše lokality a budovy. Můžete kreslit jejich obrysy, vyhledávat je a přikládat k nim soubory.
+
+Budova má podlaží a podlaží má místnosti. Půdorys nahrajete jako obrázek, PDF nebo výkres SVG či DXF, usadíte ho na mapu a umístíte na něj zařízení. Z výkresu DXF jdou naimportovat i místnosti. Zařízení, která nejsou na žádném podlaží, mohou být v logickém umístění, třeba ve skladu nebo v servisu.
+
+Tato část příručky se ještě připravuje.
 
 ## Role
 
@@ -36,6 +40,6 @@ Co můžete dělat, záleží na vaší roli:
 |---|---|
 | Čtenář | vše prohlížet |
 | Editor | navíc vytvářet, upravovat a mazat záznamy |
-| Správce | navíc spravovat uživatele |
+| Správce | navíc spravovat uživatele a prohlížet seznam všech změn a [bezpečnostní audit](../../admin/security-audit/) |
 
 Vlastní jméno, heslo, jazyk, motiv, časové pásmo a formát data najdete u svého účtu v uživatelském menu. Tam také vytvoříte [API klíče](../api-keys/) pro skripty a další nástroje.
