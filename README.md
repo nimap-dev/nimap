@@ -101,17 +101,6 @@ pnpm --dir web dev
 
 The dev frontend is on http://localhost:3000.
 
-## Generated code
-
-Three things are generated and committed. CI fails if any of them is out of
-date.
-
-```bash
-sqlc generate                     # internal/db/gen from queries and migrations
-pnpm --dir web api-generate       # OpenAPI document and the typed API client
-pnpm --dir web generate-routes    # web/src/routeTree.gen.ts
-```
-
 ## Migrations
 
 Migrations are embedded in the binary and run on startup unless
@@ -126,6 +115,12 @@ nimap migrate down      # rolls back one migration
 
 `migrate down` asks for confirmation when `SERVICE_ENV=production`; `--yes`
 skips the prompt for non-interactive use.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for checks, generated code and
+conventions. Report security vulnerabilities as described in
+[SECURITY.md](SECURITY.md).
 
 ## License
 
