@@ -20,6 +20,7 @@ export default {
   manageUsers: 'Správa uživatelů',
   users: 'Uživatelé',
   version: 'nimap {{version}}',
+  thirdPartyLicenses: 'Licence třetích stran',
   palette: {
     placeholder: 'Hledat nebo přejít na…',
     empty: 'Nic nenalezeno.',

@@ -125,3 +125,8 @@ conventions. Report security vulnerabilities as described in
 ## License
 
 AGPL-3.0. See [LICENSE](LICENSE).
+
+Licenses of the bundled third-party software are collected during the build and
+served by nimap at `/third-party-licenses.txt`, linked from the user menu. The
+Docker image also contains MuPDF, licensed under AGPL-3.0, as a package of Alpine
+Linux.

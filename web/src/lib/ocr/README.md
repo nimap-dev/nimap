@@ -8,4 +8,4 @@ These files read the printed text on device labels, in the browser.
 | `recognition.onnx` | [en_PP-OCRv5_mobile_rec_onnx](https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec_onnx)               | `b5f833dfc5d0eb71da397b4efa06ebeee9b431b690a47d6af40d77d8eabc557f` |
 | `characters.txt`   | `character_dict` in the `inference.yml` of the recognition model; the line number is the model's class index |                                                                    |
 
-They are part of [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), licensed under the Apache License 2.0, and are unmodified.
+They are part of [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), licensed under the [Apache License 2.0](LICENSE), and are unmodified.

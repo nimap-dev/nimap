@@ -21,6 +21,7 @@ export default {
   manageUsers: 'Manage users',
   users: 'Users',
   version: 'nimap {{version}}',
+  thirdPartyLicenses: 'Third-party licenses',
   palette: {
     placeholder: 'Search or go to…',
     empty: 'Nothing found.',

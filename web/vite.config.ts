@@ -18,7 +18,10 @@ const config = defineConfig({
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
-        navigateFallbackDenylist: [/^\/api\//, /^\/(healthz|readyz)$/],
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /^\/(healthz|readyz|third-party-licenses\.txt)$/,
+        ],
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,wasm}'],
         globIgnores: ['**/ort-wasm-*'],
         runtimeCaching: [
@@ -58,6 +61,9 @@ const config = defineConfig({
     exclude: ['maplibre-gl'],
     // Found only once a photo is read, which would reload the page and lose it.
     include: ['onnxruntime-web/wasm', 'paddleocr', 'zxing-wasm/reader'],
+  },
+  build: {
+    license: { fileName: 'third-party-licenses.json' },
   },
   worker: {
     format: 'es',

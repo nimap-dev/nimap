@@ -3,6 +3,7 @@ import {
   ChevronsUpDown,
   History,
   LogOut,
+  Scale,
   ShieldCheck,
   Users,
 } from 'lucide-react'
@@ -80,6 +81,18 @@ export function UserMenuItems() {
         </>
       )}
       <DropdownMenuSeparator />
+      <DropdownMenuItem
+        render={
+          <a
+            href="/third-party-licenses.txt"
+            target="_blank"
+            rel="noreferrer"
+          />
+        }
+      >
+        <Scale />
+        {t('thirdPartyLicenses')}
+      </DropdownMenuItem>
       <DropdownMenuItem
         onClick={() => {
           logoutMutation.mutate()
